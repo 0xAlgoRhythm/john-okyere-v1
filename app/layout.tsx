@@ -186,7 +186,7 @@ export default function RootLayout({
 									siteConfig.links.twitter,
 									siteConfig.links.linkedin,
 								],
-								jobTitle: "Software Engineer & AI Engineer",
+								jobTitle: "Software & AI Engineer",
 								worksFor: {
 									"@type": "Organization",
 									name: "Self-Employed",
