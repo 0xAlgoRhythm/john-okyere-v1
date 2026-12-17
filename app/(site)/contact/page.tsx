@@ -1,36 +1,19 @@
 import type { Metadata } from "next";
-import {
-  ContactConsole,
-  type ContactSocial,
-} from "@/app/(site)/contact/contact-console";
+import { ContactSection } from "@/components/sections/contact-section";
+import { SubPageNav } from "@/components/ui/sub-page-nav";
 import { getSiteSettings } from "@/lib/content/queries";
 
-export const metadata: Metadata = { title: "Contact" };
-
-/** Shows the last path segment of a profile URL, e.g. github.com/you → "you". */
-function handleFrom(href: string): string {
-  try {
-    const parts = new URL(href).pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? href;
-  } catch {
-    return href;
-  }
-}
+export const metadata: Metadata = {
+  title: "Contact",
+  description: "Book a free intro call or send a message about a role or project.",
+};
 
 export default async function ContactPage() {
-  const { links } = await getSiteSettings();
-  const socials: ContactSocial[] = (
-    [
-      ["GitHub", links.github],
-      ["X", links.twitter],
-      ["LinkedIn", links.linkedin],
-    ] as const
-  )
-    .filter(([, href]) => Boolean(href))
-    .map(([label, href]) => ({
-      label,
-      href,
-      value: label === "X" ? `@${handleFrom(href)}` : handleFrom(href),
-    }));
-  return <ContactConsole socials={socials} />;
+  const { name, links } = await getSiteSettings();
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 md:py-16">
+      <SubPageNav path={[{ label: "Contact" }]} />
+      <ContactSection name={name} links={links} headingLevel="h1" className="mt-10" />
+    </div>
+  );
 }

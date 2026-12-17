@@ -35,13 +35,13 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
     <div className="space-y-6 max-w-3xl">
       <Link
         href={`/admin/${collection}`}
-        className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
+        className="text-sm text-muted-foreground hover:text-foreground"
       >
         ← {def.label}
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-heading font-bold">{title}</h1>
+          <h1 className="font-display text-4xl font-light tracking-tight">{title}</h1>
           {row.draft && (
             <p className="text-sm text-amber-500">
               Draft: hidden from the public site.
@@ -69,7 +69,7 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
       {saved && (
         <p
           role="status"
-          className="bezel border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-500"
+          className="rounded-xl border border-border border-sea/40 bg-sea/10 px-4 py-3 text-sm text-foreground"
         >
           Saved. The live site is updated.
         </p>

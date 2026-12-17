@@ -28,8 +28,8 @@ export function AdminNav({ items }: AdminNavProps) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "whitespace-nowrap px-3 py-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground hover:bg-accent/10 transition-colors",
-              active && "text-cyan-500 bg-cyan-500/5",
+              "whitespace-nowrap px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-accent/10 transition-colors",
+              active && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
             )}
           >
             {item.label}

@@ -1,6 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 
@@ -13,7 +12,6 @@ import { Command } from "cmdk";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Home01Icon,
-  CommandIcon as CommandHugeIcon,
   File01Icon,
   Folder01Icon,
   FileDownloadIcon,
@@ -24,17 +22,13 @@ import {
   Linkedin01Icon,
   TelegramIcon,
   Book02Icon,
+  UserIcon,
 } from "@hugeicons/core-free-icons";
 import { ThemeToggleIcon } from "@/components/icons";
 import type { SiteSettings } from "@/lib/content/site-settings";
 import {
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 
 interface MenuProps {
   links: SiteSettings["links"];
@@ -44,7 +38,6 @@ export function Menu({ links }: MenuProps) {
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -87,6 +80,7 @@ export function Menu({ links }: MenuProps) {
     if (!mounted) return;
 
     // Prefetch routes
+    router.prefetch("/about");
     router.prefetch("/writing");
     router.prefetch("/research");
     router.prefetch("/work");
@@ -112,13 +106,9 @@ export function Menu({ links }: MenuProps) {
 
   return (
     <>
-      <Command.Dialog open={open} onOpenChange={setOpen}>
-        <DialogTitle className="sr-only">System Command Interface</DialogTitle>
-        <div className="flex items-center gap-2 px-4 pt-4 text-[10px] font-mono text-muted-foreground uppercase tracking-[0.2em]">
-          <span className="animate-pulse">●</span>
-          <span>System Command Interface</span>
-        </div>
-        <Command.Input placeholder="Execute command..." />
+      <Command.Dialog open={open} onOpenChange={setOpen} label="Search the site">
+        <DialogTitle className="sr-only">Search the site</DialogTitle>
+        <Command.Input placeholder="Search pages and links…" />
         <Command.List className="scrollbar-hide">
           {loading && (
             <Command.Loading>
@@ -127,111 +117,113 @@ export function Menu({ links }: MenuProps) {
                   icon={Loading03Icon}
                   size={24}
                   strokeWidth={1.5}
-                  className="animate-spin text-cyan-500"
+                  className="animate-spin text-sea"
                 />
               </div>
             </Command.Loading>
           )}
 
-          <Command.Empty className="py-12 text-center text-sm text-muted-foreground font-mono">
-            COMMAND_NOT_FOUND: Search query returned 0 results.
+          <Command.Empty className="py-12 text-center text-sm text-muted-foreground">
+            Nothing matches that. Try “work” or “contact”.
           </Command.Empty>
 
-          <Command.Group heading="Directories">
+          <Command.Group heading="Pages">
             <Command.Item onSelect={() => navigate("/")}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">01</span>
-                <HugeiconsIcon icon={Home01Icon} size={14} strokeWidth={2} />
-                <span>/root</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Home01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Home</span>
               </div>
             </Command.Item>
-            <Command.Item onSelect={() => navigate("/writing")}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">02</span>
-                <HugeiconsIcon icon={File01Icon} size={14} strokeWidth={2} />
-                <span>/writing</span>
-              </div>
-            </Command.Item>
-            <Command.Item onSelect={() => navigate("/research")}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">03</span>
-                <HugeiconsIcon icon={Book02Icon} size={14} strokeWidth={2} />
-                <span>/research</span>
+            <Command.Item onSelect={() => navigate("/about")}>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={UserIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>About</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/work")}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">04</span>
-                <HugeiconsIcon icon={Folder01Icon} size={14} strokeWidth={2} />
-                <span>/projects</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Folder01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Work</span>
+              </div>
+            </Command.Item>
+            <Command.Item onSelect={() => navigate("/writing")}>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={File01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Writing</span>
+              </div>
+            </Command.Item>
+            <Command.Item onSelect={() => navigate("/research")}>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Book02Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Research</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/contact")}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">05</span>
-                <HugeiconsIcon icon={Mail01Icon} size={14} strokeWidth={2} />
-                <span>/contact</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Contact</span>
               </div>
             </Command.Item>
           </Command.Group>
 
-
-          <Command.Group heading="Assets">
-            <Command.Item onSelect={() => navigate("/resume/resume.pdf")}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">04</span>
-                <HugeiconsIcon icon={FileDownloadIcon} size={14} strokeWidth={2} />
-                <span>resume.pdf</span>
+          <Command.Group heading="Actions">
+            {links.resume && (
+            <Command.Item onSelect={() => navigate(links.resume)}>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={FileDownloadIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Download résumé</span>
               </div>
             </Command.Item>
-          </Command.Group>
-
-          <Command.Group heading="Configuration">
+            )}
             <Command.Item onSelect={toggleTheme}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">05</span>
-                <ThemeToggleIcon className="size-3.5" />
-                <span>set_theme({theme === "dark" ? "light" : "dark"})</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <ThemeToggleIcon className="size-4" />
+                <span>Switch to {theme === "dark" ? "light" : "dark"} mode</span>
               </div>
             </Command.Item>
           </Command.Group>
 
-          <Command.Group heading="Network">
-            <Command.Item onSelect={() => navigate(links.twitter)}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">06</span>
-                <HugeiconsIcon icon={NewTwitterIcon} size={14} strokeWidth={2} />
-                <span>x.com</span>
-              </div>
-            </Command.Item>
+          <Command.Group heading="Elsewhere">
+            {links.github && (
             <Command.Item onSelect={() => navigate(links.github)}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">07</span>
-                <HugeiconsIcon icon={Github01Icon} size={14} strokeWidth={2} />
-                <span>github.com</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Github01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>GitHub</span>
               </div>
             </Command.Item>
+            )}
+            {links.linkedin && (
             <Command.Item onSelect={() => navigate(links.linkedin)}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">08</span>
-                <HugeiconsIcon icon={Linkedin01Icon} size={14} strokeWidth={2} />
-                <span>linkedin.com</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Linkedin01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>LinkedIn</span>
               </div>
             </Command.Item>
+            )}
+            {links.twitter && (
+            <Command.Item onSelect={() => navigate(links.twitter)}>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={NewTwitterIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>X (Twitter)</span>
+              </div>
+            </Command.Item>
+            )}
+            {links.telegram && (
             <Command.Item onSelect={() => navigate(links.telegram)}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">09</span>
-                <HugeiconsIcon icon={TelegramIcon} size={14} strokeWidth={2} />
-                <span>telegram.connect()</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={TelegramIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Telegram</span>
               </div>
             </Command.Item>
+            )}
+            {links.email && (
             <Command.Item onSelect={() => navigate(links.email)}>
-              <div className="flex items-center gap-3 text-foreground font-mono text-sm">
-                <span className="text-muted-foreground opacity-50">10</span>
-                <HugeiconsIcon icon={Mail01Icon} size={14} strokeWidth={2} />
-                <span>smtp.connect()</span>
+              <div className="flex w-full items-center gap-3 text-sm text-foreground">
+                <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                <span>Email</span>
               </div>
             </Command.Item>
+            )}
           </Command.Group>
         </Command.List>
       </Command.Dialog>

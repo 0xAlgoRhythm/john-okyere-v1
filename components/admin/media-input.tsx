@@ -83,7 +83,7 @@ export function MediaInput({
         <img
           src={value}
           alt=""
-          className="h-24 w-auto bezel object-contain bg-background"
+          className="h-24 w-auto rounded-xl border border-border object-contain bg-background"
         />
       )}
     </div>

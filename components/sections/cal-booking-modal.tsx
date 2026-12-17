@@ -1,31 +1,176 @@
 "use client"
 
 /**
- * CalBookingModal
- *
- * A zero-auth Cal.com booking modal using the official public iframe embed.
- * No Platform API keys required — @calcom/atoms BookerEmbed is a paid
- * Platform API product and cannot be used for a personal portfolio.
+ * Cal.com booking, using the official public iframe embed (no API keys).
+ * `CalEmbed` is the calendar itself; `CalBookingModal` shows it in a dialog.
  */
 
-import { Calendar03Icon, Cancel01Icon } from "@hugeicons/core-free-icons"
+import { Cancel01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { Slot } from "@radix-ui/react-slot"
-import * as VisuallyHidden from "@radix-ui/react-visually-hidden"
+import { useTheme } from "next-themes"
 import type React from "react"
-import { useCallback, useState, useTransition } from "react"
+import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react"
+import { cn } from "@/lib/utils"
 
 /** Turns a public booking link (Settings → Links → Cal) into Cal.com's inline embed URL. */
-function toEmbedUrl(calUrl: string): string | null {
+export function toEmbedUrl(calUrl: string, theme: "light" | "dark"): string | null {
 	try {
 		const url = new URL(calUrl)
 		if (url.protocol !== "https:" || !/(^|\.)cal\.com$/.test(url.hostname)) return null
-		url.search = "embed=true&embedType=inline&theme=dark&layout=month_view"
+		url.search = new URLSearchParams({
+			embed: "true",
+			embedType: "inline",
+			theme,
+			layout: "month_view",
+		}).toString()
 		return url.toString()
 	} catch {
 		return null
 	}
+}
+
+/** "https://cal.com/you/15m" → "15 min", used as a small label. */
+export function callLength(calUrl: string): string | null {
+	const match = /\/(\d{1,3})m(?:in)?\/?$/.exec(calUrl)
+	return match ? `${match[1]} min` : null
+}
+
+/** "https://cal.com/you/15m" → "you/15m", the form Cal's embed script expects. */
+function calLinkFrom(calUrl: string): string | null {
+	try {
+		const url = new URL(calUrl)
+		if (url.protocol !== "https:" || !/(^|\.)cal\.com$/.test(url.hostname)) return null
+		const path = url.pathname.replace(/^\/+|\/+$/g, "")
+		return path || null
+	} catch {
+		return null
+	}
+}
+
+type CalApi = ((...args: unknown[]) => void) & {
+	loaded?: boolean
+	ns: Record<string, (...args: unknown[]) => void>
+	q: unknown[]
+}
+
+declare global {
+	interface Window {
+		Cal?: CalApi
+	}
+}
+
+/** Cal.com's official loader snippet: queues calls until embed.js has loaded. */
+function ensureCal(): CalApi {
+	const w = window
+	if (!w.Cal) {
+		const push = (api: { q: unknown[] }, args: unknown) => api.q.push(args)
+		const cal = function (this: unknown, ...args: unknown[]) {
+			const self = w.Cal as CalApi
+			if (!self.loaded) {
+				self.ns = {}
+				self.q = self.q || []
+				const script = document.createElement("script")
+				script.src = "https://app.cal.com/embed/embed.js"
+				script.async = true
+				document.head.appendChild(script)
+				self.loaded = true
+			}
+			if (args[0] === "init") {
+				const api = Object.assign((...inner: unknown[]) => push(api, inner), { q: [] as unknown[] })
+				const namespace = args[1]
+				if (typeof namespace === "string") {
+					self.ns[namespace] = self.ns[namespace] || api
+					push(self.ns[namespace] as unknown as { q: unknown[] }, args)
+					push(self, ["initNamespace", namespace])
+				} else push(self, args)
+				return
+			}
+			push(self, args)
+		} as CalApi
+		cal.q = []
+		cal.ns = {}
+		w.Cal = cal
+	}
+	return w.Cal
+}
+
+interface CalEmbedProps {
+	calUrl: string
+	name: string
+	className?: string
+	/** Hide Cal's own event name/duration panel when the page already shows it */
+	hideDetails?: boolean
+}
+
+/** The Cal.com calendar inline, matched to the site's light or dark theme. Client-only. */
+export function CalEmbed({ calUrl, name, className, hideDetails = false }: CalEmbedProps): React.JSX.Element {
+	const { resolvedTheme } = useTheme()
+	const reactId = useId()
+	const namespace = `cal${reactId.replace(/[^a-zA-Z0-9]/g, "")}`
+	const [ready, setReady] = useState(false)
+	const calLink = calLinkFrom(calUrl)
+	const theme = resolvedTheme === "dark" ? "dark" : "light"
+	const themeRef = useRef(theme)
+	themeRef.current = theme
+
+	useEffect(() => {
+		if (!calLink) return
+		const Cal = ensureCal()
+		Cal("init", namespace, { origin: "https://cal.com" })
+		const api = Cal.ns[namespace]
+		api("inline", {
+			elementOrSelector: `#${namespace}`,
+			calLink,
+			config: { layout: "month_view", theme: themeRef.current },
+		})
+		api("ui", {
+			theme: themeRef.current,
+			layout: "month_view",
+			// The page around the calendar already says what the call is; give the dates the room
+			hideEventTypeDetails: hideDetails,
+		})
+		api("on", { action: "linkReady", callback: () => setReady(true) })
+		// If the ready event never arrives, stop showing the placeholder anyway
+		const fallback = window.setTimeout(() => setReady(true), 8000)
+		return () => window.clearTimeout(fallback)
+	}, [calLink, namespace, hideDetails])
+
+	useEffect(() => {
+		window.Cal?.ns[namespace]?.("ui", { theme })
+	}, [theme, namespace])
+
+	if (!calLink) {
+		return (
+			<div className={cn("flex items-center justify-center rounded-2xl bg-card p-6 text-center", className)}>
+				<a href={calUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+					Open my booking page
+				</a>
+			</div>
+		)
+	}
+
+	return (
+		<div className={cn("relative overflow-hidden rounded-2xl bg-card", className)}>
+			{!ready && (
+				<div className="absolute inset-0 flex flex-col gap-3 p-6" aria-hidden="true">
+					<div className="h-5 w-40 animate-pulse rounded-full bg-raised" />
+					<div className="grid flex-1 grid-cols-7 gap-2">
+						{Array.from({ length: 35 }, (_, i) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: static placeholder cells
+							<div key={i} className="animate-pulse rounded-lg bg-raised/70" />
+						))}
+					</div>
+				</div>
+			)}
+			<section
+				id={namespace}
+				aria-label={`Booking calendar for a call with ${name}`}
+				className="size-full overflow-auto"
+			/>
+		</div>
+	)
 }
 
 interface CalBookingModalProps {
@@ -35,160 +180,51 @@ interface CalBookingModalProps {
 	name: string
 }
 
-export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps) {
-	const embedUrl = toEmbedUrl(calUrl)
+export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps): React.JSX.Element {
 	const [open, setOpen] = useState(false)
-	const [iframeLoaded, setIframeLoaded] = useState(false)
 	const [, startTransition] = useTransition()
+	const length = callLength(calUrl)
 
 	const handleOpenChange = useCallback((nextOpen: boolean) => {
-		if (nextOpen) {
-			// Defer the heavy Dialog mount (Portal + Overlay + Content + iframe)
-			// so the browser paints the button's active state before blocking.
-			startTransition(() => setOpen(true))
-		} else {
-			// Close is cheap — run synchronously for instant feel
-			setOpen(false)
-			setIframeLoaded(false)
-		}
+		// Defer the heavy mount so the button's pressed state paints first
+		if (nextOpen) startTransition(() => setOpen(true))
+		else setOpen(false)
 	}, [])
 
 	// Not a Cal.com link (e.g. Calendly): open it in a new tab instead of embedding
-	if (!embedUrl) {
+	if (!toEmbedUrl(calUrl, "light")) {
 		return <Slot onClick={() => window.open(calUrl, "_blank", "noopener,noreferrer")}>{trigger}</Slot>
 	}
 
 	return (
 		<Dialog.Root open={open} onOpenChange={handleOpenChange}>
 			<Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
-
 			<Dialog.Portal>
-				{/* Backdrop */}
-				<Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-
-				{/*
-				  Modal panel
-				  — w-[min(96vw,760px)]: wider on desktop to give Cal.com more room
-				  — h-[90dvh]: fills 90% of the actual visible viewport (dvh handles
-				    mobile browser chrome correctly, unlike vh)
-				  — flex flex-col: lets children fill remaining height
-				*/}
+				<Dialog.Overlay className="fixed inset-0 z-[150] bg-foreground/30 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
 				<Dialog.Content
 					aria-describedby={undefined}
-					className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2
-					           w-[min(96vw,760px)] h-[90dvh]
-					           flex flex-col
-					           data-[state=open]:animate-in data-[state=closed]:animate-out
-					           data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0
-					           data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95
-					           data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%]
-					           data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]
-					           duration-200"
+					className="fixed top-1/2 left-1/2 z-[160] flex h-[88dvh] w-[min(96vw,820px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
 				>
-					{/*
-					  Bezel shell — must also be flex + h-full so it fills the
-					  Dialog.Content box and doesn't collapse to fit-content.
-					*/}
-					<div className="flex flex-col h-full border border-border/60 bg-background/95 backdrop-blur-md shadow-[0_0_60px_-10px_rgba(0,0,0,0.8)] overflow-hidden relative">
-						{/* Subtle inner glow */}
-						<div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] to-transparent pointer-events-none z-0" />
-
-						{/* ── Header bar ── */}
-						<div className="relative z-10 flex items-center justify-between px-4 py-2.5 border-b border-border/60 bg-accent/5 flex-shrink-0">
-							<div className="flex items-center gap-3">
-								{/* Traffic-light dots */}
-								<div className="flex gap-1.5">
-									<span className="size-2 rounded-full bg-red-500/60" />
-									<span className="size-2 rounded-full bg-yellow-500/60" />
-									<span className="size-2 rounded-full bg-green-500/60" />
-								</div>
-								<div className="h-3 w-px bg-border/60" />
-								<div className="flex items-center gap-2">
-									<span className="animate-pulse text-cyan-500 text-small">●</span>
-									<span className="font-mono text-small text-muted-foreground">
-										Book a 15-minute call
-									</span>
-								</div>
-							</div>
-
-							<Dialog.Close asChild>
-								<button
-									type="button"
-									id="cal-modal-close"
-									aria-label="Close booking modal"
-									className="size-7 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-cyan-500/50 transition-all duration-200"
-								>
-									<HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2} />
-								</button>
-							</Dialog.Close>
+					<div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
+						<div>
+							<Dialog.Title className="font-display text-xl font-light tracking-tight text-foreground">
+								Book a call with {name}
+							</Dialog.Title>
+							<p className="text-sm text-muted-foreground">
+								{length ? `${length} · ` : ""}Video call · Free
+							</p>
 						</div>
-
-						{/* Accessible title */}
-						<VisuallyHidden.Root>
-							<Dialog.Title>Book a call with {name}</Dialog.Title>
-						</VisuallyHidden.Root>
-
-						{/*
-						  ── Iframe wrapper ──
-						  flex-1 + min-h-0 = fills all remaining height between header & footer.
-						  min-h-0 is essential: without it, a flex child won't shrink
-						  below its content size and will overflow.
-						*/}
-						<div className="relative z-10 flex-1 min-h-0">
-							{/* Skeleton shown while iframe hydrates */}
-							{!iframeLoaded && (
-								<div className="absolute inset-0 flex flex-col items-center justify-center bg-background/50">
-									<div className="flex flex-col items-center gap-3">
-										<div className="size-10 rounded-md border border-border flex items-center justify-center bg-accent/5">
-											<HugeiconsIcon
-												icon={Calendar03Icon}
-												size={20}
-												strokeWidth={1.5}
-												className="text-cyan-500 animate-pulse"
-											/>
-										</div>
-										<div className="space-y-1.5 text-center">
-											<p className="font-mono text-small text-muted-foreground">
-												Loading calendar
-											</p>
-											<div className="flex gap-1 justify-center">
-												{[0, 1, 2].map((i) => (
-													<span
-														key={i}
-														className="size-1 rounded-full bg-cyan-500/60 animate-pulse"
-														style={{ animationDelay: `${i * 150}ms` }}
-													/>
-												))}
-											</div>
-										</div>
-									</div>
-								</div>
-							)}
-
-							{/* The iframe itself fills the entire wrapper box */}
-							<iframe
-								src={embedUrl ?? undefined}
-								title={`Book a call with ${name}`}
-								width="100%"
-								height="100%"
-								className="border-0 transition-opacity duration-300 block"
-								style={{ opacity: iframeLoaded ? 1 : 0 }}
-								onLoad={() => setIframeLoaded(true)}
-								allow="camera; microphone; payment"
-								loading="lazy"
-							/>
-						</div>
-
-						{/* ── Footer strip ── */}
-						<div className="relative z-10 flex items-center justify-between px-4 py-2 border-t border-border/60 bg-accent/5 flex-shrink-0">
-							<span className="font-mono text-small text-muted-foreground/60">
-								Powered by Cal.com
-							</span>
-							<span className="font-mono text-small text-cyan-500/60">
-								15 MIN · VIDEO CALL
-							</span>
-						</div>
+						<Dialog.Close asChild>
+							<button
+								type="button"
+								aria-label="Close"
+								className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							>
+								<HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+							</button>
+						</Dialog.Close>
 					</div>
+					<CalEmbed calUrl={calUrl} name={name} className="min-h-0 flex-1 rounded-none" />
 				</Dialog.Content>
 			</Dialog.Portal>
 		</Dialog.Root>

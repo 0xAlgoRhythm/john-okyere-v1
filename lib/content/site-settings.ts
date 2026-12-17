@@ -40,6 +40,15 @@ export const siteSettingsSchema = z.object({
     >,
   ),
   about: z.object({
+    /** Large hero headline on the home page */
+    headline: z.string().trim().min(1).max(160),
+    /** Short status next to the green dot, e.g. "Open to new roles" (empty hides it) */
+    availability: z.string().trim().max(80),
+    /** "What I do": one area per line, written as "Title | description" */
+    services: z.string().trim().max(2_000),
+    /** Hero photo: an uploaded image URL or a /path */
+    portrait: z.union([z.literal(""), url]),
+    portraitCaption: z.string().trim().max(120),
     /** Wrap words in **double asterisks** to highlight them */
     bio: z.string().trim().min(1).max(1_500),
     highlightLabel: z.string().trim().max(120),
@@ -57,6 +66,16 @@ export const defaultSiteSettings: SiteSettings = {
   ogImage: siteConfig.ogImage,
   links: { ...siteConfig.links },
   about: {
+    headline: "I build AI and on-chain products that people actually use.",
+    availability: "Open to new roles and projects",
+    services: [
+      "AI products and agents | Assistants, copilots and agents that turn plain language into real actions, from trading on Sui to offline AI access.",
+      "Smart contracts and DeFi | Lending, savings and credential protocols on Ethereum, Base, Avalanche and Sui, written in Solidity and Move.",
+      "Full-stack web apps | Fast, accessible products with Next.js, TypeScript and Postgres, from first sketch to production.",
+      "Cloud, security and ZK | Cloud infrastructure, security reviews and zero-knowledge research for systems that need to be trusted.",
+    ].join("\n"),
+    portrait: "/images/highlights/eth-enugu-1.jpg",
+    portraitCaption: "Speaking at ETH Enugu 2025",
     bio: "I design and build **AI-powered** and **on-chain systems** that solve real-world problems, with a focus on performance and scalability.",
     highlightLabel: "Previously at CredAxis",
     highlightQuote:

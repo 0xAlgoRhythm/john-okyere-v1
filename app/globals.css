@@ -61,70 +61,69 @@
 }
 
 :root {
-	--radius: 0.5rem;
-	/* Light: lavender paper, indigo ink */
-	--background: oklch(97.6% 0.008 285);
-	--foreground: oklch(22% 0.045 275);
-	--card: oklch(100% 0 0);
-	--card-foreground: oklch(22% 0.045 275);
-	--raised: oklch(94.5% 0.014 285);
-	--popover: oklch(100% 0 0);
-	--popover-foreground: oklch(22% 0.045 275);
-	--primary: oklch(80% 0.15 78);
-	--primary-foreground: oklch(22% 0.05 60);
-	--secondary: oklch(93% 0.016 285);
-	--secondary-foreground: oklch(22% 0.045 275);
-	--muted: oklch(93% 0.016 285);
-	--muted-foreground: oklch(46% 0.035 278);
-	--accent: oklch(92% 0.022 285);
-	--accent-foreground: oklch(22% 0.045 275);
-	--destructive: oklch(56% 0.2 25);
-	--border: oklch(87.5% 0.018 282);
-	--input: oklch(84% 0.02 282);
-	--ring: oklch(62% 0.15 75);
+	--radius: 0.875rem;
+	/* Light (default): warm paper, ink, one green accent */
+	--background: oklch(97.6% 0.005 90);
+	--foreground: oklch(19% 0.006 90);
+	--card: oklch(99.4% 0.002 90);
+	--card-foreground: oklch(19% 0.006 90);
+	--raised: oklch(94.6% 0.006 90);
+	--popover: oklch(99.4% 0.002 90);
+	--popover-foreground: oklch(19% 0.006 90);
+	--primary: oklch(19% 0.006 90);
+	--primary-foreground: oklch(98% 0.004 90);
+	--secondary: oklch(94.6% 0.006 90);
+	--secondary-foreground: oklch(19% 0.006 90);
+	--muted: oklch(94.6% 0.006 90);
+	--muted-foreground: oklch(46% 0.008 90);
+	--accent: oklch(93.5% 0.007 90);
+	--accent-foreground: oklch(19% 0.006 90);
+	--destructive: oklch(55% 0.2 27);
+	--border: oklch(89% 0.007 90);
+	--input: oklch(85% 0.008 90);
+	--ring: oklch(48% 0.12 158);
 	--chart-1: oklch(60% 0.2 25);
 	--chart-2: oklch(65% 0.15 190);
 	--chart-3: oklch(40% 0.1 220);
 	--chart-4: oklch(80% 0.15 80);
 	--chart-5: oklch(75% 0.15 60);
-	/* Named accents: gold = actions, sea = live/status, iris = links and detail */
-	--gold: oklch(80% 0.15 78);
-	--gold-strong: oklch(56% 0.13 70);
-	--sea: oklch(54% 0.11 165);
-	--iris: oklch(50% 0.15 278);
-	--cyan: var(--iris);
+	/* Accent: forest green for live/status, warm gold for small highlights */
+	--sea: oklch(50% 0.12 158);
+	--gold: oklch(72% 0.14 75);
+	--gold-strong: oklch(55% 0.12 70);
+	--iris: oklch(50% 0.12 158);
+	--cyan: var(--sea);
 	--emerald: var(--sea);
-	--violet: oklch(55% 0.16 300);
+	--violet: oklch(52% 0.15 300);
 }
 
 .dark {
-	/* Dark: ink indigo with layered surfaces */
-	--background: oklch(16.5% 0.035 276);
-	--foreground: oklch(94.5% 0.012 290);
-	--card: oklch(20.5% 0.04 276);
-	--card-foreground: oklch(94.5% 0.012 290);
-	--raised: oklch(25% 0.045 276);
-	--popover: oklch(21% 0.04 276);
-	--popover-foreground: oklch(94.5% 0.012 290);
-	--primary: oklch(82% 0.15 80);
-	--primary-foreground: oklch(20% 0.045 276);
-	--secondary: oklch(25% 0.045 276);
-	--secondary-foreground: oklch(94.5% 0.012 290);
-	--muted: oklch(24% 0.04 276);
-	--muted-foreground: oklch(74% 0.03 282);
-	--accent: oklch(27% 0.05 276);
-	--accent-foreground: oklch(94.5% 0.012 290);
-	--destructive: oklch(62% 0.19 25);
-	--border: oklch(30% 0.045 278);
-	--input: oklch(33% 0.045 278);
-	--ring: oklch(82% 0.15 80);
-	--gold: oklch(82% 0.15 80);
-	--gold-strong: oklch(84% 0.14 82);
-	--sea: oklch(76% 0.13 165);
-	--iris: oklch(76% 0.11 280);
-	--cyan: var(--iris);
+	--background: oklch(16% 0.004 90);
+	--foreground: oklch(95% 0.004 90);
+	--card: oklch(19.5% 0.004 90);
+	--card-foreground: oklch(95% 0.004 90);
+	--raised: oklch(23% 0.005 90);
+	--popover: oklch(20% 0.004 90);
+	--popover-foreground: oklch(95% 0.004 90);
+	--primary: oklch(95% 0.004 90);
+	--primary-foreground: oklch(17% 0.004 90);
+	--secondary: oklch(23% 0.005 90);
+	--secondary-foreground: oklch(95% 0.004 90);
+	--muted: oklch(23% 0.005 90);
+	--muted-foreground: oklch(70% 0.006 90);
+	--accent: oklch(24% 0.005 90);
+	--accent-foreground: oklch(95% 0.004 90);
+	--destructive: oklch(64% 0.19 27);
+	--border: oklch(28% 0.005 90);
+	--input: oklch(32% 0.006 90);
+	--ring: oklch(72% 0.13 158);
+	--sea: oklch(74% 0.13 158);
+	--gold: oklch(80% 0.13 78);
+	--gold-strong: oklch(82% 0.13 80);
+	--iris: oklch(74% 0.13 158);
+	--cyan: var(--sea);
 	--emerald: var(--sea);
-	--violet: oklch(74% 0.14 300);
+	--violet: oklch(72% 0.14 300);
 }
 
 @layer base {
@@ -145,9 +144,20 @@
 	}
 
 	.text-display {
-		font-size: clamp(2.5rem, 7vw, 4.25rem);
-		line-height: 0.95;
-		letter-spacing: -0.045em;
+		font-size: clamp(2.75rem, 7.4vw, 6rem);
+		line-height: 0.98;
+		letter-spacing: -0.05em;
+		font-weight: 300;
+	}
+	.text-h2 {
+		font-size: clamp(2rem, 4.4vw, 3.5rem);
+		line-height: 1.02;
+		letter-spacing: -0.04em;
+		font-weight: 300;
+	}
+	.text-lead {
+		font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+		line-height: 1.6;
 	}
 	.text-heading {
 		font-size: 1.75rem;
@@ -467,4 +477,59 @@ body {
 	-webkit-background-clip: text;
 	-webkit-text-fill-color: transparent;
 	background-clip: text;
+}
+
+/* ── Motion ─────────────────────────────────────────────── */
+@keyframes rise {
+	from { opacity: 0; transform: translateY(18px); }
+	to { opacity: 1; transform: none; }
+}
+@keyframes reveal {
+	from { opacity: 0; transform: translateY(28px); }
+	to { opacity: 1; transform: none; }
+}
+@keyframes unveil {
+	from { clip-path: inset(18% 8% 18% 8% round 1.75rem); transform: scale(1.08); }
+	to { clip-path: inset(0 0 0 0 round 1.75rem); transform: none; }
+}
+@keyframes draw-down {
+	from { clip-path: inset(0 0 100% 0); }
+	to { clip-path: inset(0 0 0 0); }
+}
+@keyframes marquee {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.rise {
+		animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+		animation-delay: calc(var(--i, 0) * 90ms);
+	}
+	@supports (animation-timeline: view()) {
+		.reveal {
+			animation: reveal linear both;
+			animation-timeline: view();
+			animation-range: entry 0% entry 60%;
+		}
+	}
+	@supports (animation-timeline: view()) {
+		/* Story photos open up as they scroll into view */
+		.unveil {
+			animation: unveil linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 45%;
+		}
+		/* Timeline line draws itself as the story scrolls past the middle of the screen */
+		.story-progress {
+			animation: draw-down linear both;
+			animation-timeline: view();
+			animation-range: cover 50vh cover calc(100% - 50vh);
+		}
+	}
+	.marquee-track {
+		animation: marquee 38s linear infinite;
+	}
+	.marquee:hover .marquee-track {
+		animation-play-state: paused;
+	}
 }

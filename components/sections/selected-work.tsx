@@ -23,9 +23,15 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
 
 	return (
 		<SectionGrid>
-			<SectionTitle action={<SectionLink href="/work">All projects</SectionLink>}>Selected work</SectionTitle>
-			<SectionContent>
-				<ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+			<SectionTitle
+				wide
+				intro="Products I've designed, built and shipped, from hackathon projects to live platforms."
+				action={<SectionLink href="/work">All projects</SectionLink>}
+			>
+				Things I&rsquo;ve built.
+			</SectionTitle>
+			<SectionContent wide>
+				<ul className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
 					{featuredProjects.map((project) => {
 						const status = getStatus(project.status)
 						return (
@@ -34,47 +40,39 @@ export function SelectedWork({ projects }: SelectedWorkProps) {
 									href={project.href}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-gold/50 hover:shadow-[0_12px_32px_-16px_var(--gold)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									className="group block rounded-[1.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
 								>
-									{project.image && (
-										<div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border bg-raised">
+									<div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.5rem] border border-border bg-raised">
+										{project.image && (
 											<Image
 												src={project.image}
 												alt=""
 												fill
-												sizes="(max-width: 768px) 100vw, 26rem"
-												className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+												sizes="(max-width: 768px) 100vw, 36rem"
+												className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
 											/>
-										</div>
-									)}
-									<div className="flex flex-1 flex-col gap-2 p-4">
-										<div className="flex items-center justify-between gap-3">
-											<h3 className="text-item-title font-title font-semibold text-foreground">{project.title}</h3>
-											<HugeiconsIcon
-												icon={ArrowUpRight03Icon}
-												size={18}
-												strokeWidth={2}
-												aria-hidden="true"
-												className="shrink-0 text-muted-foreground transition-[color,transform] group-hover:text-gold group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-											/>
-										</div>
-										<p className="text-caption font-sans text-muted-foreground line-clamp-2">{project.description}</p>
-										<div className="mt-auto flex flex-wrap items-center gap-1.5 pt-2">
-											<span className="inline-flex items-center gap-1.5 rounded-full bg-sea/10 px-2 py-0.5 text-small text-sea">
-												<span className={`size-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
-												{status.label}
-											</span>
-											{project.date && <span className="text-small text-muted-foreground">{project.date}</span>}
-											{project.stack?.slice(0, 3).map((tag: string) => (
-												<span
-													key={tag}
-													className="rounded-full border border-border bg-raised px-2 py-0.5 text-small text-muted-foreground"
-												>
-													{tag}
-												</span>
-											))}
-										</div>
+										)}
+										<span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1 text-xs text-foreground backdrop-blur-md">
+											<span className={`size-1.5 rounded-full ${status.dot}`} aria-hidden="true" />
+											{status.label}
+										</span>
 									</div>
+									<div className="mt-5 flex items-start justify-between gap-4">
+										<div>
+											<h3 className="font-display text-2xl font-normal tracking-[-0.02em] text-foreground">
+												{project.title}
+											</h3>
+											<p className="mt-2 max-w-md text-muted-foreground line-clamp-2">{project.description}</p>
+										</div>
+										<span className="mt-1 flex size-10 shrink-0 items-center justify-center rounded-full border border-input text-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
+											<HugeiconsIcon icon={ArrowUpRight03Icon} size={18} strokeWidth={1.8} aria-hidden="true" />
+										</span>
+									</div>
+									{(project.date || (project.stack?.length ?? 0) > 0) && (
+										<p className="mt-3 text-sm text-muted-foreground">
+											{[project.date, ...(project.stack?.slice(0, 3) ?? [])].filter(Boolean).join("  ·  ")}
+										</p>
+									)}
 								</a>
 							</li>
 						)

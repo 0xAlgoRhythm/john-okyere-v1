@@ -14,7 +14,7 @@ export default async function AdminHome() {
   return (
     <div className="space-y-8">
       <header className="space-y-1">
-        <h1 className="text-heading font-bold">Dashboard</h1>
+        <h1 className="font-display text-4xl font-light tracking-tight">Dashboard</h1>
         <p className="text-sm text-muted-foreground">
           Everything on the site lives here. Changes go live as soon as you
           save.
@@ -25,9 +25,9 @@ export default async function AdminHome() {
           <li key={key}>
             <Link
               href={`/admin/${key}`}
-              className={`${cardClass} block hover:border-cyan-500/50 transition-colors`}
+              className={`${cardClass} block hover:border-foreground/30 transition-colors`}
             >
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {collections[key].label}
               </span>
               <span className="block text-2xl font-bold">{counts[key]}</span>
@@ -37,9 +37,9 @@ export default async function AdminHome() {
         <li>
           <Link
             href="/admin/media"
-            className={`${cardClass} block hover:border-cyan-500/50 transition-colors`}
+            className={`${cardClass} block hover:border-foreground/30 transition-colors`}
           >
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               Media
             </span>
             <span className="block text-sm pt-2">
@@ -50,9 +50,9 @@ export default async function AdminHome() {
         <li>
           <Link
             href="/admin/settings"
-            className={`${cardClass} block hover:border-cyan-500/50 transition-colors`}
+            className={`${cardClass} block hover:border-foreground/30 transition-colors`}
           >
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               Settings
             </span>
             <span className="block text-sm pt-2">

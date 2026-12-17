@@ -50,7 +50,7 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 	const readingTimeMinutes = readingTime(paper.body).minutes
 
 	return (
-		<div className="px-6 md:px-10 py-6 md:py-8">
+		<div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-16">
 			<section className="pb-10 mb-10">
 				<div className="flex items-center justify-between mb-8">
 					<SubPageNav 
@@ -67,7 +67,7 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 							<span className="animate-pulse">●</span>
 							<span className="tracking-[0.2em]">Research</span>
 						</div>
-						<h1 className="text-heading md:text-[40px] font-bold tracking-tight text-foreground leading-tight">
+						<h1 className="font-display text-h2 text-foreground text-balance">
 							{paper.title}
 						</h1>
 						{paper.summary && (

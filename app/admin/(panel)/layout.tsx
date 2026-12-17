@@ -15,6 +15,7 @@ const NAV = [
     href: `/admin/${k}`,
     label: collections[k].label,
   })),
+  { href: "/admin/about", label: "About page" },
   { href: "/admin/media", label: "Media" },
   { href: "/admin/settings", label: "Settings" },
 ];
@@ -29,9 +30,9 @@ export default async function PanelLayout({
         <div className="flex items-center justify-between md:block md:space-y-1">
           <Link
             href="/admin"
-            className="font-mono text-xs font-bold uppercase tracking-[0.3em]"
+            className="font-display text-lg tracking-tight"
           >
-            Okyere<span className="text-cyan-500">.Admin</span>
+            John Okyere <span className="text-muted-foreground">Admin</span>
           </Link>
           <p
             className="hidden md:block truncate text-xs text-muted-foreground"

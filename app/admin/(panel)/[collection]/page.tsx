@@ -41,7 +41,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-heading font-bold">{def.label}</h1>
+          <h1 className="font-display text-4xl font-light tracking-tight">{def.label}</h1>
           <p className="text-sm text-muted-foreground">{rows.length} entries</p>
         </div>
         <Button asChild>
@@ -51,14 +51,14 @@ export default async function CollectionPage({ params, searchParams }: Props) {
       {deleted && (
         <p
           role="status"
-          className="bezel border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-500"
+          className="rounded-xl border border-border border-sea/40 bg-sea/10 px-4 py-3 text-sm text-foreground"
         >
           Deleted.
         </p>
       )}
-      <div className="bezel overflow-x-auto">
+      <div className="rounded-xl border border-border overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-accent/5 text-left font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <thead className="bg-raised text-left text-sm text-muted-foreground">
             <tr>
               <th className="px-4 py-3 font-normal">
                 {def.fields.find((f) => f.name === def.titleField)?.label}
@@ -81,11 +81,11 @@ export default async function CollectionPage({ params, searchParams }: Props) {
                 <td className="px-4 py-3">
                   <Link
                     href={`/admin/${collection}/${row.id}`}
-                    className="font-medium hover:text-cyan-500"
+                    className="font-medium hover:text-sea"
                   >
                     {display(row[def.titleField]) || row.slug}
                   </Link>
-                  <span className="block font-mono text-[10px] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     {row.slug}
                   </span>
                 </td>

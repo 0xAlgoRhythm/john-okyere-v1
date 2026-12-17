@@ -78,7 +78,7 @@ export function EntryForm({
                   type="checkbox"
                   {...common}
                   defaultChecked={value === true}
-                  className="size-4 accent-cyan-500"
+                  className="size-4 accent-current"
                 />
                 {field.label}
               </label>
@@ -165,7 +165,7 @@ export function EntryForm({
             {field.type !== "boolean" && (
               <label htmlFor={id} className={labelClass}>
                 {field.label}
-                {field.required && <span className="text-cyan-500"> *</span>}
+                {field.required && <span className="text-destructive"> *</span>}
               </label>
             )}
             {control}

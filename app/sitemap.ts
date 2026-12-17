@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		lastModified: day(research.date),
 	}))
 
-	const routes = ["", "/work", "/writing", "/research", "/contact"].map((route) => ({
+	const routes = ["", "/about", "/work", "/writing", "/research", "/contact"].map((route) => ({
 		url: `${siteConfig.url}${route}`,
 		lastModified: today,
 	}))

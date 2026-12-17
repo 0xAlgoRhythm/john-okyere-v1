@@ -30,13 +30,15 @@ export function Research({ research }: ResearchProps) {
 
 	return (
 		<SectionGrid>
-			<SectionTitle action={<SectionLink href="/research">All research</SectionLink>}>Research</SectionTitle>
+			<SectionTitle intro="Papers and preprints." action={<SectionLink href="/research">All research</SectionLink>}>
+				Research.
+			</SectionTitle>
 			<SectionContent>
-				<ul className="overflow-hidden rounded-lg border border-border bg-card divide-y divide-border">
+				<ul className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
 					{recentResearch.map((paper) => (
 						<li
 							key={paper.slug}
-							className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-4 transition-colors hover:bg-raised"
+							className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-5 transition-colors hover:bg-raised"
 						>
 							<Link href={`/research/${paper.slug}`} className="group block min-w-0 flex-1 focus-visible:outline-none">
 								<div className="mb-1 flex flex-wrap items-center gap-2 text-small text-muted-foreground">
@@ -47,7 +49,7 @@ export function Research({ research }: ResearchProps) {
 										</span>
 									))}
 								</div>
-								<h3 className="text-item-title font-title font-medium text-foreground text-pretty group-hover:text-gold group-focus-visible:underline">
+								<h3 className="text-item-title font-medium text-foreground text-pretty group-hover:text-gold group-focus-visible:underline">
 									{paper.title}
 								</h3>
 								<p className="mt-1 text-caption font-sans text-muted-foreground line-clamp-2">{paper.summary}</p>

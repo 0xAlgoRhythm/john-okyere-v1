@@ -17,18 +17,18 @@ export function Awards({ awards }: AwardsProps) {
 
 	return (
 		<SectionGrid>
-			<SectionTitle>Awards</SectionTitle>
+			<SectionTitle intro="Hackathon results and awards.">Recognition.</SectionTitle>
 			<SectionContent>
-				<ul className="overflow-hidden rounded-lg border border-border bg-card divide-y divide-border">
+				<ul className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
 					{sortedAwards.map((award) => {
 						const isTop = award.sort === 1
 						const title = (
-							<h3 className="text-item-title font-title font-medium text-foreground text-pretty">{award.title}</h3>
+							<h3 className="text-item-title font-medium text-foreground text-pretty">{award.title}</h3>
 						)
 						return (
 							<li
 								key={`${award.year}-${award.title}`}
-								className={`flex flex-col gap-1 p-4 transition-colors hover:bg-raised ${isTop ? "bg-gold/[0.06]" : ""}`}
+								className={`flex flex-col gap-1 p-5 transition-colors hover:bg-raised ${isTop ? "bg-gold/[0.06]" : ""}`}
 							>
 								<div className="flex items-center gap-2 text-small text-muted-foreground">
 									<span>{award.year}</span>
