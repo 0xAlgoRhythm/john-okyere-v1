@@ -1,12 +1,9 @@
 import type React from "react"
 import { Menu } from "@/components/sections/menu"
-import { SystemBar } from "@/components/sections/system-bar"
+import { SiteNav } from "@/components/sections/site-nav"
 import { ImageViewer } from "@/components/shells/image-viewer"
 import { Footer } from "@/components/ui/footer"
-import { MouseGlow } from "@/components/ui/mouse-glow"
-import { SystemLoader } from "@/components/ui/system-loader"
 import { ShellProvider } from "@/components/providers/shell-provider"
-import ClientDither from "@/components/dither/client-dither"
 import { getSiteSettings } from "@/lib/content/queries"
 
 /** JSON for an inline <script>: escape "<" so DB content can't close the tag early. */
@@ -57,16 +54,19 @@ export default async function SiteLayout({
 					}),
 				}}
 			/>
-			<SystemLoader />
-			<MouseGlow />
-			<ClientDither />
+			<a
+				href="#main"
+				className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+			>
+				Skip to content
+			</a>
 			<Menu links={siteConfig.links} />
 			<ShellProvider />
-			<div className="relative mx-auto min-h-screen max-w-[52rem] border-x border-border bg-background/[0.94] shadow-[0_0_80px_-20px_rgb(0_0_0/0.45)]">
-				<SystemBar />
-				<main className="w-full flex-1 pt-4 pb-4 sm:pt-6 sm:pb-6">{children}</main>
-				<Footer links={siteConfig.links} />
-			</div>
+			<SiteNav calUrl={siteConfig.links.cal} name={siteConfig.name} />
+			<main id="main" className="min-h-screen">
+				{children}
+			</main>
+			<Footer links={siteConfig.links} />
 			<ImageViewer />
 		</>
 	)

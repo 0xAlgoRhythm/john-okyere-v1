@@ -30,16 +30,18 @@ export function Writing({ posts }: WritingProps) {
 
 	return (
 		<SectionGrid>
-			<SectionTitle action={<SectionLink href="/writing">All posts</SectionLink>}>Writing</SectionTitle>
+			<SectionTitle intro="What I learn while building, written down." action={<SectionLink href="/writing">All posts</SectionLink>}>
+				Notes from the build.
+			</SectionTitle>
 			<SectionContent>
-				<ul className="overflow-hidden rounded-lg border border-border bg-card divide-y divide-border">
+				<ul className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
 					{recentPosts.map((post) => (
 						<li key={post.slug}>
 							<Link
 								href={`/writing/${post.slug}`}
-								className="group flex items-baseline justify-between gap-4 px-4 py-3 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:bg-raised"
+								className="group flex items-baseline justify-between gap-4 px-5 py-4 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:bg-raised"
 							>
-								<h3 className="text-item-title font-title font-medium text-foreground">{post.title}</h3>
+								<h3 className="text-item-title font-medium text-foreground">{post.title}</h3>
 								<span className="flex shrink-0 items-center gap-2 font-mono text-small text-muted-foreground tabular-nums">
 									<time dateTime={post.date}>{formatDate(new Date(post.date))}</time>
 									<HugeiconsIcon

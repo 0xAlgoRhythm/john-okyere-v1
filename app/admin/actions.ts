@@ -234,6 +234,9 @@ export async function saveSettings(
       LINK_KEYS.map((k) => [k, text(form, `links.${k}`)]),
     ),
     about: {
+      headline: text(form, "about.headline"),
+      portrait: text(form, "about.portrait"),
+      portraitCaption: text(form, "about.portraitCaption"),
       bio: text(form, "about.bio"),
       highlightLabel: text(form, "about.highlightLabel"),
       highlightQuote: text(form, "about.highlightQuote"),

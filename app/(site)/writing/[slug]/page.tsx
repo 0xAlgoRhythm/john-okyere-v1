@@ -45,7 +45,7 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 	const readingTimeMinutes = readingTime(post.body).minutes
 
 	return (
-		<div className="px-6 md:px-10 py-6 md:py-8">
+		<div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-16">
 			<section className="pb-10 mb-10">
 				<div className="flex items-center justify-between mb-8">
 					<SubPageNav 
@@ -62,7 +62,7 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 							<span className="animate-pulse">●</span>
 							<span className="tracking-[0.2em]">Article</span>
 						</div>
-						<h1 className="text-heading md:text-[48px] font-bold tracking-tight text-foreground leading-tight">
+						<h1 className="font-display text-h2 text-foreground text-balance">
 							{post.title}
 						</h1>
 						{post.summary && (

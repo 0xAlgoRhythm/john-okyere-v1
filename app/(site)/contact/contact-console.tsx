@@ -51,12 +51,12 @@ export function ContactConsole({ socials }: ContactConsoleProps): React.JSX.Elem
 	}
 
 	return (
-		<div className="px-4 sm:px-6 md:px-10 space-y-10 pb-20">
+		<div className="mx-auto max-w-5xl px-5 sm:px-8 py-10 md:py-16 space-y-10">
 			<SubPageNav path={[{ label: "Contact" }]} />
 
 			<div className="max-w-2xl mx-auto space-y-8">
 				<div className="space-y-3">
-					<h1 className="font-display text-display font-bold text-balance">Get in touch</h1>
+					<h1 className="font-display text-display text-balance">Get in touch.</h1>
 					<p className="text-body text-muted-foreground max-w-[60ch]">
 						Hiring, a project, or a question about something I built? Send a note and I&rsquo;ll reply by email,
 						usually within a day.

@@ -18,14 +18,14 @@ export default async function WorkPage() {
 		.sort((a, b) => a.sort - b.sort)
 
 	return (
-		<div className="px-6 md:px-10 py-6 md:py-8">
+		<div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-16">
 			<section className="pb-10 border-b border-border/40 mb-10">
 				<div className="flex items-center justify-between mb-8">
 					<SubPageNav path={[{ label: "Work" }]} />
 				</div>
 				
 				<div className="space-y-3">
-					<h1 className="text-heading md:text-[42px] font-bold tracking-tight text-foreground">
+					<h1 className="font-display text-h2 text-foreground text-balance">
 						Work
 					</h1>
 					<p className="text-body text-muted-foreground max-w-xl">

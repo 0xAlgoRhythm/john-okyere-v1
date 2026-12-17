@@ -91,17 +91,20 @@ export const getHighlights = cached(
   },
 );
 
-export const getSiteSettings = cached(
-  "settings",
-  async (): Promise<SiteSettings> => {
-    const db = await getDb();
-    const [row] = await db
-      .select()
-      .from(settings)
-      .where(eq(settings.key, SITE_SETTINGS_KEY));
-    return resolveSiteSettings(row?.value);
-  },
-);
+/** Raw stored settings JSON. Cached as-is so a schema change never serves a stale shape. */
+const getStoredSettings = cached("settings-raw", async (): Promise<unknown> => {
+  const db = await getDb();
+  const [row] = await db
+    .select()
+    .from(settings)
+    .where(eq(settings.key, SITE_SETTINGS_KEY));
+  return row?.value ?? null;
+});
+
+/** Site settings with defaults filled in for any field not stored yet. */
+export async function getSiteSettings(): Promise<SiteSettings> {
+  return resolveSiteSettings(await getStoredSettings());
+}
 
 export async function getWork(slug: string): Promise<Work | undefined> {
   return (await getWorks()).find((w) => w.slug === slug);

@@ -40,6 +40,11 @@ export const siteSettingsSchema = z.object({
     >,
   ),
   about: z.object({
+    /** Large hero headline on the home page */
+    headline: z.string().trim().min(1).max(160),
+    /** Hero photo: an uploaded image URL or a /path */
+    portrait: z.union([z.literal(""), url]),
+    portraitCaption: z.string().trim().max(120),
     /** Wrap words in **double asterisks** to highlight them */
     bio: z.string().trim().min(1).max(1_500),
     highlightLabel: z.string().trim().max(120),
@@ -57,6 +62,9 @@ export const defaultSiteSettings: SiteSettings = {
   ogImage: siteConfig.ogImage,
   links: { ...siteConfig.links },
   about: {
+    headline: "I build AI and on-chain products that people actually use.",
+    portrait: "/images/highlights/eth-enugu-1.jpg",
+    portraitCaption: "Speaking at ETH Enugu 2025",
     bio: "I design and build **AI-powered** and **on-chain systems** that solve real-world problems, with a focus on performance and scalability.",
     highlightLabel: "Previously at CredAxis",
     highlightQuote:

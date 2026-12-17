@@ -163,8 +163,8 @@ export function Experience({ experiences: entries }: ExperienceProps) {
 	}, [entries])
 
 	return (
-		<SectionGrid>
-			<SectionTitle>Experience</SectionTitle>
+		<SectionGrid id="about">
+			<SectionTitle intro="Engineering roles, fellowships and community work.">Where I&rsquo;ve worked.</SectionTitle>
 			<SectionContent>
 				<div className="flex flex-col">
 					{experiences.map((experience, index: number) => (

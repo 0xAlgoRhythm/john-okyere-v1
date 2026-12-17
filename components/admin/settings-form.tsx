@@ -101,6 +101,18 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
         <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
           About section (home page)
         </h2>
+        {field("about.headline", "Headline (large text at the top of the home page)", settings.about.headline)}
+        <div className="space-y-2">
+          <span className={labelClass}>Portrait (hero photo, portrait orientation works best)</span>
+          <MediaInput
+            name="about.portrait"
+            defaultValue={settings.about.portrait}
+            blobEnabled={blobEnabled}
+            invalid={Boolean(err("about.portrait"))}
+          />
+          {err("about.portrait") && <p className={errorClass}>{err("about.portrait")}</p>}
+        </div>
+        {field("about.portraitCaption", "Portrait caption", settings.about.portraitCaption)}
         {field("about.bio", "Bio", settings.about.bio, "textarea")}
         <p className="-mt-3 text-xs text-zinc-500">
           Wrap words in **double asterisks** to highlight them.
