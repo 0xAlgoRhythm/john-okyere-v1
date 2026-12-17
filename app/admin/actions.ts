@@ -51,7 +51,33 @@ import {
 import { tables } from "@/lib/content/tables";
 import { isLocale } from "@/lib/i18n/config";
 import { indexNowUrls, submitToIndexNow } from "@/lib/seo/indexnow";
+import {
+  deleteEntryTranslations,
+  translateAboutPage,
+  translateEntry,
+  translateQuietly,
+  translatePending,
+  translateSiteText,
+} from "@/lib/translate/service";
 import { getDb } from "@/lib/db";
+import {
+  forgetMaintenance,
+  MAINTENANCE_KEY,
+  maintenanceSchema,
+} from "@/lib/maintenance";
+import { testProvider } from "@/lib/translate/ai";
+import {
+  getTranslationConfig,
+  readStoredKeys,
+  TRANSLATION_KEYS_KEY,
+  TRANSLATION_SETTINGS_KEY,
+  translationSettingsSchema,
+} from "@/lib/translate/settings";
+import {
+  PROVIDER_INFO,
+  PROVIDERS,
+  type Provider,
+} from "@/lib/translate/providers";
 import { admins, media, settings } from "@/lib/db/schema";
 
 function revalidateSite(): void {
@@ -63,15 +89,22 @@ function revalidateSite(): void {
 const SHARED_PAGES = ["/", "/about", "/work", "/writing", "/research", "/contact"];
 
 /**
- * After the response is sent, tells IndexNow search engines which pages changed
- * (production only; see lib/seo/indexnow.ts).
+ * After the response is sent: first runs `translate` (automatic Portuguese and
+ * Spanish, see lib/translate/service.ts), then tells IndexNow search engines
+ * which pages changed (production only; see lib/seo/indexnow.ts).
  */
-function announceChanges(paths: string[], englishOnly: string[] = []): void {
+function announceChanges(
+  paths: string[],
+  englishOnly: string[] = [],
+  translate?: () => Promise<void>,
+): void {
   after(async () => {
+    if (translate) await translateQuietly(translate);
     const site = await getSiteSettings();
     await submitToIndexNow(site.url, [
       ...indexNowUrls(site.url, paths),
-      ...indexNowUrls(site.url, englishOnly, false),
+      // Translated detail pages exist in every language once the translation is stored
+      ...indexNowUrls(site.url, englishOnly, Boolean(translate)),
     ]);
   });
 }
@@ -228,9 +261,11 @@ export async function saveEntry(
   const slugValue = typeof data.slug === "string" ? data.slug : "";
   const detail = slugValue && def.publicPath ? def.publicPath(slugValue) : null;
   const listing = detail ? detail.slice(0, detail.lastIndexOf("/")) || "/" : null;
+  const entryId = savedId;
   announceChanges(
     listing ? ["/", listing] : ["/"],
     detail && data.draft !== true ? [detail] : [],
+    entryId ? () => translateEntry(collection, entryId) : undefined,
   );
   redirect(`/admin/${collection}/${savedId}?saved=1`);
 }
@@ -245,6 +280,7 @@ export async function deleteEntry(
   const db = await getDb();
   const table = tables[collection];
   await db.delete(table).where(eq(table.id, id));
+  await deleteEntryTranslations(collection, id);
   revalidateSite();
   redirect(`/admin/${collection}?deleted=1`);
 }
@@ -298,7 +334,10 @@ export async function saveSettings(
       set: { value: parsed.data, updatedAt: new Date() },
     });
   revalidateSite();
-  announceChanges(SHARED_PAGES);
+  announceChanges(SHARED_PAGES, [], async () => {
+    await translateSiteText("pt");
+    await translateSiteText("es");
+  });
   return { success: "Settings saved." };
 }
 
@@ -369,7 +408,16 @@ export async function saveAboutPage(
       set: { value: parsed.data, updatedAt: new Date() },
     });
   revalidateSite();
-  announceChanges(["/about"]);
+  announceChanges(
+    ["/about"],
+    [],
+    lang === "en"
+      ? async () => {
+          await translateAboutPage("pt");
+          await translateAboutPage("es");
+        }
+      : undefined,
+  );
   return { success: "About page saved." };
 }
 
@@ -456,4 +504,145 @@ export async function deleteMedia(id: string): Promise<void> {
   }
   await db.delete(media).where(eq(media.id, id));
   revalidatePath("/admin/media");
+}
+
+/**
+ * "Translate now" on /admin/translations: works through everything not yet
+ * translated (or changed since) for up to about four minutes per click.
+ */
+export async function runTranslations(
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const result = await translatePending(Date.now() + 240_000);
+  revalidatePath("/admin/translations");
+  if (result.error && result.translated === 0)
+    return { error: `Nothing was translated: ${result.error}` };
+  const done = `Translated ${result.translated} item${result.translated === 1 ? "" : "s"}.`;
+  if (result.error)
+    return { error: `${done} Stopped early: ${result.error}. Click again in a minute to continue.` };
+  return {
+    success:
+      result.remaining > 0
+        ? `${done} ${result.remaining} left: click again to continue.`
+        : `${done} Everything is translated.`,
+  };
+}
+
+async function storeSetting(key: string, value: unknown): Promise<void> {
+  const db = await getDb();
+  await db
+    .insert(settings)
+    .values({ key, value })
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value, updatedAt: new Date() },
+    });
+}
+
+/**
+ * Settings → Translation: provider, model per provider, automatic translation and
+ * one key per provider (write-only). A key typed in is tested with its provider
+ * before it is saved; leaving the box empty keeps the saved key.
+ */
+export async function saveTranslationSettings(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const provider = text(form, "provider") as Provider;
+  if (!PROVIDERS.includes(provider))
+    return { error: "Choose one of the listed providers." };
+  const keys = await readStoredKeys();
+  const typed: Partial<Record<Provider, string>> = {};
+  const fieldErrors: Record<string, string> = {};
+  for (const p of PROVIDERS) {
+    const value = text(form, `key.${p}`).trim();
+    if (!value) continue;
+    if (!PROVIDER_INFO[p].keyPattern.test(value))
+      fieldErrors[`key.${p}`] = `That is not a ${PROVIDER_INFO[p].label} key. ${PROVIDER_INFO[p].keyHint}.`;
+    else typed[p] = value;
+  }
+  if (Object.keys(fieldErrors).length) return { fieldErrors };
+
+  const models = Object.fromEntries(
+    PROVIDERS.map((p) => [p, text(form, `model.${p}`) || PROVIDER_INFO[p].models[0]?.id]),
+  );
+  const parsed = translationSettingsSchema.safeParse({
+    provider,
+    models,
+    auto: form.get("auto") === "on",
+  });
+  if (!parsed.success)
+    return { error: "Choose one of the listed models and try again." };
+
+  // Keys: removed, replaced or kept
+  const nextKeys: Record<string, string> = { ...keys };
+  for (const p of PROVIDERS) {
+    if (form.get(`remove.${p}`) === "on") delete nextKeys[p];
+  }
+  // Test each typed key with its own provider before saving it
+  for (const p of PROVIDERS) {
+    const key = typed[p];
+    if (!key) continue;
+    const problem = await testProvider({
+      provider: p,
+      apiKey: key,
+      model: parsed.data.models[p],
+    });
+    if (problem)
+      return {
+        fieldErrors: {
+          [`key.${p}`]: `Not saved. ${PROVIDER_INFO[p].label} said: ${problem}.`,
+        },
+      };
+    nextKeys[p] = key;
+  }
+
+  await storeSetting(TRANSLATION_SETTINGS_KEY, parsed.data);
+  await storeSetting(TRANSLATION_KEYS_KEY, nextKeys);
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/translations");
+  return {
+    success: Object.keys(typed).length
+      ? "Key checked and saved. Translation settings saved."
+      : "Translation settings saved.",
+  };
+}
+
+/** Settings → Translation → "Test connection": one word through the selected provider. */
+export async function testTranslation(
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const config = await getTranslationConfig();
+  if (!config.credentials) return { error: "Add a key for the selected provider first." };
+  const problem = await testProvider(config.credentials);
+  return problem
+    ? { error: `${PROVIDER_INFO[config.provider].label} said: ${problem}.` }
+    : { success: `Connected: ${PROVIDER_INFO[config.provider].label} (${config.credentials.model}) translated a test word.` };
+}
+
+/** Settings → Maintenance mode. Takes effect within about 10 seconds on every server. */
+export async function saveMaintenance(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const parsed = maintenanceSchema.safeParse({
+    enabled: form.get("enabled") === "on",
+    message: text(form, "message"),
+  });
+  if (!parsed.success)
+    return { fieldErrors: { message: "Keep the note under 300 characters." } };
+  await storeSetting(MAINTENANCE_KEY, parsed.data);
+  forgetMaintenance();
+  revalidatePath("/admin", "layout");
+  return {
+    success: parsed.data.enabled
+      ? "Maintenance mode is on. Visitors now see the “back soon” page; you still see the site while signed in."
+      : "Maintenance mode is off. The site is live again.",
+  };
 }

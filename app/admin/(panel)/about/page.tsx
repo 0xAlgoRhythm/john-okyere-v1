@@ -10,6 +10,9 @@ import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { isLocale, LOCALE_INFO, LOCALES, localizePath } from "@/lib/i18n/config";
 
+// Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "About page" };
 
 const LANGUAGES = LOCALES.map((code) => ({ code, label: LOCALE_INFO[code].name }));
@@ -43,7 +46,7 @@ export default async function AdminAboutPage({
             <a href={publicPath} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
               {publicPath}
             </a>
-            . Each language is saved separately; photos are not shared between them.
+            . Write in English: Portuguese and Spanish are translated automatically when you save. Use their tabs to correct the wording; photos and chapter order always follow English.
           </p>
         </div>
         <LanguageTabs base="/admin/about" current={lang} languages={LANGUAGES} />

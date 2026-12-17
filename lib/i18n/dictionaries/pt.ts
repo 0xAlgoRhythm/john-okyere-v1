@@ -179,6 +179,11 @@ export const pt: Dictionary = {
 		next: "Próximo",
 	},
 	englishOnly: "Esta página está escrita em inglês.",
+	maintenance: {
+		title: "Volto já",
+		text: "O site está passando por uma atualização agora. Volte daqui a pouco.",
+		contact: "Precisa falar comigo antes? Escreva para",
+	},
 	notFound: {
 		title: "Página não encontrada",
 		text: "Esta página não existe ou mudou de endereço.",

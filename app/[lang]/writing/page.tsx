@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WritingPage(): Promise<React.JSX.Element> {
 	const { t, locale } = await getI18n()
-	const [site, posts] = await Promise.all([getSiteSettings(locale), getWritings()])
+	const [site, posts] = await Promise.all([getSiteSettings(locale), getWritings(locale)])
 
 	return (
 		<div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-16">
@@ -52,7 +52,7 @@ export default async function WritingPage(): Promise<React.JSX.Element> {
 								<time dateTime={post.date} className="text-sm text-muted-foreground tabular-nums sm:pt-1.5">
 									{formatDate(locale, post.date)}
 								</time>
-								<span lang="en">
+								<span lang={post.lang}>
 									<span className="block font-display text-2xl font-light tracking-[-0.02em] text-foreground text-pretty group-hover:text-foreground/80 group-focus-visible:underline">
 										{post.title}
 									</span>

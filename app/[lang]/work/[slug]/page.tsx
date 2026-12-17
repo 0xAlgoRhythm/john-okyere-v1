@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { buttonVariants } from "@/components/ui/button"
 import { SubPageNav } from "@/components/ui/sub-page-nav"
 import { getStatus } from "@/lib/content/status"
-import { getSiteSettings, getWork, getWorks } from "@/lib/content/queries"
+import { entryLocales, getSiteSettings, getWork, getWorks } from "@/lib/content/queries"
 import { getDictionary, getI18n, getLocale } from "@/lib/i18n/server"
 import { articleSchema, breadcrumbSchema } from "@/lib/seo/json-ld"
 import { pageMetadata } from "@/lib/seo/metadata"
@@ -27,7 +27,7 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
 export async function generateMetadata({ params }: WorkPageProps): Promise<Metadata> {
 	const { slug } = await params
 	const locale = await getLocale()
-	const project = await getWork(slug)
+	const project = await getWork(slug, locale)
 	if (!project) return { title: getDictionary(locale).notFound.title }
 	return pageMetadata({
 		site: await getSiteSettings(locale),
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: WorkPageProps): Promise<Metad
 		path: `/work/${slug}`,
 		title: project.title,
 		description: project.description,
-		translated: false,
+		locales: await entryLocales("works", (await getWork(slug)) ?? project),
 		image: project.image,
 	})
 }
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: WorkPageProps): Promise<Metad
 export default async function WorkDetailPage({ params }: WorkPageProps): Promise<React.JSX.Element> {
 	const { slug } = await params
 	const { t, locale } = await getI18n()
-	const [site, all] = await Promise.all([getSiteSettings(locale), getWorks()])
+	const [site, all] = await Promise.all([getSiteSettings(locale), getWorks(locale)])
 	const index = all.findIndex((p) => p.slug === slug)
 	if (index === -1) notFound()
 	const project = all[index]
@@ -59,6 +59,7 @@ export default async function WorkDetailPage({ params }: WorkPageProps): Promise
 					title: project.title,
 					description: project.description,
 					path: `/work/${slug}`,
+					lang: project.lang,
 					image: project.image,
 					tags: project.stack,
 				})}
@@ -74,13 +75,13 @@ export default async function WorkDetailPage({ params }: WorkPageProps): Promise
 
 			<header className="mt-10 grid gap-8 md:grid-cols-12">
 				<div className="md:col-span-8">
-					<EnglishOnlyNote className="mb-6" />
+					<EnglishOnlyNote className="mb-6" shownIn={project.lang} />
 					<p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
 						<span className={`size-2 rounded-full ${status.dot}`} aria-hidden="true" />
 						{status.label}
 					</p>
-					<h1 lang="en" className="mt-3 font-display text-display text-foreground text-balance">{project.title}</h1>
-					<p lang="en" className="mt-6 max-w-2xl text-lead text-muted-foreground text-pretty">
+					<h1 lang={project.lang} className="mt-3 font-display text-display text-foreground text-balance">{project.title}</h1>
+					<p lang={project.lang} className="mt-6 max-w-2xl text-lead text-muted-foreground text-pretty">
 						{project.description}
 					</p>
 				</div>
@@ -148,7 +149,7 @@ export default async function WorkDetailPage({ params }: WorkPageProps): Promise
 			)}
 
 			{project.body && (
-				<div className="prose prose-zinc dark:prose-invert mt-12 max-w-3xl" lang="en">
+				<div className="prose prose-zinc dark:prose-invert mt-12 max-w-3xl" lang={project.lang}>
 					<MDX source={project.body} />
 				</div>
 			)}

@@ -22,10 +22,17 @@ export function PageHeader({ title, intro }: { title: string; intro: string }): 
 	)
 }
 
-/** On Portuguese and Spanish pages, says that the article itself is in English. */
-export async function EnglishOnlyNote({ className }: { className?: string }): Promise<React.JSX.Element | null> {
+/** On Portuguese and Spanish pages whose text has no translation yet, says it is shown in English. */
+export async function EnglishOnlyNote({
+	className,
+	shownIn = "en",
+}: {
+	className?: string
+	/** Language the text is actually shown in. */
+	shownIn?: string
+}): Promise<React.JSX.Element | null> {
 	const { locale, t } = await getI18n()
-	if (locale === "en") return null
+	if (locale === "en" || shownIn !== "en") return null
 	return (
 		<p className={cn("inline-flex items-center gap-2 rounded-full bg-raised px-3.5 py-1.5 text-sm text-muted-foreground", className)}>
 			<HugeiconsIcon icon={LanguageSkillIcon} size={16} strokeWidth={1.8} aria-hidden="true" />

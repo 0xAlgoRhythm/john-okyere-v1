@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ResearchPage(): Promise<React.JSX.Element> {
 	const { t, locale } = await getI18n()
-	const [site, papers] = await Promise.all([getSiteSettings(locale), getResearch()])
+	const [site, papers] = await Promise.all([getSiteSettings(locale), getResearch(locale)])
 
 	return (
 		<div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 md:py-16">
@@ -50,13 +50,13 @@ export default async function ResearchPage(): Promise<React.JSX.Element> {
 								{formatDate(locale, paper.date)}
 							</time>
 							<div>
-								<h2 lang="en" className="font-display text-2xl font-light tracking-[-0.02em] text-foreground text-pretty">
+								<h2 lang={paper.lang} className="font-display text-2xl font-light tracking-[-0.02em] text-foreground text-pretty">
 									<Link href={`/research/${paper.slug}`} className="hover:text-foreground/80">
 										{paper.title}
 									</Link>
 								</h2>
 								{paper.summary && (
-									<p lang="en" className="mt-2 max-w-2xl text-muted-foreground text-pretty line-clamp-3">
+									<p lang={paper.lang} className="mt-2 max-w-2xl text-muted-foreground text-pretty line-clamp-3">
 										{paper.summary}
 									</p>
 								)}

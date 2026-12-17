@@ -33,15 +33,16 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in 
 ## 2. File Map
 
 ```
-proxy.ts                  Language routing: / = English (rewritten to /en internally), /pt, /es.
-                          Redirects to /pt or /es from the NEXT_LOCALE cookie, else Accept-Language
-                          (never for bots); /en/... redirects to the unprefixed URL
+proxy.ts                  Maintenance mode first (503 page from lib/maintenance-page.ts unless the admin
+                          session cookie is present), then language routing: / = English (rewritten to
+                          /en internally), /pt, /es. Redirects to /pt or /es from the NEXT_LOCALE cookie,
+                          else Accept-Language (never for bots); /en/... redirects to the unprefixed URL
 app/
   [lang]/layout.tsx       Root layout per language: <html lang>, fonts, metadata, JSON-LD, chrome
   [lang]/page.tsx         Home: fetches all content, passes props to sections
   [lang]/about/           Story timeline, education, photo wall (settings keys about-page[:pt|:es])
-  [lang]/work|writing|research/   Listings + [slug] detail pages (bodies stay English: canonical
-                          is the English URL, a note says so on /pt and /es)
+  [lang]/work|writing|research/   Listings + [slug] detail pages: translated when a complete
+                          translation exists, else English with a note and an English canonical
   [lang]/contact/         ContactSection (also at the end of the home page)
   global-not-found.tsx    404 for URLs outside any language
   admin/layout.tsx        Separate root layout for the dashboard (English, noindex)
@@ -76,6 +77,21 @@ tests/                    node:test suites (pnpm test)
 - Internal links use `Link` from `@/components/i18n/link`, never `next/link` directly on public pages.
 - Every public page exports `generateMetadata` built with `pageMetadata()` from `lib/seo/metadata.ts`.
 - The IndexNow key is public by design (`public/<key>.txt`); submissions run only when VERCEL_ENV=production.
+
+### Automatic translation (lib/translate/)
+- Admin content is written in English. Saving it runs `after()` → Gemini (plain REST fetch, no SDK)
+  translates into pt and es. `core.ts` is pure (flatten, plan, merge: only fields whose English
+  fingerprint changed are re-sent), `gemini.ts` calls the API, `service.ts` reads and writes,
+  `settings.ts` holds the key/model (settings row `translation`, read uncached; `GEMINI_API_KEY` /
+  `GEMINI_MODEL` env vars win).
+- Stored in `settings`: `tr:<collection>:<id>:<lang>` for entries, `site:<lang>` and `about-page:<lang>`
+  (+ `tr-src:` fingerprints). Getters in `queries.ts` take a locale and add `lang` to each row; an
+  entry is shown translated only when every field is. Hand edits survive until the English changes.
+- Adding a translatable field: list it in `TRANSLATABLE` in `lib/translate/core.ts`.
+
+### Maintenance mode
+- Settings row `maintenance` ({ enabled, message }), switched in /admin/settings. `lib/maintenance.ts`
+  caches it in memory for 10 s per server; it fails open if the database cannot be read.
 
 ---
 
@@ -289,7 +305,8 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 
 - No `dangerouslySetInnerHTML` — MDX content is compiled at build time through a controlled pipeline
 - No `eval` or `new Function` — Three.js shaders are the only dynamic code and are already sandboxed
-- No hardcoded secrets or API keys. Env vars: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` (see `.env.example`); locally use `.env.local`
+- No hardcoded secrets or API keys. Env vars: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`, optional `GEMINI_API_KEY` / `GEMINI_MODEL` (see `.env.example`); locally use `.env.local`
+- The Gemini key saved in admin is write-only in the UI (only its last 4 characters are shown) and never read through `unstable_cache`
 - External links: always `target="_blank" rel="noopener noreferrer"`
 - Input surfaces: `/admin` (auth, DB rate-limited login) and the contact form (Web3Forms). Validate all admin input with the Zod schemas in `lib/content/`
 - The `noUnknownAtRules: "off"` Biome rule is intentional for Tailwind v4 `@theme` / `@custom-variant` syntax — do not restore it

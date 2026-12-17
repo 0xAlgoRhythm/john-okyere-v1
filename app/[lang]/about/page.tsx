@@ -43,10 +43,10 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
 	const [about, site, works, experiences, awards, highlights] = await Promise.all([
 		getAboutPage(locale),
 		getSiteSettings(locale),
-		getWorks(),
-		getExperiences(),
-		getAwards(),
-		getHighlights(),
+		getWorks(locale),
+		getExperiences(locale),
+		getAwards(locale),
+		getHighlights(locale),
 	])
 
 	const facts = [

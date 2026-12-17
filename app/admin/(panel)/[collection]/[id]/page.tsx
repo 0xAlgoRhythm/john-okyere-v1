@@ -11,6 +11,9 @@ import { UUID_PATTERN } from "@/lib/admin/form-state";
 import { requireAdmin } from "@/lib/auth/session";
 import { collections, isCollectionKey } from "@/lib/content/collections";
 
+// Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
+export const maxDuration = 300;
+
 interface Props {
   params: Promise<{ collection: string; id: string }>;
   searchParams: Promise<{ saved?: string }>;

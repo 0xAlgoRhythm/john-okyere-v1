@@ -13,10 +13,14 @@ export function absoluteUrl(site: Pick<SiteSettings, "url">, path: string): stri
 	return path === "/" ? siteOrigin(site) : `${siteOrigin(site)}${path.startsWith("/") ? path : `/${path}`}`
 }
 
-/** hreflang map for a page that exists in every language: en, pt-BR, es and x-default (English). */
-export function languageAlternates(site: Pick<SiteSettings, "url">, path: string): Record<string, string> {
+/** hreflang map (en, pt-BR, es and x-default = English) for the languages a page exists in. */
+export function languageAlternates(
+	site: Pick<SiteSettings, "url">,
+	path: string,
+	locales: readonly Locale[] = LOCALES,
+): Record<string, string> {
 	const out: Record<string, string> = {}
-	for (const locale of LOCALES) out[LOCALE_INFO[locale].hreflang] = absoluteUrl(site, localizePath(locale, path))
+	for (const locale of locales) out[LOCALE_INFO[locale].hreflang] = absoluteUrl(site, localizePath(locale, path))
 	out["x-default"] = absoluteUrl(site, localizePath(DEFAULT_LOCALE, path))
 	return out
 }
@@ -31,10 +35,10 @@ interface PageMetadataInput {
 	absoluteTitle?: boolean
 	description?: string
 	/**
-	 * false for pages whose main text exists only in English (articles, project write-ups):
-	 * every language version then points search engines at the English page.
+	 * Languages this page's main text exists in (default: all). A language
+	 * version outside this list points search engines at the English page.
 	 */
-	translated?: boolean
+	locales?: readonly Locale[]
 	type?: "website" | "article" | "profile"
 	image?: string | null
 	publishedTime?: string
@@ -49,12 +53,14 @@ export function pageMetadata({
 	title,
 	absoluteTitle = false,
 	description,
-	translated = true,
+	locales = LOCALES,
 	type = "website",
 	image,
 	publishedTime,
 	tags,
 }: PageMetadataInput): Metadata {
+	const translated = locales.includes(locale)
+	const multilingual = locales.length > 1
 	const url = absoluteUrl(site, localizePath(locale, path))
 	const canonical = translated ? url : absoluteUrl(site, localizePath(DEFAULT_LOCALE, path))
 	const fullTitle = title ? (absoluteTitle ? title : `${title} - ${site.name}`) : `${site.name} | ${site.title}`
@@ -66,7 +72,7 @@ export function pageMetadata({
 		description: desc,
 		alternates: {
 			canonical,
-			languages: translated ? languageAlternates(site, path) : undefined,
+			languages: translated && multilingual ? languageAlternates(site, path, locales) : undefined,
 			types: { "application/rss+xml": absoluteUrl(site, "/feed.xml") },
 		},
 		openGraph: {
@@ -76,9 +82,10 @@ export function pageMetadata({
 			title: fullTitle,
 			description: desc,
 			locale: LOCALE_INFO[locale].ogLocale,
-			alternateLocale: translated
-				? LOCALES.filter((l) => l !== locale).map((l) => LOCALE_INFO[l].ogLocale)
-				: undefined,
+			alternateLocale:
+				translated && multilingual
+					? locales.filter((l) => l !== locale).map((l) => LOCALE_INFO[l].ogLocale)
+					: undefined,
 			images,
 			...(type === "article" ? { publishedTime, authors: [absoluteUrl(site, "/about")], tags } : {}),
 		},

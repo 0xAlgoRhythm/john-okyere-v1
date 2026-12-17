@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { getResearch, getSiteSettings, getWorks, getWritings } from "@/lib/content/queries"
+import { entryLocales, getResearch, getSiteSettings, getWorks, getWritings } from "@/lib/content/queries"
 import { LOCALES, localizePath } from "@/lib/i18n/config"
 import { absoluteUrl, languageAlternates } from "@/lib/seo/metadata"
 
@@ -41,28 +41,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		})),
 	)
 
-	// Articles, papers and project write-ups are in English only, so only the English URL is listed
+	// Articles, papers and projects: one URL per language they are fully translated into
+	type Entry = { id: string; slug: string; image?: string | null; date?: string | null }
+	async function entryUrls(
+		collection: "works" | "writings" | "research",
+		base: string,
+		entries: Entry[],
+		changeFrequency: "monthly" | "yearly",
+	): Promise<MetadataRoute.Sitemap> {
+		const out: MetadataRoute.Sitemap = []
+		for (const entry of entries) {
+			const path = `${base}/${entry.slug}`
+			const locales = await entryLocales(collection, entry)
+			for (const locale of locales) {
+				out.push({
+					url: absoluteUrl(site, localizePath(locale, path)),
+					lastModified: day(entry.date, today),
+					changeFrequency,
+					priority: locale === "en" ? 0.6 : 0.5,
+					images: entry.image ? [absoluteUrl(site, entry.image)] : undefined,
+					alternates: locales.length > 1 ? { languages: languageAlternates(site, path, locales) } : undefined,
+				})
+			}
+		}
+		return out
+	}
 	const detail = [
-		...works.map((w) => ({
-			url: absoluteUrl(site, `/work/${w.slug}`),
-			lastModified: today,
-			changeFrequency: "monthly" as const,
-			priority: 0.6,
-			images: w.image ? [absoluteUrl(site, w.image)] : undefined,
-		})),
-		...writings.map((p) => ({
-			url: absoluteUrl(site, `/writing/${p.slug}`),
-			lastModified: day(p.date, today),
-			changeFrequency: "yearly" as const,
-			priority: 0.6,
-			images: p.image ? [absoluteUrl(site, p.image)] : undefined,
-		})),
-		...research.map((r) => ({
-			url: absoluteUrl(site, `/research/${r.slug}`),
-			lastModified: day(r.date, today),
-			changeFrequency: "yearly" as const,
-			priority: 0.6,
-		})),
+		...(await entryUrls("works", "/work", works, "monthly")),
+		...(await entryUrls("writings", "/writing", writings, "yearly")),
+		...(await entryUrls("research", "/research", research, "yearly")),
 	]
 
 	return [...pages, ...detail]

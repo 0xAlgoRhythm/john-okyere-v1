@@ -1,19 +1,26 @@
+import Link from "next/link";
 import { inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import { LanguageTabs } from "@/components/admin/language-tabs";
 import { SiteTextForm } from "@/components/admin/site-text-form";
+import { cardClass } from "@/components/admin/styles";
+import { TranslateNow } from "@/components/admin/translate-now";
+import { getTranslationStatus } from "@/lib/translate/service";
 import { requireAdmin } from "@/lib/auth/session";
 import { resolveSiteSettings, SITE_SETTINGS_KEY } from "@/lib/content/site-settings";
 import {
+  englishSiteText,
   isTranslatedLocale,
   resolveSiteText,
-  type SiteText,
   siteTextKey,
   TRANSLATED_LOCALES,
 } from "@/lib/content/site-text";
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { LOCALE_INFO } from "@/lib/i18n/config";
+
+// Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
+export const maxDuration = 300;
 
 export const metadata: Metadata = { title: "Translations" };
 
@@ -34,16 +41,8 @@ export default async function TranslationsPage({
     .where(inArray(settings.key, [SITE_SETTINGS_KEY, siteTextKey(lang)]));
   const site = resolveSiteSettings(rows.find((r) => r.key === SITE_SETTINGS_KEY)?.value);
   const stored = rows.find((r) => r.key === siteTextKey(lang))?.value;
-  const english: SiteText = {
-    title: site.title,
-    description: site.description,
-    location: site.about.location,
-    headline: site.about.headline,
-    availability: site.about.availability,
-    portraitCaption: site.about.portraitCaption,
-    bio: site.about.bio,
-    services: site.about.services,
-  };
+  const english = englishSiteText(site);
+  const status = await getTranslationStatus();
 
   return (
     <div className="space-y-10 max-w-3xl">
@@ -55,12 +54,52 @@ export default async function TranslationsPage({
             <a href={`/${lang}`} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
               /{lang}
             </a>
-            . Menus and buttons are translated for you. Work, writing and research stay in English and show a note.
-            The About page has its own language tabs.
+            .
           </p>
         </div>
-        <LanguageTabs base="/admin/translations" current={lang} languages={LANGUAGES} />
       </header>
+
+      <section className={`${cardClass} space-y-4`} aria-labelledby="auto-title">
+        <div className="space-y-1">
+          <h2 id="auto-title" className="text-base font-medium text-foreground">
+            Automatic translation
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Write in English everywhere in this dashboard. When you save, Gemini translates the change into
+            Portuguese and Spanish in the background, usually within a minute; until then visitors see English.
+            Corrections you make below or in the About page tabs are kept until you change the English they came from.
+          </p>
+        </div>
+        {!status.configured && (
+          <p className="text-sm text-destructive">
+            Translation is off: add your Gemini API key in{" "}
+            <Link href="/admin/settings#translation" className="border-b border-dashed border-current">
+              Settings
+            </Link>
+            .
+          </p>
+        )}
+        <p className="text-sm text-foreground">
+          {status.pending.length === 0
+            ? `All ${status.upToDate} items are translated.`
+            : `${status.upToDate} up to date, ${status.pending.length} waiting.`}
+        </p>
+        {status.pending.length > 0 && (
+          <ul className="max-h-48 overflow-y-auto text-sm text-muted-foreground space-y-1">
+            {status.pending.map((item) => (
+              <li key={item.key}>
+                {item.label} <span className="text-xs">({item.locales.map((l) => l.toUpperCase()).join(", ")})</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {status.pending.length > 0 && <TranslateNow disabled={!status.configured} />}
+      </section>
+
+      <div className="space-y-3">
+        <h2 className="text-base font-medium text-foreground">Home page words</h2>
+        <LanguageTabs base="/admin/translations" current={lang} languages={LANGUAGES} />
+      </div>
       <SiteTextForm key={lang} lang={lang} text={resolveSiteText(lang, stored)} english={english} />
     </div>
   );

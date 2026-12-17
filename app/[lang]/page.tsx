@@ -44,12 +44,12 @@ export default async function Home(): Promise<React.JSX.Element> {
 	const { t, locale } = await getI18n()
 	const [siteConfig, works, experiences, writings, research, awards, highlights] = await Promise.all([
 		getSiteSettings(locale),
-		getWorks(),
-		getExperiences(),
-		getWritings(),
-		getResearch(),
-		getAwards(),
-		getHighlights(),
+		getWorks(locale),
+		getExperiences(locale),
+		getWritings(locale),
+		getResearch(locale),
+		getAwards(locale),
+		getHighlights(locale),
 	])
 
 	const stats = [

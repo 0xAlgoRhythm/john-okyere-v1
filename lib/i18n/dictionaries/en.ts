@@ -181,6 +181,11 @@ export const en = {
 		next: "Next",
 	},
 	englishOnly: "This page is written in English.",
+	maintenance: {
+		title: "Back soon",
+		text: "The site is being updated right now. Please check again in a little while.",
+		contact: "Need me sooner? Write to",
+	},
 	notFound: {
 		title: "Page not found",
 		text: "This page doesn't exist or has moved.",
