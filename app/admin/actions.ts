@@ -60,6 +60,9 @@ import {
   translateSiteText,
 } from "@/lib/translate/service";
 import { getDb } from "@/lib/db";
+import { contactMessages } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
+import { CONTACT_SETTINGS_KEY } from "@/lib/contact/config";
 import {
   forgetMaintenance,
   MAINTENANCE_KEY,
@@ -258,6 +261,7 @@ export async function saveEntry(
   }
 
   revalidateSite();
+  await logActivity("content", `${collection} saved: ${typeof data.title === "string" ? data.title : data.slug ?? savedId}`);
   const slugValue = typeof data.slug === "string" ? data.slug : "";
   const detail = slugValue && def.publicPath ? def.publicPath(slugValue) : null;
   const listing = detail ? detail.slice(0, detail.lastIndexOf("/")) || "/" : null;
@@ -601,6 +605,7 @@ export async function saveTranslationSettings(
   }
 
   await storeSetting(TRANSLATION_SETTINGS_KEY, parsed.data);
+  await logActivity("settings", `Translation: ${parsed.data.provider}${Object.keys(typed).length ? ", key updated" : ""}`);
   await storeSetting(TRANSLATION_KEYS_KEY, nextKeys);
   revalidatePath("/admin/settings");
   revalidatePath("/admin/translations");
@@ -638,6 +643,7 @@ export async function saveMaintenance(
   if (!parsed.success)
     return { fieldErrors: { message: "Keep the note under 300 characters." } };
   await storeSetting(MAINTENANCE_KEY, parsed.data);
+  await logActivity("maintenance", parsed.data.enabled ? "Maintenance mode switched on" : "Maintenance mode switched off");
   forgetMaintenance();
   revalidatePath("/admin", "layout");
   return {
@@ -645,4 +651,33 @@ export async function saveMaintenance(
       ? "Maintenance mode is on. Visitors now see the “back soon” page; you still see the site while signed in."
       : "Maintenance mode is off. The site is live again.",
   };
+}
+
+/** Messages: mark a contact message read or unread. */
+export async function markMessageRead(form: FormData): Promise<void> {
+  await requireAdmin();
+  const id = text(form, "id");
+  if (!UUID_PATTERN.test(id)) throw new Error("Unknown message.");
+  const db = await getDb();
+  await db
+    .update(contactMessages)
+    .set({ read: text(form, "read") === "1" })
+    .where(eq(contactMessages.id, id));
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin");
+}
+
+/** Settings → Contact messages: which sender goes first. */
+export async function saveContactProvider(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const provider = text(form, "provider");
+  if (provider !== "resend" && provider !== "web3forms")
+    return { error: "Choose Resend or Web3Forms." };
+  await storeSetting(CONTACT_SETTINGS_KEY, { provider });
+  revalidatePath("/admin/settings");
+  await logActivity("settings", `Contact emails now go through ${provider}`);
+  return { success: `Contact messages will use ${provider} first.` };
 }

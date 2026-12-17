@@ -1,4 +1,5 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server"
+import { recordPageView } from "@/lib/activity"
 import { SESSION_COOKIE } from "@/lib/auth/cookie"
 import {
 	DEFAULT_LOCALE,
@@ -24,10 +25,24 @@ const BOT = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthou
  * While maintenance mode is on (switched in /admin/settings), every public page
  * answers 503 with a short "back soon" page instead, at its own URL.
  */
-export async function proxy(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest, event: NextFetchEvent): Promise<NextResponse> {
 	const maintenance = await maintenanceResponse(request)
 	if (maintenance) return maintenance
 
+	const response = languageRoute(request)
+
+	// Count real page visits (not bots, prefetches or redirects), in the background
+	const isPrefetch = request.headers.get("purpose") === "prefetch" || request.headers.has("next-router-prefetch")
+	const isBot = BOT.test(request.headers.get("user-agent") ?? "")
+	if (request.method === "GET" && !isPrefetch && !isBot && response.status === 200) {
+		const lang = /^\/(pt|es)(\/|$)/.exec(request.nextUrl.pathname)?.[1] ?? DEFAULT_LOCALE
+		const path = stripLocale(request.nextUrl.pathname)
+		event.waitUntil(recordPageView(path, lang))
+	}
+	return response
+}
+
+function languageRoute(request: NextRequest): NextResponse {
 	const { pathname } = request.nextUrl
 
 	if (/^\/en(\/|$)/.test(pathname)) {

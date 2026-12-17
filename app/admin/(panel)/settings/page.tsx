@@ -5,6 +5,8 @@ import { PasswordForm } from "@/components/admin/password-form";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { cardClass, helpClass } from "@/components/admin/styles";
 import { TranslationSettingsForm } from "@/components/admin/translation-settings-form";
+import { ContactSettingsForm } from "@/components/admin/contact-settings-form";
+import { getContactConfig } from "@/lib/contact/config";
 import { isBlobEnabled } from "@/lib/admin/entries";
 import { requireAdmin } from "@/lib/auth/session";
 import {
@@ -34,6 +36,7 @@ export default async function SettingsPage() {
     getTranslationConfig(),
   ]);
   const byKey = new Map(rows.map((r) => [r.key, r.value]));
+  const contactConfig = await getContactConfig();
   const maintenance = resolveMaintenance(byKey.get(MAINTENANCE_KEY));
   return (
     <div className="space-y-10 max-w-3xl">
@@ -56,6 +59,20 @@ export default async function SettingsPage() {
           </h2>
         </div>
         <MaintenanceForm enabled={maintenance.enabled} message={maintenance.message} />
+      </section>
+      <section id="contact" className={`${cardClass} space-y-5`}>
+        <div className="space-y-1">
+          <h2 className="text-base font-medium text-foreground">Contact messages</h2>
+          <p className={helpClass}>
+            Each message is saved under Messages and emailed to hello@johnokyere.xyz. If the first sender fails,
+            the other one is used.
+          </p>
+        </div>
+        <ContactSettingsForm
+          provider={contactConfig.primary}
+          resendReady={Boolean(contactConfig.resendKey)}
+          web3formsReady={Boolean(contactConfig.web3formsKey)}
+        />
       </section>
       <section id="translation" className={`${cardClass} space-y-5`}>
         <div className="space-y-1">

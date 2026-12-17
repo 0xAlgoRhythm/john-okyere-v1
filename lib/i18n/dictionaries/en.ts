@@ -96,6 +96,7 @@ export const en = {
 			send: "Send message",
 			sending: "Sending…",
 			sent: "Message sent. I'll reply to the email you gave, usually within a day.",
+			invalid: "Please check your name, email and message, then try again.",
 			failed: "The message wasn't sent. Try again, or email me directly.",
 			offline: "Couldn't reach the mail service. Check your connection and try again.",
 		},

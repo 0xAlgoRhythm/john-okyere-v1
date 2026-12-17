@@ -4,6 +4,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -181,3 +182,66 @@ export const media = pgTable("media", {
     .notNull()
     .defaultNow(),
 });
+
+// ---------------------------------------------------------------------------
+// Activity: visitors, messages, bookings and admin actions (see /admin)
+// ---------------------------------------------------------------------------
+
+/** Public page views counted per day, path and language. No cookies, no IP stored. */
+export const pageViews = pgTable(
+  "page_views",
+  {
+    day: text("day").notNull(), // YYYY-MM-DD (UTC)
+    path: text("path").notNull(),
+    lang: text("lang").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.path, t.lang] })],
+);
+
+/** Messages from the contact form. Sent by email as well (see lib/contact/). */
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    message: text("message").notNull(),
+    lang: text("lang").notNull(),
+    /** Which sender delivered the email: resend or web3forms */
+    via: text("via").notNull(),
+    delivered: boolean("delivered").notNull().default(false),
+    read: boolean("read").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [index("contact_messages_created_idx").on(t.createdAt)],
+);
+
+/** Calls booked through Cal.com, filled by the webhook at /api/webhooks/cal. */
+export const bookings = pgTable(
+  "bookings",
+  {
+    uid: text("uid").primaryKey(), // Cal.com booking uid
+    title: text("title").notNull(),
+    startAt: timestamp("start_at", { withTimezone: true }).notNull(),
+    endAt: timestamp("end_at", { withTimezone: true }),
+    attendeeName: text("attendee_name").notNull(),
+    attendeeEmail: text("attendee_email").notNull(),
+    attendeeTimezone: text("attendee_timezone"),
+    status: text("status").notNull(), // accepted | cancelled | rescheduled
+    ...timestamps,
+  },
+  (t) => [index("bookings_start_idx").on(t.startAt)],
+);
+
+/** Short log of what happened, newest first (shown on the Overview). */
+export const activity = pgTable(
+  "activity",
+  {
+    id: serial("id").primaryKey(),
+    kind: text("kind").notNull(), // contact | booking | content | settings | translation | maintenance
+    summary: text("summary").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("activity_at_idx").on(t.at)],
+);

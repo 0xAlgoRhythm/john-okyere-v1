@@ -94,6 +94,7 @@ export const pt: Dictionary = {
 			send: "Enviar mensagem",
 			sending: "Enviando…",
 			sent: "Mensagem enviada. Vou responder no e-mail informado, normalmente em até um dia.",
+			invalid: "Confira seu nome, e-mail e mensagem e tente de novo.",
 			failed: "A mensagem não foi enviada. Tente de novo ou me mande um e-mail.",
 			offline: "Não foi possível falar com o serviço de e-mail. Verifique sua conexão e tente de novo.",
 		},
