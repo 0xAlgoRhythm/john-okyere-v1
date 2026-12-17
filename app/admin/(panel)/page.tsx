@@ -3,6 +3,8 @@ import Link from "next/link";
 import { cardClass } from "@/components/admin/styles";
 import { countEntries } from "@/lib/admin/entries";
 import { requireAdmin } from "@/lib/auth/session";
+import { OverviewMetrics } from "@/components/admin/overview-metrics";
+import { getOverview } from "@/lib/activity";
 import { collectionKeys, collections } from "@/lib/content/collections";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -10,7 +12,7 @@ export const metadata: Metadata = { title: "Overview" };
 export default async function AdminHome() {
   // Layouts are skipped on client navigation; every page checks the session itself
   await requireAdmin();
-  const counts = await countEntries();
+  const [counts, overview] = await Promise.all([countEntries(), getOverview()]);
   return (
     <div className="space-y-8">
       <header className="space-y-1">
@@ -20,6 +22,8 @@ export default async function AdminHome() {
           save.
         </p>
       </header>
+      <OverviewMetrics data={overview} />
+      <h2 className="font-display text-2xl font-light tracking-tight">Content</h2>
       <ul className="grid grid-cols-2 lg:grid-cols-3 gap-4">
         {collectionKeys.map((key) => (
           <li key={key}>

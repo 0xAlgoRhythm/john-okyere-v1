@@ -6,6 +6,7 @@ import type React from "react"
 import { useId, useRef, useState } from "react"
 import { CalEmbed, callLength, toEmbedUrl } from "@/components/sections/cal-booking-modal"
 import { useI18n } from "@/components/i18n/provider"
+import { sendContactMessage } from "@/app/actions/contact"
 import { buttonVariants } from "@/components/ui/button"
 import type { SiteSettings } from "@/lib/content/site-settings"
 import { cn } from "@/lib/utils"
@@ -36,24 +37,20 @@ function MessageForm(): React.JSX.Element {
 	const [state, setState] = useState<SendState>({ kind: "idle" })
 	const formRef = useRef<HTMLFormElement>(null)
 	const id = useId()
-	const { t } = useI18n()
+	const { t, locale } = useI18n()
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
 		e.preventDefault()
 		setState({ kind: "sending" })
 		const formData = new FormData(e.currentTarget)
-		const sender = formData.get("name") || "someone"
-		formData.append("access_key", process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "")
-		formData.append("subject", `New message from ${sender} via johnokyere.xyz`)
-		formData.append("from_name", "johnokyere.xyz contact form")
+		formData.append("lang", locale)
 		try {
-			const response = await fetch("https://api.web3forms.com/submit", { method: "POST", body: formData })
-			const data: { success?: boolean } = await response.json()
-			if (data.success) {
+			const result = await sendContactMessage({ ok: false }, formData)
+			if (result.ok) {
 				setState({ kind: "sent" })
 				formRef.current?.reset()
 			} else {
-				setState({ kind: "error", message: t.contact.form.failed })
+				setState({ kind: "error", message: result.error === "invalid" ? t.contact.form.invalid : t.contact.form.failed })
 			}
 		} catch {
 			setState({ kind: "error", message: t.contact.form.offline })
