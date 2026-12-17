@@ -36,14 +36,27 @@ export default async function PanelLayout({
   ]);
   return (
     <div className="mx-auto max-w-6xl md:flex min-h-screen">
-      <aside className="md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border/40 p-4 space-y-4 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
-        <div className="flex items-center justify-between md:block md:space-y-1">
+      {/* Sticky on every screen: a compact top bar on phones, a sidebar from md up */}
+      <aside className="sticky top-0 z-40 md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border/60 bg-background/95 backdrop-blur-xl px-3 py-2 md:p-4 space-y-2 md:space-y-4 md:h-screen md:overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 md:block md:space-y-1">
           <Link
             href="/admin"
-            className="font-display text-lg tracking-tight"
+            className="font-display text-base md:text-lg tracking-tight"
           >
             John Okyere <span className="text-muted-foreground">Admin</span>
           </Link>
+          <div className="flex items-center gap-1 md:hidden">
+            <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs">
+              <a href="/" target="_blank" rel="noopener noreferrer">
+                View site
+              </a>
+            </Button>
+            <form action={logout}>
+              <Button type="submit" variant="ghost" size="sm" className="h-8 px-2.5 text-xs">
+                Sign out
+              </Button>
+            </form>
+          </div>
           <p
             className="hidden md:block truncate text-xs text-muted-foreground"
             title={admin.email}
@@ -54,7 +67,7 @@ export default async function PanelLayout({
         {maintenance?.enabled && (
           <Link
             href="/admin/settings#maintenance"
-            className="block rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            className="block rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-1.5 md:py-2 text-xs text-destructive"
           >
             Maintenance mode is on. Visitors see the back soon page.
           </Link>
@@ -66,7 +79,7 @@ export default async function PanelLayout({
               : NAV
           }
         />
-        <div className="flex md:flex-col gap-2 pt-2 md:border-t border-border/40">
+        <div className="hidden md:flex md:flex-col gap-2 pt-2 md:border-t border-border/40">
           <Button asChild variant="outline" size="sm">
             <a href="/" target="_blank" rel="noopener noreferrer">
               View site

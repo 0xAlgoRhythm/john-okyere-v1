@@ -54,6 +54,46 @@ export const GALLERY_EVENTS: readonly GalleryEvent[] = [
 		],
 	},
 	{
+		slug: "devcon-8-india",
+		title: "Devcon 8",
+		when: "November 2026",
+		where: "Mumbai, India",
+		summary:
+			"I went to Devcon 8 as one of 10 African recipients of the African Onchain Collective scholarship from the Ethereum Foundation, and volunteered at the event.",
+		photos: [
+			photo("devcon8-sign.jpg", 1280, 960, "John at the Devcon VIII India sign"),
+			photo("devcon8-volunteers.jpg", 1280, 960, "Devcon 8 volunteers in purple vests"),
+			photo("devcon8-builders.jpg", 1280, 960, "Builders together at the Devcon 8 venue"),
+			photo("devcon8-group.jpg", 962, 1280, "Group selfie with builders at Devcon 8"),
+			photo("devcon8-stage.jpg", 960, 1280, "A talk on the Devcon 8 main stage"),
+		],
+	},
+	{
+		slug: "dprk-insider-threat-training",
+		title: "Countering DPRK IT worker fraud and insider threats",
+		when: "July 2026",
+		summary:
+			"Insider-threat training run by CRDF Global with the U.S. Department of State and Sandia National Laboratories, where I earned a certificate of achievement.",
+		photos: [
+			photo("dprk-banner.jpg", 900, 1600, "John beside the training banner on countering DPRK IT worker fraud"),
+			photo("dprk-nameplate.jpg", 960, 1280, "John at his place at the training table"),
+			photo("dprk-table.jpg", 960, 1280, "John seated at the training session"),
+			photo("dprk-group.jpg", 900, 1600, "Participants and facilitators at the training"),
+		],
+	},
+	{
+		slug: "devconnect-argentina",
+		title: "Devconnect Argentina",
+		when: "Late 2025",
+		where: "Buenos Aires, Argentina",
+		summary:
+			"Devconnect, the Ethereum World's Fair, as one of 20 African AOC scholars, with the Dev3Pack ZK fellowship and a demo at ETHGlobal Argentina.",
+		photos: [
+			photo("devconnect-gate.jpg", 1280, 960, "John at the Devconnect Ethereum World's Fair entrance"),
+			photo("ethglobal-hacker-badge.jpg", 960, 1280, "John's ETHGlobal hacker badge"),
+		],
+	},
+	{
 		slug: "web3-talks-uew",
 		title: "Web3 talks at the University of Education, Winneba",
 		where: "Winneba, Ghana",

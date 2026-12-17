@@ -156,3 +156,12 @@ export function isComplete(source: Flat, stored: StoredTranslation): boolean {
 export function isUpToDate(source: Flat, stored: StoredTranslation): boolean {
 	return Object.keys(planTranslation(source, stored).todo).length === 0
 }
+
+/**
+ * AI models sometimes bold words that are plain in the English. When the source
+ * has no **markers**, any in the translation are removed (headlines show them raw).
+ */
+export function matchEmphasis(source: string, translated: string): string {
+	if (source.includes("**") || !translated.includes("**")) return translated
+	return translated.replace(/\*\*/g, "")
+}

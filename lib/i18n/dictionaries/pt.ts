@@ -165,6 +165,14 @@ export const pt: Dictionary = {
 		article: "Artigo",
 		readTime: "{minutes} min de leitura",
 	},
+	travel: {
+		title: "Aonde o trabalho me levou",
+		intro: "De Gana à Etiópia, Argentina, Rússia e Índia: aponte para um lugar no globo para ver o que fiz lá.",
+		hint: "Aponte para um lugar no globo, ou escolha um abaixo, para ver o que fiz lá.",
+		places: "Lugares",
+		dragHint: "Arraste para girar o globo",
+		note: "Os detalhes dos lugares estão em inglês.",
+	},
 	gallery: {
 		metaDescription: "Fotos dos eventos de que participei: fóruns, oficinas e encontros da comunidade.",
 		title: "Galeria",
