@@ -24,7 +24,25 @@ import { media } from "@/lib/db/schema";
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
-  return new URL(origin).host === request.headers.get("host");
+  try {
+    return new URL(origin).host === request.headers.get("host");
+  } catch {
+    return false; // malformed Origin header (e.g. "null")
+  }
+}
+
+/** Parses a JSON body without throwing; returns null when it is missing or invalid. */
+async function readJsonBody(
+  request: Request,
+): Promise<HandleUploadBody | null> {
+  try {
+    const value: unknown = await request.json();
+    return value && typeof value === "object" && "type" in value
+      ? (value as HandleUploadBody)
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 function json(body: unknown, status = 200): NextResponse {
@@ -33,7 +51,7 @@ function json(body: unknown, status = 200): NextResponse {
 
 export async function POST(request: Request): Promise<NextResponse> {
   const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
-  const body = blobToken ? ((await request.json()) as HandleUploadBody) : null;
+  const body = blobToken ? await readJsonBody(request) : null;
 
   // Vercel Blob calls back here when an upload completes (deployed only). That
   // call carries no session; handleUpload verifies its signature instead.
@@ -50,6 +68,8 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   if (!sameOrigin(request)) return json({ error: "Bad origin." }, 403);
   if (!(await getCurrentAdmin())) return json({ error: "Not signed in." }, 401);
+
+  if (blobToken && !body) return json({ error: "Invalid request body." }, 400);
 
   if (body) {
     try {
