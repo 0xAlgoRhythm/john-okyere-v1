@@ -8,23 +8,35 @@
  * Platform API product and cannot be used for a personal portfolio.
  */
 
-import React, { useState, useCallback, useTransition } from "react"
-import * as Dialog from "@radix-ui/react-dialog"
-import * as VisuallyHidden from "@radix-ui/react-visually-hidden"
 import { Calendar03Icon, Cancel01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import * as Dialog from "@radix-ui/react-dialog"
+import { Slot } from "@radix-ui/react-slot"
+import * as VisuallyHidden from "@radix-ui/react-visually-hidden"
+import type React from "react"
+import { useCallback, useState, useTransition } from "react"
 
-const CAL_USERNAME = "johnokyere"
-const CAL_EVENT_SLUG = "15m"
-
-// Cal.com public embed URL — no auth required
-const CAL_EMBED_URL = `https://cal.com/${CAL_USERNAME}/${CAL_EVENT_SLUG}?embed=true&embedType=inline&theme=dark&layout=month_view`
+/** Turns a public booking link (Settings → Links → Cal) into Cal.com's inline embed URL. */
+function toEmbedUrl(calUrl: string): string | null {
+	try {
+		const url = new URL(calUrl)
+		if (url.protocol !== "https:" || !/(^|\.)cal\.com$/.test(url.hostname)) return null
+		url.search = "embed=true&embedType=inline&theme=dark&layout=month_view"
+		return url.toString()
+	} catch {
+		return null
+	}
+}
 
 interface CalBookingModalProps {
 	trigger: React.ReactNode
+	/** Public Cal.com booking link, e.g. https://cal.com/you/15m */
+	calUrl: string
+	name: string
 }
 
-export function CalBookingModal({ trigger }: CalBookingModalProps) {
+export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps) {
+	const embedUrl = toEmbedUrl(calUrl)
 	const [open, setOpen] = useState(false)
 	const [iframeLoaded, setIframeLoaded] = useState(false)
 	const [, startTransition] = useTransition()
@@ -40,6 +52,11 @@ export function CalBookingModal({ trigger }: CalBookingModalProps) {
 			setIframeLoaded(false)
 		}
 	}, [])
+
+	// Not a Cal.com link (e.g. Calendly): open it in a new tab instead of embedding
+	if (!embedUrl) {
+		return <Slot onClick={() => window.open(calUrl, "_blank", "noopener,noreferrer")}>{trigger}</Slot>
+	}
 
 	return (
 		<Dialog.Root open={open} onOpenChange={handleOpenChange}>
@@ -96,6 +113,7 @@ export function CalBookingModal({ trigger }: CalBookingModalProps) {
 
 							<Dialog.Close asChild>
 								<button
+									type="button"
 									id="cal-modal-close"
 									aria-label="Close booking modal"
 									className="size-7 bezel flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-cyan-500/50 transition-all duration-200"
@@ -107,7 +125,7 @@ export function CalBookingModal({ trigger }: CalBookingModalProps) {
 
 						{/* Accessible title */}
 						<VisuallyHidden.Root>
-							<Dialog.Title>Book a 15-minute call with John Okyere</Dialog.Title>
+							<Dialog.Title>Book a call with {name}</Dialog.Title>
 						</VisuallyHidden.Root>
 
 						{/*
@@ -149,8 +167,8 @@ export function CalBookingModal({ trigger }: CalBookingModalProps) {
 
 							{/* The iframe itself fills the entire wrapper box */}
 							<iframe
-								src={CAL_EMBED_URL}
-								title="Book a call with John Okyere"
+								src={embedUrl ?? undefined}
+								title={`Book a call with ${name}`}
 								width="100%"
 								height="100%"
 								className="border-0 transition-opacity duration-300 block"

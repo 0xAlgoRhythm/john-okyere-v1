@@ -99,6 +99,25 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
       </section>
       <section className={`${cardClass} space-y-5`}>
         <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+          About section (home page)
+        </h2>
+        {field("about.bio", "Bio", settings.about.bio, "textarea")}
+        <p className="-mt-3 text-xs text-zinc-500">
+          Wrap words in **double asterisks** to highlight them.
+        </p>
+        {field(
+          "about.highlightLabel",
+          "Highlight card label (leave empty to hide the card)",
+          settings.about.highlightLabel,
+        )}
+        {field(
+          "about.highlightQuote",
+          "Highlight card quote",
+          settings.about.highlightQuote,
+        )}
+      </section>
+      <section className={`${cardClass} space-y-5`}>
+        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
           Links
         </h2>
         {LINK_KEYS.map((k) =>

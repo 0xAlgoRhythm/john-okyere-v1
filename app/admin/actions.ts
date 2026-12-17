@@ -233,6 +233,11 @@ export async function saveSettings(
     links: Object.fromEntries(
       LINK_KEYS.map((k) => [k, text(form, `links.${k}`)]),
     ),
+    about: {
+      bio: text(form, "about.bio"),
+      highlightLabel: text(form, "about.highlightLabel"),
+      highlightQuote: text(form, "about.highlightQuote"),
+    },
   });
   if (!parsed.success)
     return {

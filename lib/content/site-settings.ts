@@ -39,6 +39,12 @@ export const siteSettingsSchema = z.object({
       typeof url
     >,
   ),
+  about: z.object({
+    /** Wrap words in **double asterisks** to highlight them */
+    bio: z.string().trim().min(1).max(1_500),
+    highlightLabel: z.string().trim().max(120),
+    highlightQuote: z.string().trim().max(500),
+  }),
 });
 
 export type SiteSettings = z.infer<typeof siteSettingsSchema>;
@@ -50,6 +56,12 @@ export const defaultSiteSettings: SiteSettings = {
   url: siteConfig.url,
   ogImage: siteConfig.ogImage,
   links: { ...siteConfig.links },
+  about: {
+    bio: "I design and build **AI-powered** and **on-chain systems** that solve real-world problems, with a focus on performance and scalability.",
+    highlightLabel: "PREVIOUS_ENGAGEMENT: CREDAXIS",
+    highlightQuote:
+      "Built and shipped cloud and blockchain solutions across multiple domains.",
+  },
 };
 
 /** Merges whatever is stored over the defaults, ignoring anything that no longer validates. */
@@ -60,6 +72,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     ...defaultSiteSettings,
     ...s,
     links: { ...defaultSiteSettings.links, ...(s.links ?? {}) },
+    about: { ...defaultSiteSettings.about, ...(s.about ?? {}) },
   };
   const parsed = siteSettingsSchema.safeParse(merged);
   return parsed.success ? parsed.data : defaultSiteSettings;

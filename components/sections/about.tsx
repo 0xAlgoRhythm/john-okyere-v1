@@ -1,30 +1,49 @@
 "use client"
-import React from "react"
 import { Calendar03Icon, Mail01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { SectionGrid, SectionContent } from "@/components/ui/section-grid"
+import type React from "react"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
+import { SectionContent, SectionGrid } from "@/components/ui/section-grid"
 
 interface AboutProps {
 	email: string
+	calUrl: string
+	name: string
+	bio: string
+	highlightLabel: string
+	highlightQuote: string
 }
 
-export function About({ email }: AboutProps) {
+/** Renders **highlighted** words from the admin-edited bio (text only, never HTML). */
+function renderBio(bio: string): React.ReactNode[] {
+	return bio.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+		part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+			// biome-ignore lint/suspicious/noArrayIndexKey: static split of one string
+			<span key={i} className="text-foreground font-medium">
+				{part.slice(2, -2)}
+			</span>
+		) : (
+			part
+		),
+	)
+}
+
+export function About({ email, calUrl, name, bio, highlightLabel, highlightQuote }: AboutProps) {
 	return (
 		<SectionGrid className="pt-0 pb-2">
 			<SectionContent className="space-y-6">
 				<div className="flex flex-col gap-6">
 					<div className="text-[15px] text-muted-foreground text-pretty space-y-4 max-w-2xl leading-relaxed">
-						<p>
-							I design and build <span className="text-foreground font-medium">AI-powered</span> and{" "}
-							<span className="text-foreground font-medium">on-chain systems</span> that solve real-world problems, with a focus on performance and scalability.
-						</p>
+						<p>{renderBio(bio)}</p>
 
 						<div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2">
 							{/* Cal.com booking modal — opens inline calendar picker on click */}
 							<CalBookingModal
+								calUrl={calUrl}
+								name={name}
 								trigger={
 									<button
+										type="button"
 										id="book-call-trigger"
 										className="group flex items-center gap-2 text-[11px] font-mono font-bold text-foreground hover:text-cyan-500 transition-all duration-300 cursor-pointer"
 									>
@@ -64,15 +83,19 @@ export function About({ email }: AboutProps) {
 						</div>
 					</div>
 
-					<div className="bezel bg-accent/5 p-3 max-w-xl">
-						<div className="flex items-center gap-2 mb-1.5 font-mono text-[9px] text-cyan-500">
-							<span className="animate-pulse">●</span>
-							<span>PREVIOUS_ENGAGEMENT: CREDAXIS</span>
+					{highlightLabel && (
+						<div className="bezel bg-accent/5 p-3 max-w-xl">
+							<div className="flex items-center gap-2 mb-1.5 font-mono text-[9px] text-cyan-500">
+								<span className="animate-pulse">●</span>
+								<span>{highlightLabel}</span>
+							</div>
+							{highlightQuote && (
+								<p className="text-[12px] leading-relaxed italic text-muted-foreground">
+									&ldquo;{highlightQuote}&rdquo;
+								</p>
+							)}
 						</div>
-						<p className="text-[12px] leading-relaxed italic text-muted-foreground">
-							"Built and shipped cloud and blockchain solutions across multiple domains."
-						</p>
-					</div>
+					)}
 				</div>
 			</SectionContent>
 		</SectionGrid>

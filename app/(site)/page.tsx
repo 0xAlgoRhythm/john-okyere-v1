@@ -1,12 +1,11 @@
-import React from "react"
+import { About } from "@/components/sections/about"
 import { Awards } from "@/components/sections/awards"
 import { Experience } from "@/components/sections/experience"
 import { Header } from "@/components/sections/header"
-import { About } from "@/components/sections/about"
 import { Highlights } from "@/components/sections/highlights"
+import { Research } from "@/components/sections/research"
 import { SelectedWork } from "@/components/sections/selected-work"
 import { Writing } from "@/components/sections/writing"
-import { Research } from "@/components/sections/research"
 import {
 	getAwards,
 	getExperiences,
@@ -30,13 +29,15 @@ export default async function Home() {
 
 	return (
 		<div className="px-6 md:px-10 space-y-4 md:space-y-6">
-			<Header
+			<Header name={siteConfig.name} title={siteConfig.title} isActive={true} links={siteConfig.links} />
+			<About
+				email={siteConfig.links.email}
+				calUrl={siteConfig.links.cal}
 				name={siteConfig.name}
-				title={siteConfig.title}
-				isActive={true}
-				links={siteConfig.links}
+				bio={siteConfig.about.bio}
+				highlightLabel={siteConfig.about.highlightLabel}
+				highlightQuote={siteConfig.about.highlightQuote}
 			/>
-			<About email={siteConfig.links.email} />
 			<SelectedWork projects={works} />
 			<Experience experiences={experiences} />
 			<Writing posts={writings} />
