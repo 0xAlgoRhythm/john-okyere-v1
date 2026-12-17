@@ -1,4 +1,5 @@
 import { Awards } from "@/components/sections/awards"
+import { ContactSection } from "@/components/sections/contact-section"
 import { Experience } from "@/components/sections/experience"
 import { Hero } from "@/components/sections/hero"
 import { Highlights } from "@/components/sections/highlights"
@@ -70,6 +71,9 @@ export default async function Home() {
 				<Writing posts={writings} />
 				<Research research={research} />
 				<Awards awards={awards} />
+				<div className="reveal border-t border-border py-16 sm:py-24">
+					<ContactSection name={siteConfig.name} links={siteConfig.links} />
+				</div>
 			</div>
 		</div>
 	)

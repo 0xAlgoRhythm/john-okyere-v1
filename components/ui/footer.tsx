@@ -22,30 +22,25 @@ export function Footer({ links }: FooterProps): React.JSX.Element {
 
 	return (
 		<footer className="mt-8 border-t border-border">
-			<div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-				<div className="reveal grid gap-10 lg:grid-cols-12 lg:items-end">
-					<div className="lg:col-span-8">
-						<p className="font-display text-[clamp(2.5rem,6vw,5rem)] font-light leading-[1] tracking-[-0.05em] text-foreground text-balance">
-							Let&rsquo;s build something together.
-						</p>
-						<p className="mt-6 max-w-md text-lead text-muted-foreground">
-							Roles, projects, talks or a quick question. I usually reply within a day.
-						</p>
-					</div>
-					<div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+			<div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+				<div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+					<p className="font-display text-[clamp(1.75rem,3.5vw,2.75rem)] font-light leading-tight tracking-[-0.04em] text-foreground text-balance">
+						Let&rsquo;s build something together.
+					</p>
+					<div className="flex flex-wrap gap-3">
 						<Button asChild size="lg">
+							<Link href="/contact">Get in touch</Link>
+						</Button>
+						<Button asChild variant="outline" size="lg">
 							<a href={links.email}>
 								<HugeiconsIcon icon={Mail01Icon} size={18} strokeWidth={1.8} aria-hidden="true" />
 								Email me
 							</a>
 						</Button>
-						<Button asChild variant="outline" size="lg">
-							<Link href="/contact">Contact page</Link>
-						</Button>
 					</div>
 				</div>
 
-				<div className="mt-20 flex flex-col gap-4 border-t border-border pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
+				<div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
 					<ul className="flex flex-wrap gap-x-6 gap-y-2">
 						{profiles.map((p) => (
 							<li key={p.label}>
