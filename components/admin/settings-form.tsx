@@ -16,6 +16,8 @@ import { LINK_KEYS, type SiteSettings } from "@/lib/content/site-settings";
 interface SettingsFormProps {
   settings: SiteSettings;
   blobEnabled: boolean;
+  /** When the stored settings last changed; a save from an older copy is refused */
+  version: string;
 }
 
 const LINK_LABELS: Record<(typeof LINK_KEYS)[number], string> = {
@@ -31,7 +33,7 @@ const LINK_LABELS: Record<(typeof LINK_KEYS)[number], string> = {
   projects: "Projects",
 };
 
-export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
+export function SettingsForm({ settings, blobEnabled, version }: SettingsFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveSettings);
   const err = (k: string) => state.fieldErrors?.[k];
 
@@ -72,6 +74,7 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
+      <input type="hidden" name="version" value={state.version ?? version} />
       <section className={`${cardClass} space-y-5`}>
         <h2 className="text-base font-medium text-foreground">
           Identity & SEO

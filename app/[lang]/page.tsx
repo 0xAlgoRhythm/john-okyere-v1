@@ -9,7 +9,10 @@ import { Research } from "@/components/sections/research"
 import { Services } from "@/components/sections/services"
 import { SelectedWork } from "@/components/sections/selected-work"
 import { StatsStrip } from "@/components/sections/stats-strip"
+import { TravelGlobe } from "@/components/sections/travel-globe"
 import { Writing } from "@/components/sections/writing"
+import { SectionGrid, SectionTitle } from "@/components/ui/section-grid"
+import { TRAVEL_PLACES } from "@/lib/travel/places"
 import {
 	getAwards,
 	getExperiences,
@@ -78,6 +81,22 @@ export default async function Home(): Promise<React.JSX.Element> {
 				<Services services={parseServices(siteConfig.about.services)} />
 				<SelectedWork projects={works} />
 				<Experience experiences={experiences} />
+				<SectionGrid id="travel">
+					<SectionTitle wide intro={t.travel.intro}>
+						{t.travel.title}
+					</SectionTitle>
+					<div className="col-span-12 mt-4">
+						<TravelGlobe
+							places={TRAVEL_PLACES}
+							labels={{
+								hint: t.travel.hint,
+								places: t.travel.places,
+								dragHint: t.travel.dragHint,
+								seePhotos: t.travel.seePhotos,
+							}}
+						/>
+					</div>
+				</SectionGrid>
 				<Highlights highlights={highlights} />
 				<Writing posts={writings} />
 				<Research research={research} />

@@ -4,6 +4,7 @@ import Image from "next/image"
 import type React from "react"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { TravelPlace } from "@/lib/travel/places"
+import { Link } from "@/components/i18n/link"
 import { cn } from "@/lib/utils"
 
 /**
@@ -14,7 +15,9 @@ import { cn } from "@/lib/utils"
 
 interface TravelGlobeProps {
 	places: readonly TravelPlace[]
-	labels: { hint: string; places: string; dragHint: string }
+	labels: { hint: string; places: string; dragHint: string; seePhotos: string }
+	/** Where "See the photos" points; the Moments section is on the About page */
+	momentsPath?: string
 }
 
 type Vec = [number, number, number]
@@ -59,7 +62,7 @@ function shortestDelta(from: number, to: number): number {
 	return ((((to - from) % 360) + 540) % 360) - 180
 }
 
-export function TravelGlobe({ places, labels }: TravelGlobeProps): React.JSX.Element {
+export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGlobeProps): React.JSX.Element {
 	const wrapRef = useRef<HTMLDivElement>(null)
 	const canvasRef = useRef<HTMLCanvasElement>(null)
 	const [hovered, setHovered] = useState<string | null>(null)
@@ -300,7 +303,8 @@ export function TravelGlobe({ places, labels }: TravelGlobeProps): React.JSX.Ele
 	}
 
 	const activeId = hovered ?? selected
-	const active = places.find((p) => p.id === activeId) ?? null
+	// With nothing picked yet, the panel shows home rather than an empty card
+	const active = places.find((p) => p.id === activeId) ?? home ?? null
 
 	return (
 		<div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -319,18 +323,28 @@ export function TravelGlobe({ places, labels }: TravelGlobeProps): React.JSX.Ele
 			</div>
 
 			<div className="space-y-5">
+				<p className="text-xs text-muted-foreground">{labels.hint}</p>
 				<div className="min-h-56 rounded-2xl border border-border bg-card p-5" aria-live="polite">
 					{active ? (
 						<div className="space-y-3">
-							{active.photo && (
-								<Image
-									src={`/gallery/${active.photo}`}
-									alt=""
-									width={640}
-									height={420}
-									sizes="22rem"
-									className="aspect-[16/10] w-full rounded-xl object-cover"
-								/>
+							{active.photos && active.photos.length > 0 && (
+								<div className="grid grid-cols-2 gap-2">
+									{active.photos.slice(0, 3).map((file, i) => (
+										<Image
+											key={file}
+											src={`/gallery/${file}`}
+											alt=""
+											width={i === 0 ? 640 : 320}
+											height={i === 0 ? 400 : 240}
+											sizes={i === 0 ? "22rem" : "11rem"}
+											className={cn(
+												"w-full rounded-xl object-cover",
+												i === 0 && "col-span-2 aspect-[16/10]",
+												i > 0 && (active.photos?.length === 2 ? "col-span-2 aspect-[16/7]" : "aspect-[4/3]"),
+											)}
+										/>
+									))}
+								</div>
 							)}
 							<div>
 								<p className="text-xs text-muted-foreground">
@@ -345,10 +359,16 @@ export function TravelGlobe({ places, labels }: TravelGlobeProps): React.JSX.Ele
 									</li>
 								))}
 							</ul>
+							{active.moment && (
+								<Link
+									href={`${momentsPath}#${active.moment}`}
+									className="inline-block border-b border-dashed border-foreground/60 text-sm text-foreground transition-colors duration-200 hover:border-foreground"
+								>
+									{labels.seePhotos}
+								</Link>
+							)}
 						</div>
-					) : (
-						<p className="text-sm text-muted-foreground">{labels.hint}</p>
-					)}
+					) : null}
 				</div>
 				<div>
 					<p className="mb-2 text-xs text-muted-foreground">{labels.places}</p>

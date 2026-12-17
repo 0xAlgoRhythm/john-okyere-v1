@@ -59,7 +59,13 @@ export default async function AdminAboutPage({
         </div>
         <LanguageTabs base="/admin/about" current={lang} languages={LANGUAGES} />
       </header>
-      <AboutPageForm key={lang} lang={lang} about={about} blobEnabled={isBlobEnabled()} />
+      <AboutPageForm
+        key={lang}
+        lang={lang}
+        about={about}
+        blobEnabled={isBlobEnabled()}
+        version={rows.find((r) => r.key === aboutPageKey(lang))?.updatedAt.toISOString() ?? ""}
+      />
     </div>
   );
 }

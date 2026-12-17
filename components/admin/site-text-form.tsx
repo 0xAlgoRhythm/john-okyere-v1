@@ -12,6 +12,8 @@ interface SiteTextFormProps {
   text: SiteText;
   /** English values, shown under each field for reference. */
   english: SiteText;
+  /** When the stored translation last changed; a save from an older copy is refused */
+  version: string;
 }
 
 const FIELDS: { name: keyof SiteText; label: string; kind?: "textarea" }[] = [
@@ -25,13 +27,14 @@ const FIELDS: { name: keyof SiteText; label: string; kind?: "textarea" }[] = [
   { name: "services", label: "What I do (one per line: Title | description)", kind: "textarea" },
 ];
 
-export function SiteTextForm({ lang, text, english }: SiteTextFormProps) {
+export function SiteTextForm({ lang, text, english, version }: SiteTextFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveSiteText);
   const err = (k: string) => state.fieldErrors?.[k];
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="version" value={state.version ?? version} />
       <section className={`${cardClass} space-y-5`}>
         {FIELDS.map((f) => {
           const id = `t-${f.name}`;

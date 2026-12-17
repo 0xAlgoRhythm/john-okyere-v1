@@ -155,6 +155,17 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
 												{chapter.text}
 											</p>
 										</div>
+										{!chapter.image && chapter.period && (
+											<p
+												aria-hidden="true"
+												className={cn(
+													"hidden self-center font-display text-[clamp(3rem,7vw,6rem)] font-light leading-none tracking-[-0.04em] text-foreground/10 lg:block",
+													flip ? "lg:order-1 lg:text-right" : "",
+												)}
+											>
+												{chapter.period}
+											</p>
+										)}
 										{chapter.image && (
 											<figure className={cn(flip && "lg:order-1")}>
 												<div className="unveil relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-raised">
@@ -190,7 +201,7 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
 				</div>
 				<TravelGlobe
 					places={TRAVEL_PLACES}
-					labels={{ hint: t.travel.hint, places: t.travel.places, dragHint: t.travel.dragHint }}
+					labels={{ hint: t.travel.hint, places: t.travel.places, dragHint: t.travel.dragHint, seePhotos: t.travel.seePhotos }}
 				/>
 			</section>
 

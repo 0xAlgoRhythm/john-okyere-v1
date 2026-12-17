@@ -100,7 +100,13 @@ export default async function TranslationsPage({
         <h2 className="text-base font-medium text-foreground">Home page words</h2>
         <LanguageTabs base="/admin/translations" current={lang} languages={LANGUAGES} />
       </div>
-      <SiteTextForm key={lang} lang={lang} text={resolveSiteText(lang, stored)} english={english} />
+      <SiteTextForm
+        key={lang}
+        lang={lang}
+        text={resolveSiteText(lang, stored)}
+        english={english}
+        version={rows.find((r) => r.key === siteTextKey(lang))?.updatedAt.toISOString() ?? ""}
+      />
     </div>
   );
 }

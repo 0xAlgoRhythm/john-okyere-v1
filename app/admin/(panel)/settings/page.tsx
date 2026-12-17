@@ -120,6 +120,7 @@ export default async function SettingsPage() {
       </section>
       <SettingsForm
         settings={resolveSiteSettings(byKey.get(SITE_SETTINGS_KEY))}
+        version={rows.find((r) => r.key === SITE_SETTINGS_KEY)?.updatedAt.toISOString() ?? ""}
         blobEnabled={isBlobEnabled()}
       />
       <section className={`${cardClass} space-y-5`}>

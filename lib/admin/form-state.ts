@@ -3,6 +3,8 @@ export interface FormState {
   error?: string;
   success?: string;
   fieldErrors?: Record<string, string>;
+  /** After a save: the record's new version, so the form can save again */
+  version?: string;
 }
 
 export const initialFormState: FormState = {};

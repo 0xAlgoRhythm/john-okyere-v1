@@ -32,6 +32,8 @@ interface AboutPageFormProps {
   blobEnabled: boolean;
   /** Which language version this form saves (en, pt or es). */
   lang: string;
+  /** When the stored page last changed; a save from an older copy is refused */
+  version: string;
 }
 
 type Row<T> = T & { key: string };
@@ -106,7 +108,7 @@ function RowTools({ index, count, label, onMove, onRemove }: RowToolsProps) {
   );
 }
 
-export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) {
+export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveAboutPage);
   const [story, setStory] = useState(() => withKeys(about.story));
   const [education, setEducation] = useState(() => withKeys(about.education));
@@ -152,6 +154,7 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="version" value={state.version ?? version} />
       {textOnly && (
         <p className={`${cardClass} text-sm text-muted-foreground`}>
           Photos, chapter order, schools and the photo wall follow the English page. Here you correct the
