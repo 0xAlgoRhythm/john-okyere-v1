@@ -172,6 +172,7 @@ export const en = {
 		hint: "Point at a place on the globe, or pick one below, to see what I did there.",
 		places: "Places",
 		dragHint: "Drag to turn the globe",
+		seePhotos: "See the photos",
 		note: "Place details are shown in English.",
 	},
 	moments: {

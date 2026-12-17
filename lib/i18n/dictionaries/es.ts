@@ -170,6 +170,7 @@ export const es: Dictionary = {
 		hint: "Señala un lugar en el globo, o elige uno abajo, para ver lo que hice allí.",
 		places: "Lugares",
 		dragHint: "Arrastra para girar el globo",
+		seePhotos: "Ver las fotos",
 		note: "Los detalles de los lugares están en inglés.",
 	},
 	moments: {

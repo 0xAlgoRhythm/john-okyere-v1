@@ -333,20 +333,15 @@ export async function saveSettings(
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
 
-  const db = await getDb();
-  await db
-    .insert(settings)
-    .values({ key: SITE_SETTINGS_KEY, value: parsed.data })
-    .onConflictDoUpdate({
-      target: settings.key,
-      set: { value: parsed.data, updatedAt: new Date() },
-    });
+  if (await isStale(SITE_SETTINGS_KEY, form)) return STALE;
+  const version = await storeSetting(SITE_SETTINGS_KEY, parsed.data);
   revalidateSite();
+  await logActivity("settings", "Site settings saved");
   announceChanges(SHARED_PAGES, [], async () => {
     await translateSiteText("pt");
     await translateSiteText("es");
   });
-  return { success: "Settings saved." };
+  return { success: "Settings saved.", version };
 }
 
 // ---------------------------------------------------------------------------
@@ -419,14 +414,16 @@ export async function saveAboutPage(
     const checked = aboutPageSchema.safeParse(about);
     if (!checked.success)
       return { error: "Fix the highlighted fields.", fieldErrors: fieldErrorsFrom(checked.error) };
-    await storeSetting(aboutPageKey(lang), checked.data);
+    if (await isStale(aboutPageKey(lang), form)) return STALE;
+    const version = await storeSetting(aboutPageKey(lang), checked.data);
     await storeSetting(`tr-src:${aboutPageKey(lang)}`, sources);
     revalidateSite();
     announceChanges(["/about"]);
-    return { success: "About page saved." };
+    return { success: "About page saved.", version };
   }
 
-  await storeSetting(aboutPageKey(lang), parsed.data);
+  if (await isStale(aboutPageKey(lang), form)) return STALE;
+  const version = await storeSetting(aboutPageKey(lang), parsed.data);
   revalidateSite();
   await logActivity("content", "About page saved");
   announceChanges(
@@ -439,7 +436,7 @@ export async function saveAboutPage(
         }
       : undefined,
   );
-  return { success: "About page saved." };
+  return { success: "About page saved.", version };
 }
 
 // ---------------------------------------------------------------------------
@@ -478,11 +475,12 @@ export async function saveSiteText(
       (k) => [k, fingerprint(english[k])],
     ),
   );
-  await storeSetting(siteTextKey(lang), parsed.data);
+  if (await isStale(siteTextKey(lang), form)) return STALE;
+  const version = await storeSetting(siteTextKey(lang), parsed.data);
   await storeSetting(`tr-src:${siteTextKey(lang)}`, sources);
   revalidateSite();
   announceChanges(SHARED_PAGES);
-  return { success: "Translation saved." };
+  return { success: "Translation saved.", version };
 }
 
 // ---------------------------------------------------------------------------
@@ -571,15 +569,36 @@ async function ownerOnly(): Promise<FormState | null> {
   return admin.role === "owner" ? null : NOT_OWNER;
 }
 
-async function storeSetting(key: string, value: unknown): Promise<void> {
+async function storeSetting(key: string, value: unknown): Promise<string> {
   const db = await getDb();
+  const now = new Date();
   await db
     .insert(settings)
-    .values({ key, value })
+    .values({ key, value, updatedAt: now })
     .onConflictDoUpdate({
       target: settings.key,
-      set: { value, updatedAt: new Date() },
+      set: { value, updatedAt: now },
     });
+  return now.toISOString();
+}
+
+const STALE: FormState = {
+  error:
+    "This page was changed after you opened it (by another save or a translation). Reload the page to get the latest version, then make your change again.",
+};
+
+/**
+ * Refuses a save made from a form opened before the record last changed, so an
+ * old form cannot silently overwrite newer work. Forms send the version they loaded.
+ */
+async function isStale(key: string, form: FormData): Promise<boolean> {
+  if (!form.has("version")) return false;
+  const db = await getDb();
+  const [row] = await db
+    .select({ updatedAt: settings.updatedAt })
+    .from(settings)
+    .where(eq(settings.key, key));
+  return text(form, "version") !== (row ? row.updatedAt.toISOString() : "");
 }
 
 /**
