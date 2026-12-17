@@ -56,14 +56,19 @@ export async function POST(request: Request): Promise<NextResponse> {
   // Vercel Blob calls back here when an upload completes (deployed only). That
   // call carries no session; handleUpload verifies its signature instead.
   if (body?.type === "blob.upload-completed") {
-    return json(
-      await handleUpload({
-        body,
-        request,
-        onBeforeGenerateToken: forbid,
-        onUploadCompleted: recordBlob,
-      }),
-    );
+    try {
+      return json(
+        await handleUpload({
+          body,
+          request,
+          onBeforeGenerateToken: forbid,
+          onUploadCompleted: recordBlob,
+        }),
+      );
+    } catch {
+      // Missing or invalid signature: not a genuine Vercel Blob callback
+      return json({ error: "Invalid callback." }, 401);
+    }
   }
 
   if (!sameOrigin(request)) return json({ error: "Bad origin." }, 403);
