@@ -107,7 +107,7 @@ export async function Hero({
 
 			{portrait && (
 				<figure className="rise relative lg:col-span-5" style={{ "--i": 2 } as React.CSSProperties}>
-					<div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-raised">
+					<div className="relative mx-auto aspect-[4/5] max-h-[calc(100vh-9rem)] overflow-hidden rounded-[1.75rem] bg-raised">
 						<Image
 							src={portrait}
 							alt={portraitCaption ? fill(t.hero.portraitAlt, { name, caption: portraitCaption }) : name}

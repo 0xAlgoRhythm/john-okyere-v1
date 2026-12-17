@@ -2,6 +2,7 @@ import Link from "next/link";
 import type React from "react";
 import { logout } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminThemeToggle } from "@/components/admin/admin-theme-toggle";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/session";
 import { collectionKeys, collections } from "@/lib/content/collections";
@@ -46,6 +47,7 @@ export default async function PanelLayout({
             John Okyere <span className="text-muted-foreground">Admin</span>
           </Link>
           <div className="flex items-center gap-1 md:hidden">
+            <AdminThemeToggle className="size-8" />
             <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs">
               <a href="/" target="_blank" rel="noopener noreferrer">
                 View site
@@ -80,6 +82,10 @@ export default async function PanelLayout({
           }
         />
         <div className="hidden md:flex md:flex-col gap-2 pt-2 md:border-t border-border/40">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Theme</span>
+            <AdminThemeToggle />
+          </div>
           <Button asChild variant="outline" size="sm">
             <a href="/" target="_blank" rel="noopener noreferrer">
               View site
