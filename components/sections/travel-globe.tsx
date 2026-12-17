@@ -75,9 +75,35 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 	const drag = useRef<{ x: number; y: number; moved: number; id: number } | null>(null)
 	const markers = useRef<{ id: string; x: number; y: number }[]>([])
 
+	const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
 	useEffect(() => {
 		hoveredRef.current = hovered
 	}, [hovered])
+
+	useEffect(
+		() => () => {
+			if (leaveTimer.current) clearTimeout(leaveTimer.current)
+		},
+		[],
+	)
+
+	/** Hover in is immediate; hover out waits a moment so crossing empty space does not flash the panel. */
+	const hoverPlace = useCallback((id: string | null) => {
+		if (leaveTimer.current) {
+			clearTimeout(leaveTimer.current)
+			leaveTimer.current = null
+		}
+		if (id) {
+			setHovered(id)
+			hoveredRef.current = id
+			return
+		}
+		leaveTimer.current = setTimeout(() => {
+			setHovered(null)
+			hoveredRef.current = null
+		}, 300)
+	}, [])
 
 	const focusPlace = useCallback(
 		(id: string | null) => {
@@ -101,7 +127,7 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 		let visible = true
 		let frame = 0
 		let raf = 0
-		const colors = { fg: "#111", accent: "#0a7", bg: "#fff" }
+		const colors = { fg: "#111", accent: "#0a7", bg: "#fff", font: "system-ui, sans-serif" }
 		const homeVec = home ? toVec(home.lat, home.lon) : null
 		const arcs = places.filter((p) => !p.home && homeVec).map((p) => ({ id: p.id, pts: arcPoints(homeVec as Vec, toVec(p.lat, p.lon)) }))
 		const placeVecs = places.map((p) => ({ place: p, v: toVec(p.lat, p.lon) }))
@@ -110,6 +136,7 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 			const s = getComputedStyle(wrap)
 			colors.fg = s.getPropertyValue("--foreground").trim() || colors.fg
 			colors.bg = s.getPropertyValue("--background").trim() || colors.bg
+			colors.font = s.fontFamily || colors.font
 			colors.accent = s.getPropertyValue("--sea").trim() || s.getPropertyValue("--primary").trim() || colors.accent
 		}
 		readColors()
@@ -245,10 +272,15 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 				ctx.strokeStyle = colors.bg
 				ctx.stroke()
 				if (isActive || place.home) {
-					ctx.font = "500 12px var(--font-inter), system-ui, sans-serif"
+					const text = place.home ? place.country : place.name
+					ctx.font = `500 12px ${colors.font}`
 					ctx.fillStyle = colors.fg
 					ctx.globalAlpha = isActive ? 1 : 0.7
-					ctx.fillText(place.home ? place.country : place.name, sx + r + 6, sy + 4)
+					// Keep the label inside the canvas: flip to the left of the pin near the right edge
+					const flip = sx + r + 6 + ctx.measureText(text).width > size - 4
+					ctx.textAlign = flip ? "right" : "left"
+					ctx.fillText(text, flip ? sx - r - 6 : sx + r + 6, sy + 4)
+					ctx.textAlign = "left"
 				}
 			}
 			markers.current = nextMarkers
@@ -279,6 +311,7 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 
 	const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>): void => {
 		drag.current = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }
+		if (e.pointerType === "mouse") hoverPlace(null)
 		e.currentTarget.setPointerCapture(e.pointerId)
 	}
 	const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>): void => {
@@ -294,7 +327,10 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 			rot.current.lat = Math.max(-50, Math.min(50, rot.current.lat + dy * 0.4))
 			return
 		}
-		if (e.pointerType === "mouse") setHovered(pinAt(e.clientX, e.clientY))
+		if (e.pointerType === "mouse") hoverPlace(pinAt(e.clientX, e.clientY))
+	}
+	const onPointerCancel = (): void => {
+		drag.current = null
 	}
 	const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>): void => {
 		const d = drag.current
@@ -307,7 +343,7 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 	const active = places.find((p) => p.id === activeId) ?? home ?? null
 
 	return (
-		<div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+		<div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
 			<div ref={wrapRef} className="relative mx-auto w-full max-w-[32rem]">
 				<canvas
 					ref={canvasRef}
@@ -317,14 +353,16 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 					onPointerDown={onPointerDown}
 					onPointerMove={onPointerMove}
 					onPointerUp={onPointerUp}
-					onPointerLeave={() => setHovered(null)}
+					onPointerCancel={onPointerCancel}
+					onPointerLeave={() => hoverPlace(null)}
 				/>
 				<p className="mt-3 text-center text-xs text-muted-foreground">{labels.dragHint}</p>
 			</div>
 
-			<div className="space-y-5">
-				<p className="text-xs text-muted-foreground">{labels.hint}</p>
-				<div className="min-h-56 rounded-2xl border border-border bg-card p-5" aria-live="polite">
+			<div className="flex flex-col gap-5">
+				<p className="order-1 text-xs text-muted-foreground">{labels.hint}</p>
+				{/* The panel changes height per place, so it sits last: nothing under the cursor moves when it does */}
+				<div className="order-3 min-h-56 rounded-2xl border border-border bg-card p-5" aria-live="polite">
 					{active ? (
 						<div className="space-y-3">
 							{active.photos && active.photos.length > 0 && (
@@ -370,7 +408,7 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 						</div>
 					) : null}
 				</div>
-				<div>
+				<div className="order-2">
 					<p className="mb-2 text-xs text-muted-foreground">{labels.places}</p>
 					<ul className="flex flex-wrap gap-2">
 						{places.map((p) => (
@@ -378,10 +416,10 @@ export function TravelGlobe({ places, labels, momentsPath = "/about" }: TravelGl
 								<button
 									type="button"
 									onClick={() => focusPlace(selected === p.id ? null : p.id)}
-									onMouseEnter={() => setHovered(p.id)}
-									onMouseLeave={() => setHovered(null)}
-									onFocus={() => setHovered(p.id)}
-									onBlur={() => setHovered(null)}
+									onMouseEnter={() => hoverPlace(p.id)}
+									onMouseLeave={() => hoverPlace(null)}
+									onFocus={() => hoverPlace(p.id)}
+									onBlur={() => hoverPlace(null)}
 									aria-pressed={selected === p.id}
 									className={cn(
 										"rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

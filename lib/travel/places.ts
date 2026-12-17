@@ -102,7 +102,7 @@ export const TRAVEL_PLACES: readonly TravelPlace[] = [
 			"Presented our intrusion detection framework for mining IoT and SCADA at Saint Petersburg Mining University, founded in 1773 by decree of Empress Catherine II.",
 			"Visited the Sablino Training and Research Site, the university's 14-hectare field station with drilling rigs and well-operation simulators.",
 		],
-		photos: ["russia-award-presentation.jpg", "russia-team-flags.jpg", "russia-room.jpg"],
+		photos: ["russia-award-presentation.jpg", "sablino-1.jpg", "russia-terra-ingenium.jpg", "russia-room.jpg"],
 		moment: "russian-african-forum-2026",
 	},
 	{
