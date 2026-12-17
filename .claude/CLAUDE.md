@@ -40,7 +40,7 @@ app/
   (site)/about/           Story timeline, education, photo wall (content from settings key "about-page")
   (site)/page.tsx         Home: fetches all content, passes props to sections
   (site)/work|writing|research/   Listings + [slug] detail pages (MDX via components/mdx.tsx)
-  (site)/contact/         page.tsx (server, reads links) + contact-console.tsx (client form)
+  (site)/contact/         page.tsx (server) renders ContactSection (also at the end of the home page)
   admin/(auth)/login/     Sign-in page
   admin/(panel)/          Dashboard: overview, [collection] list/new/[id], about, media, settings
   admin/actions.ts        All server actions (each calls requireAdmin() except login)
@@ -134,7 +134,7 @@ Default to Server Component. Add `"use client"` **only** if the component uses:
 - Browser-only APIs (`window`, `document`, `navigator`)
 - `useTheme`, `useRouter`, `usePathname`
 
-Currently client: `SiteNav`, `Menu`, `Highlights`, `PhotoWall`, `LocalTime`, `ImageViewer`, `VideoViewer`.
+Currently client: `SiteNav`, `Menu`, `Highlights`, `PhotoWall`, `LocalTime`, `ContactSection`, `CalBookingModal`, `ImageViewer`, `VideoViewer`.
 
 Adding `"use client"` to a component makes its entire subtree client-side. Confirm it's unavoidable before doing so.
 
