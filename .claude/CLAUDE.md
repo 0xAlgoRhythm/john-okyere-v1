@@ -40,11 +40,11 @@ proxy.ts                  Maintenance mode first (503 page from lib/maintenance-
 app/
   [lang]/layout.tsx       Root layout per language: <html lang>, fonts, metadata, JSON-LD, chrome
   [lang]/page.tsx         Home: fetches all content, passes props to sections
-  [lang]/about/           Story timeline, education, photo wall (settings keys about-page[:pt|:es])
+  [lang]/about/           Story timeline, travel globe (lib/travel/places.ts), education, Moments
+                          (lib/gallery/events.ts, photos in public/gallery), photo wall (settings keys about-page[:pt|:es])
   [lang]/work|writing|research/   Listings + [slug] detail pages: translated when a complete
                           translation exists, else English with a note and an English canonical
   [lang]/contact/         ContactSection (also at the end of the home page)
-  [lang]/gallery/         Event photos (events from lib/gallery/events.ts, files in public/gallery)
   api/webhooks/cal/       Cal.com booking webhook (HMAC-checked, stores rows in bookings)
   global-not-found.tsx    404 for URLs outside any language
   admin/layout.tsx        Separate root layout for the dashboard (English, noindex)

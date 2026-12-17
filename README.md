@@ -83,12 +83,16 @@ The **Overview** shows page views (7 and 30 days, per day, top pages, language),
 unread messages, upcoming calls and a log of recent saves, messages and bookings.
 Views are counted on the server without cookies, and bots are not counted.
 
-### Gallery
+### Moments and travel globe (About page)
 
-`/gallery` shows event photos grouped by event. The photos live in `public/gallery/`
-(resized copies, about 3 MB in total) and the event list is `lib/gallery/events.ts`.
-To add an event: copy resized photos (about 1600 px wide) into `public/gallery/`, add
-an entry to `GALLERY_EVENTS`, then push. The first event is the featured one.
+- **Moments:** events with what happened and their photos, newest first, near the end of
+  the About page. Photos are resized copies in `public/gallery/` (about 18 MB); the event
+  list is `lib/gallery/events.ts` and photo sizes are in `lib/gallery/sizes.ts`.
+  To add an event: copy photos (about 1400 px wide) into `public/gallery/`, add their
+  sizes to `lib/gallery/sizes.ts`, add an entry to `GALLERY_EVENTS`, then push.
+  The old `/gallery` page redirects to `/about#moments`.
+- **Travel globe:** places and what was done there are in `lib/travel/places.ts`.
+  The land outline is `public/geo/land-dots.json`, generated once from world-atlas.
 
 ### Security notes
 
