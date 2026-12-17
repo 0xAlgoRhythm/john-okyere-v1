@@ -5,6 +5,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import type React from "react"
 import { useId, useRef, useState } from "react"
 import { CalEmbed, callLength, toEmbedUrl } from "@/components/sections/cal-booking-modal"
+import { useI18n } from "@/components/i18n/provider"
 import { buttonVariants } from "@/components/ui/button"
 import type { SiteSettings } from "@/lib/content/site-settings"
 import { cn } from "@/lib/utils"
@@ -35,6 +36,7 @@ function MessageForm(): React.JSX.Element {
 	const [state, setState] = useState<SendState>({ kind: "idle" })
 	const formRef = useRef<HTMLFormElement>(null)
 	const id = useId()
+	const { t } = useI18n()
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
 		e.preventDefault()
@@ -51,10 +53,10 @@ function MessageForm(): React.JSX.Element {
 				setState({ kind: "sent" })
 				formRef.current?.reset()
 			} else {
-				setState({ kind: "error", message: "The message wasn't sent. Try again, or email me directly." })
+				setState({ kind: "error", message: t.contact.form.failed })
 			}
 		} catch {
-			setState({ kind: "error", message: "Couldn't reach the mail service. Check your connection and try again." })
+			setState({ kind: "error", message: t.contact.form.offline })
 		}
 	}
 
@@ -63,20 +65,20 @@ function MessageForm(): React.JSX.Element {
 			<div className="grid gap-5 sm:grid-cols-2">
 				<div className="space-y-1.5">
 					<label htmlFor={`${id}-name`} className={labelClass}>
-						Name
+						{t.contact.form.name}
 					</label>
 					<input
 						id={`${id}-name`}
 						name="name"
 						required
 						autoComplete="name"
-						placeholder="Your full name"
+						placeholder={t.contact.form.namePlaceholder}
 						className={fieldClass}
 					/>
 				</div>
 				<div className="space-y-1.5">
 					<label htmlFor={`${id}-email`} className={labelClass}>
-						Email
+						{t.contact.form.email}
 					</label>
 					<input
 						id={`${id}-email`}
@@ -84,27 +86,28 @@ function MessageForm(): React.JSX.Element {
 						type="email"
 						required
 						autoComplete="email"
-						placeholder="you@company.com"
+						placeholder={t.contact.form.emailPlaceholder}
 						className={fieldClass}
 					/>
 				</div>
 			</div>
 			<div className="space-y-1.5">
 				<label htmlFor={`${id}-company`} className={labelClass}>
-					Company or project <span className="font-normal text-muted-foreground">(optional)</span>
+					{t.contact.form.company}{" "}
+					<span className="font-normal text-muted-foreground">{t.contact.form.optional}</span>
 				</label>
 				<input id={`${id}-company`} name="company" autoComplete="organization" className={fieldClass} />
 			</div>
 			<div className="space-y-1.5">
 				<label htmlFor={`${id}-message`} className={labelClass}>
-					Message
+					{t.contact.form.message}
 				</label>
 				<textarea
 					id={`${id}-message`}
 					name="message"
 					required
 					rows={6}
-					placeholder="The role or project, the timeline, and how I can help."
+					placeholder={t.contact.form.messagePlaceholder}
 					className={cn(fieldClass, "resize-y")}
 				/>
 			</div>
@@ -118,7 +121,7 @@ function MessageForm(): React.JSX.Element {
 						state.kind === "error" && "text-destructive",
 					)}
 				>
-					{state.kind === "sent" && "Message sent. I'll reply to the email you gave, usually within a day."}
+					{state.kind === "sent" && t.contact.form.sent}
 					{state.kind === "error" && state.message}
 				</p>
 				<button
@@ -126,7 +129,7 @@ function MessageForm(): React.JSX.Element {
 					disabled={state.kind === "sending"}
 					className={buttonVariants({ size: "lg", className: "sm:min-w-40" })}
 				>
-					{state.kind === "sending" ? "Sending…" : "Send message"}
+					{state.kind === "sending" ? t.contact.form.sending : t.contact.form.send}
 				</button>
 			</div>
 		</form>
@@ -143,6 +146,7 @@ export function ContactSection({
 	const [tab, setTab] = useState<Tab>(canEmbed ? "book" : "message")
 	const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ book: null, message: null })
 	const cardRef = useRef<HTMLDivElement>(null)
+	const { t } = useI18n()
 
 	/** Opens a tab and, when the card is off screen (phones), scrolls to it. */
 	function openTab(next: Tab): void {
@@ -159,27 +163,34 @@ export function ContactSection({
 
 	const tabs: { key: Tab; label: string }[] = canEmbed
 		? [
-				{ key: "book", label: "Book a call" },
-				{ key: "message", label: "Send a message" },
+				{ key: "book", label: t.contact.bookTab },
+				{ key: "message", label: t.contact.messageTab },
 			]
-		: [{ key: "message", label: "Send a message" }]
+		: [{ key: "message", label: t.contact.messageTab }]
 
 	const rows: Row[] = [
 		...(canEmbed
-			? [{ label: "Intro call", meta: `Free${length ? ` · ${length}` : ""}`, onClick: () => openTab("book") }]
+			? [
+					{
+						label: t.contact.introCall,
+						meta: `${t.contact.free}${length ? ` · ${length}` : ""}`,
+						onClick: () => openTab("book"),
+					},
+				]
 			: links.cal
-				? [{ label: "Intro call", meta: "Book online", href: links.cal }]
+				? [{ label: t.contact.introCall, meta: t.contact.bookOnline, href: links.cal }]
 				: []),
-		...(email ? [{ label: email, meta: "Email", href: links.email }] : []),
-		{ label: "Accra, Ghana", meta: "On site and remote" },
-		{ label: "Worldwide", meta: "Remote" },
-		...(links.linkedin ? [{ label: "LinkedIn", meta: "Profile", href: links.linkedin }] : []),
-		...(links.resume ? [{ label: "Résumé", meta: "PDF", href: links.resume }] : []),
+		...(email ? [{ label: email, meta: t.contact.email, href: links.email }] : []),
+		{ label: t.contact.ghana, meta: t.contact.onSiteAndRemote },
+		{ label: t.contact.brazil, meta: t.contact.onSiteAndRemote },
+		{ label: t.contact.worldwide, meta: t.contact.remote },
+		...(links.linkedin ? [{ label: "LinkedIn", meta: t.contact.profile, href: links.linkedin }] : []),
+		...(links.resume ? [{ label: t.contact.resume, meta: t.contact.pdf, href: links.resume }] : []),
 	]
 
 	function onTabKey(e: React.KeyboardEvent<HTMLButtonElement>): void {
 		if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return
-		const i = tabs.findIndex((t) => t.key === tab)
+		const i = tabs.findIndex((item) => item.key === tab)
 		const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].key
 		setTab(next)
 		tabRefs.current[next]?.focus()
@@ -192,10 +203,10 @@ export function ContactSection({
 			<div className="grid gap-12 lg:grid-cols-12 lg:gap-12">
 				<div className="lg:col-span-4">
 					<Heading id={`${baseId}-title`} className="font-display text-h2 text-foreground text-balance">
-						Have a role or project in mind?
+						{t.contact.heading}
 					</Heading>
 					<p className="mt-5 max-w-md text-lead text-muted-foreground text-pretty">
-						Book a free intro call, or send a message about the role or project. I reply within a day.
+						{t.contact.intro}
 					</p>
 					<ul className="mt-10 border-t border-border">
 						{rows.map((row) => {
@@ -240,31 +251,31 @@ export function ContactSection({
 				<div ref={cardRef} className="scroll-mt-24 lg:col-span-8">
 					<div
 						role="tablist"
-						aria-label="Ways to get in touch"
+						aria-label={t.contact.ways}
 						className="inline-flex rounded-full bg-raised p-1"
 					>
-						{tabs.map((t) => (
+						{tabs.map((item) => (
 							<button
-								key={t.key}
+								key={item.key}
 								ref={(el) => {
-									tabRefs.current[t.key] = el
+									tabRefs.current[item.key] = el
 								}}
 								type="button"
 								role="tab"
-								id={`${baseId}-tab-${t.key}`}
-								aria-selected={tab === t.key}
-								aria-controls={`${baseId}-panel-${t.key}`}
-								tabIndex={tab === t.key ? 0 : -1}
-								onClick={() => setTab(t.key)}
+								id={`${baseId}-tab-${item.key}`}
+								aria-selected={tab === item.key}
+								aria-controls={`${baseId}-panel-${item.key}`}
+								tabIndex={tab === item.key ? 0 : -1}
+								onClick={() => setTab(item.key)}
 								onKeyDown={onTabKey}
 								className={cn(
 									"rounded-full px-5 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-									tab === t.key
+									tab === item.key
 										? "bg-background text-foreground shadow-sm"
 										: "text-muted-foreground hover:text-foreground",
 								)}
 							>
-								{t.label}
+								{item.label}
 							</button>
 						))}
 					</div>
@@ -284,7 +295,7 @@ export function ContactSection({
 								className="h-[640px] border border-border sm:h-[600px]"
 							/>
 							<p className="mt-3 text-sm text-muted-foreground">
-								Times show in your own time zone. Ghana is on GMT.
+								{t.contact.timezoneNote}
 							</p>
 						</div>
 					)}

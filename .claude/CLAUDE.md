@@ -33,20 +33,26 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in 
 ## 2. File Map
 
 ```
+proxy.ts                  Language routing: / = English (rewritten to /en internally), /pt, /es.
+                          Redirects to /pt or /es from the NEXT_LOCALE cookie, else Accept-Language
+                          (never for bots); /en/... redirects to the unprefixed URL
 app/
-  layout.tsx              Bare root shell: fonts, ThemeProvider, metadata from DB settings
-  globals.css             All design tokens, cmdk styles, typography utilities
-  (site)/layout.tsx       Public chrome: JSON-LD, SiteNav, Menu (search, Ctrl+K), Footer
-  (site)/about/           Story timeline, education, photo wall (content from settings key "about-page")
-  (site)/page.tsx         Home: fetches all content, passes props to sections
-  (site)/work|writing|research/   Listings + [slug] detail pages (MDX via components/mdx.tsx)
-  (site)/contact/         page.tsx (server) renders ContactSection (also at the end of the home page)
-  admin/(auth)/login/     Sign-in page
-  admin/(panel)/          Dashboard: overview, [collection] list/new/[id], about, media, settings
-  admin/actions.ts        All server actions (each calls requireAdmin() except login)
-  api/admin/upload/       Upload route (Vercel Blob client uploads / local public/uploads)
-  sitemap.ts, robots.ts   DB-backed
+  [lang]/layout.tsx       Root layout per language: <html lang>, fonts, metadata, JSON-LD, chrome
+  [lang]/page.tsx         Home: fetches all content, passes props to sections
+  [lang]/about/           Story timeline, education, photo wall (settings keys about-page[:pt|:es])
+  [lang]/work|writing|research/   Listings + [slug] detail pages (bodies stay English: canonical
+                          is the English URL, a note says so on /pt and /es)
+  [lang]/contact/         ContactSection (also at the end of the home page)
+  global-not-found.tsx    404 for URLs outside any language
+  admin/layout.tsx        Separate root layout for the dashboard (English, noindex)
+  admin/(panel)/          overview, [collection], about (?lang= tabs), translations, media, settings
+  admin/actions.ts        Server actions (each calls requireAdmin() except login); saves ping IndexNow
+  sitemap.ts, robots.ts, manifest.ts, feed.xml/   DB-backed SEO files (sitemap has hreflang)
 
+lib/i18n/                 config.ts (locales, localizePath, negotiateLocale, formatDate, fill),
+                          dictionaries/en|pt|es.ts (interface words), server.ts (getI18n)
+components/i18n/          I18nProvider/useI18n, Link (localizes hrefs), LanguageSwitcher
+lib/seo/                  metadata.ts (pageMetadata: canonical + hreflang + OG), json-ld.ts, indexnow.ts
 components/
   sections/   Page sections, data via props   ui/      Design-system primitives
   admin/      Dashboard client components     shells/  ImageCarousel, ImageShell, VideoViewer
@@ -54,14 +60,22 @@ components/
 
 config/site.ts            DEFAULTS for site settings (live values are in the DB)
 lib/db/                   schema.ts, client.ts (Neon or PGlite), index.ts (getDb)
-lib/content/              collections.ts (fields + Zod), queries.ts (cached reads),
-                          site-settings.ts, mdx-pipeline.ts, tables.ts
+lib/content/              collections.ts (fields + Zod), queries.ts (cached reads), site-settings.ts,
+                          site-text.ts (pt/es words, settings keys site:pt / site:es), about-page*.ts
 lib/auth/                 password.ts, password-policy.ts (browser-safe), session.ts
 lib/admin/                entries.ts, media-rules.ts, form-state.ts
 drizzle/                  SQL migrations         scripts/  migrate, seed, create-admin
 content/                  Original MDX + highlights.json: seed source only
 tests/                    node:test suites (pnpm test)
 ```
+
+### Languages
+- Interface words live in `lib/i18n/dictionaries/`. Add a key to `en.ts` first; `pt.ts` and `es.ts`
+  are typed as the English shape, so the build fails until they have it too (a test checks this).
+- Server components: `const { t, locale } = await getI18n()`. Client components: `useI18n()`.
+- Internal links use `Link` from `@/components/i18n/link`, never `next/link` directly on public pages.
+- Every public page exports `generateMetadata` built with `pageMetadata()` from `lib/seo/metadata.ts`.
+- The IndexNow key is public by design (`public/<key>.txt`); submissions run only when VERCEL_ENV=production.
 
 ---
 
@@ -213,7 +227,7 @@ Custom/brand icons (GitHub, Twitter, LinkedIn, theme toggle) live only in `compo
 
 ### Section components (`components/sections/`)
 - Receive their data as typed props from the server page (types exported from `lib/content/queries.ts`)
-- `Header` receives `{ name, title, links, isActive }` and `About` receives its text and Cal link from site settings, both from `app/(site)/page.tsx`
+- `Header` receives `{ name, title, links, isActive }` and `About` receives its text and Cal link from site settings, both from `app/[lang]/page.tsx`
 - Use `SectionGrid` + `SectionTitle` + `SectionContent` from `@/components/ui/section-grid` for all section layouts
 
 ### UI primitives (`components/ui/`)
@@ -350,7 +364,7 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 | `app/globals.css` | `code-reviewer` — token renames cascade everywhere |
 | `components/ui/*` | `typescript-reviewer` + `code-reviewer` |
 | `components/sections/*` | `code-reviewer` |
-| `app/layout.tsx` | `code-reviewer` — affects every page |
+| `app/[lang]/layout.tsx`, `proxy.ts` | `code-reviewer` — affects every page |
 | `lib/store/*` | `typescript-reviewer` |
 
 ---
@@ -365,7 +379,7 @@ are only read by `pnpm db:seed`; editing them does not change the live site.
 1. Create `components/sections/[section-name].tsx`
 2. Decide: Server Component (data-reading, no hooks) or Client Component (animations, state)
 3. If using `SectionGrid` layout: `import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"`
-4. Add to `app/(site)/page.tsx` — import and insert in JSX order
+4. Add to `app/[lang]/page.tsx` — import and insert in JSX order
 5. Pass data as props from the page (content from `lib/content/queries.ts`)
 
 ### Adding a new MDX inline component

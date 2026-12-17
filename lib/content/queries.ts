@@ -1,5 +1,8 @@
 import "server-only";
-import { ABOUT_PAGE_KEY, type AboutPage, resolveAboutPage } from "@/lib/content/about-page";
+import { type AboutPage, aboutPageKey, resolveAboutPage } from "@/lib/content/about-page";
+import { defaultAboutPageTranslations } from "@/lib/content/about-page-translations";
+import { applySiteText, resolveSiteText, siteTextKey } from "@/lib/content/site-text";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
 import { asc, eq } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import {
@@ -92,19 +95,25 @@ export const getHighlights = cached(
   },
 );
 
-/** Raw stored settings JSON. Cached as-is so a schema change never serves a stale shape. */
-const getStoredSettings = cached("settings-raw", async (): Promise<unknown> => {
-  const db = await getDb();
-  const [row] = await db
-    .select()
-    .from(settings)
-    .where(eq(settings.key, SITE_SETTINGS_KEY));
-  return row?.value ?? null;
-});
+/**
+ * One raw row from the settings table, cached per key. Stored as-is and
+ * resolved against defaults after the cache, so a schema change never serves a stale shape.
+ */
+const getStoredSetting = unstable_cache(
+  async (key: string): Promise<unknown> => {
+    const db = await getDb();
+    const [row] = await db.select().from(settings).where(eq(settings.key, key));
+    return row?.value ?? null;
+  },
+  ["content", "setting-raw"],
+  { tags: [CONTENT_TAG] },
+);
 
-/** Site settings with defaults filled in for any field not stored yet. */
-export async function getSiteSettings(): Promise<SiteSettings> {
-  return resolveSiteSettings(await getStoredSettings());
+/** Site settings with defaults filled in, with the words in the requested language. */
+export async function getSiteSettings(locale: Locale = DEFAULT_LOCALE): Promise<SiteSettings> {
+  const base = resolveSiteSettings(await getStoredSetting(SITE_SETTINGS_KEY));
+  if (locale === "en") return base;
+  return applySiteText(base, resolveSiteText(locale, await getStoredSetting(siteTextKey(locale))));
 }
 
 export async function getWork(slug: string): Promise<Work | undefined> {
@@ -121,16 +130,10 @@ export async function getResearchPaper(
   return (await getResearch()).find((r) => r.slug === slug);
 }
 
-const getStoredAboutPage = cached("about-page-raw", async (): Promise<unknown> => {
-  const db = await getDb();
-  const [row] = await db
-    .select()
-    .from(settings)
-    .where(eq(settings.key, ABOUT_PAGE_KEY));
-  return row?.value ?? null;
-});
-
-/** /about page content with defaults filled in. */
-export async function getAboutPage(): Promise<AboutPage> {
-  return resolveAboutPage(await getStoredAboutPage());
+/** /about page content in the requested language, with defaults filled in. */
+export async function getAboutPage(locale: Locale = DEFAULT_LOCALE): Promise<AboutPage> {
+  const stored = await getStoredSetting(aboutPageKey(locale));
+  return locale === "en"
+    ? resolveAboutPage(stored)
+    : resolveAboutPage(stored, defaultAboutPageTranslations[locale]);
 }

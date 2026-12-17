@@ -1,23 +1,26 @@
+import type React from "react"
 import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Award } from "@/lib/content/queries"
 import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
+import { getI18n } from "@/lib/i18n/server"
 
 interface AwardsProps {
 	awards: Award[]
 }
 
-export function Awards({ awards }: AwardsProps) {
+export async function Awards({ awards }: AwardsProps): Promise<React.JSX.Element | null> {
 	const sortedAwards = [...awards]
 		.sort((a, b) => a.sort - b.sort)
 
 	if (sortedAwards.length === 0) {
 		return null
 	}
+	const { t } = await getI18n()
 
 	return (
 		<SectionGrid>
-			<SectionTitle intro="Hackathon results and awards.">Recognition.</SectionTitle>
+			<SectionTitle intro={t.home.awardsIntro}>{t.home.awardsTitle}</SectionTitle>
 			<SectionContent>
 				<ul className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
 					{sortedAwards.map((award) => {
@@ -33,7 +36,7 @@ export function Awards({ awards }: AwardsProps) {
 								<div className="flex items-center gap-2 text-small text-muted-foreground">
 									<span>{award.year}</span>
 									{isTop && (
-										<span className="rounded-full bg-gold px-2 py-0.5 font-semibold text-primary-foreground">Winner</span>
+										<span className="rounded-full bg-gold px-2 py-0.5 font-semibold text-primary-foreground">{t.home.winner}</span>
 									)}
 								</div>
 								{award.href ? (

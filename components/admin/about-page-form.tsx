@@ -29,6 +29,8 @@ import type {
 interface AboutPageFormProps {
   about: AboutPage;
   blobEnabled: boolean;
+  /** Which language version this form saves (en, pt or es). */
+  lang: string;
 }
 
 type Row<T> = T & { key: string };
@@ -103,7 +105,7 @@ function RowTools({ index, count, label, onMove, onRemove }: RowToolsProps) {
   );
 }
 
-export function AboutPageForm({ about, blobEnabled }: AboutPageFormProps) {
+export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveAboutPage);
   const [story, setStory] = useState(() => withKeys(about.story));
   const [education, setEducation] = useState(() => withKeys(about.education));
@@ -146,6 +148,7 @@ export function AboutPageForm({ about, blobEnabled }: AboutPageFormProps) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
+      <input type="hidden" name="lang" value={lang} />
       <FormMessage state={state} />
 
       <section className={`${cardClass} space-y-5`}>

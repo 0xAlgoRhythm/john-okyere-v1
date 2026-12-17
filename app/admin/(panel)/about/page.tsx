@@ -1,35 +1,54 @@
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { AboutPageForm } from "@/components/admin/about-page-form";
+import { LanguageTabs } from "@/components/admin/language-tabs";
 import { isBlobEnabled } from "@/lib/admin/entries";
 import { requireAdmin } from "@/lib/auth/session";
-import { ABOUT_PAGE_KEY, resolveAboutPage } from "@/lib/content/about-page";
+import { aboutPageKey, resolveAboutPage } from "@/lib/content/about-page";
+import { defaultAboutPageTranslations } from "@/lib/content/about-page-translations";
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
+import { isLocale, LOCALE_INFO, LOCALES, localizePath } from "@/lib/i18n/config";
 
 export const metadata: Metadata = { title: "About page" };
 
-export default async function AdminAboutPage() {
+const LANGUAGES = LOCALES.map((code) => ({ code, label: LOCALE_INFO[code].name }));
+
+export default async function AdminAboutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ lang?: string }>;
+}) {
   // Layouts are skipped on client navigation; every page checks the session itself
   await requireAdmin();
+  const { lang: rawLang } = await searchParams;
+  const lang = isLocale(rawLang) ? rawLang : "en";
   const db = await getDb();
   const [row] = await db
     .select()
     .from(settings)
-    .where(eq(settings.key, ABOUT_PAGE_KEY));
+    .where(eq(settings.key, aboutPageKey(lang)));
+  const about =
+    lang === "en"
+      ? resolveAboutPage(row?.value)
+      : resolveAboutPage(row?.value, defaultAboutPageTranslations[lang]);
+  const publicPath = localizePath(lang, "/about");
   return (
     <div className="space-y-10 max-w-3xl">
-      <header className="space-y-1">
-        <h1 className="font-display text-4xl font-light tracking-tight">About page</h1>
-        <p className="text-sm text-muted-foreground">
-          Your story, education and photos on{" "}
-          <a href="/about" target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
-            /about
-          </a>
-          .
-        </p>
+      <header className="space-y-4">
+        <div className="space-y-1">
+          <h1 className="font-display text-4xl font-light tracking-tight">About page</h1>
+          <p className="text-sm text-muted-foreground">
+            Your story, education and photos on{" "}
+            <a href={publicPath} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+              {publicPath}
+            </a>
+            . Each language is saved separately; photos are not shared between them.
+          </p>
+        </div>
+        <LanguageTabs base="/admin/about" current={lang} languages={LANGUAGES} />
       </header>
-      <AboutPageForm about={resolveAboutPage(row?.value)} blobEnabled={isBlobEnabled()} />
+      <AboutPageForm key={lang} lang={lang} about={about} blobEnabled={isBlobEnabled()} />
     </div>
   );
 }

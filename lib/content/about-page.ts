@@ -4,6 +4,11 @@ import { isSafeUrl } from "@/lib/content/collections"
 /** Row key in the `settings` table for the /about page */
 export const ABOUT_PAGE_KEY = "about-page"
 
+/** Row key for one language's /about page: "about-page" (English), "about-page:pt", "about-page:es" */
+export function aboutPageKey(locale: "en" | "pt" | "es"): string {
+	return locale === "en" ? ABOUT_PAGE_KEY : `${ABOUT_PAGE_KEY}:${locale}`
+}
+
 const image = z
 	.string()
 	.trim()
@@ -43,7 +48,7 @@ export type EducationItem = z.infer<typeof educationSchema>
 export const defaultAboutPage: AboutPage = {
 	headline: "Engineer, teacher and builder from Accra.",
 	intro:
-		"I'm a software engineer from Ghana who builds **AI-powered** and **on-chain** products. I study Computer Science, I've taught hundreds of developers to write smart contracts, and I've shipped products at hackathons and in startups across Africa and beyond. This page is the longer version of that story.",
+		"I'm a software engineer from Ghana who builds **AI-powered** and **on-chain** products. I study Computer Science, I've taught hundreds of developers to write smart contracts, and I've shipped products at hackathons and in startups across Africa and beyond. These days I split my time between Ghana and Brazil. This page is the longer version of that story.",
 	portrait: "/images/highlights/eth-enugu-1.jpg",
 	story: [
 		{
@@ -115,8 +120,8 @@ export const defaultAboutPage: AboutPage = {
 }
 
 /** Merges stored values over the defaults, falling back to defaults if the stored shape is invalid. */
-export function resolveAboutPage(stored: unknown): AboutPage {
-	if (!stored || typeof stored !== "object") return defaultAboutPage
-	const parsed = aboutPageSchema.safeParse({ ...defaultAboutPage, ...(stored as Partial<AboutPage>) })
-	return parsed.success ? parsed.data : defaultAboutPage
+export function resolveAboutPage(stored: unknown, defaults: AboutPage = defaultAboutPage): AboutPage {
+	if (!stored || typeof stored !== "object") return defaults
+	const parsed = aboutPageSchema.safeParse({ ...defaults, ...(stored as Partial<AboutPage>) })
+	return parsed.success ? parsed.data : defaults
 }

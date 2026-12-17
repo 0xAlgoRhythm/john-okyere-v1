@@ -1,20 +1,22 @@
 import type React from "react"
 import { SectionContent, SectionGrid, SectionLink, SectionTitle } from "@/components/ui/section-grid"
 import type { Service } from "@/lib/content/services"
+import { getI18n } from "@/lib/i18n/server"
 
 interface ServicesProps {
 	services: Service[]
 }
 
-export function Services({ services }: ServicesProps): React.JSX.Element | null {
+export async function Services({ services }: ServicesProps): Promise<React.JSX.Element | null> {
 	if (services.length === 0) return null
+	const { t } = await getI18n()
 	return (
 		<SectionGrid>
 			<SectionTitle
-				intro="The kinds of problems I'm hired to solve."
-				action={<SectionLink href="/about">More about me</SectionLink>}
+				intro={t.home.servicesIntro}
+				action={<SectionLink href="/about">{t.home.moreAboutMe}</SectionLink>}
 			>
-				What I do.
+				{t.home.servicesTitle}
 			</SectionTitle>
 			<SectionContent>
 				<ul className="grid gap-x-10 sm:grid-cols-2">

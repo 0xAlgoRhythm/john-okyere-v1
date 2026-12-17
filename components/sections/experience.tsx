@@ -9,6 +9,7 @@ import React, { useState } from "react"
 import type { Experience as ExperienceEntry } from "@/lib/content/queries"
 import { cn } from "@/lib/utils"
 import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
+import { useI18n } from "@/components/i18n/provider"
 
 const COMPANY_ICONS: Record<string, string> = {
 	Necta: "/icons/necta-icon.svg",
@@ -157,14 +158,15 @@ interface ExperienceProps {
 	experiences: ExperienceEntry[]
 }
 
-export function Experience({ experiences: entries }: ExperienceProps) {
+export function Experience({ experiences: entries }: ExperienceProps): React.JSX.Element {
+	const { t } = useI18n()
 	const experiences = React.useMemo(() => {
 		return [...entries].sort((a, b) => startKey(b.year) - startKey(a.year))
 	}, [entries])
 
 	return (
 		<SectionGrid id="about">
-			<SectionTitle intro="Engineering roles, fellowships and community work.">Where I&rsquo;ve worked.</SectionTitle>
+			<SectionTitle intro={t.home.experienceIntro}>{t.home.experienceTitle}</SectionTitle>
 			<SectionContent>
 				<div className="flex flex-col">
 					{experiences.map((experience, index: number) => (

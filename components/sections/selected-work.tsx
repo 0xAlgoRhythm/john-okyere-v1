@@ -4,36 +4,33 @@ import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Work } from "@/lib/content/queries"
 import Image from "next/image"
+import type React from "react"
+import { useI18n } from "@/components/i18n/provider"
+import { getStatus } from "@/lib/content/status"
 import { SectionContent, SectionGrid, SectionLink, SectionTitle } from "@/components/ui/section-grid"
 
-function getStatus(raw: string): { label: string; dot: string } {
-	const s = (raw || "live").toLowerCase()
-	if (s.includes("archived")) return { label: "Archived", dot: "bg-muted-foreground" }
-	if (s.includes("wip") || s.includes("progress")) return { label: "In progress", dot: "bg-iris" }
-	if (s === "live") return { label: "Live", dot: "bg-sea" }
-	return { label: raw.charAt(0).toUpperCase() + raw.slice(1), dot: "bg-sea" }
-}
 
 interface SelectedWorkProps {
 	projects: Work[]
 }
 
-export function SelectedWork({ projects }: SelectedWorkProps) {
+export function SelectedWork({ projects }: SelectedWorkProps): React.JSX.Element {
+	const { t } = useI18n()
 	const featuredProjects = [...projects].sort((a, b) => a.sort - b.sort).filter((project) => project.featured)
 
 	return (
 		<SectionGrid>
 			<SectionTitle
 				wide
-				intro="Products I've designed, built and shipped, from hackathon projects to live platforms."
-				action={<SectionLink href="/work">All projects</SectionLink>}
+				intro={t.home.workIntro}
+				action={<SectionLink href="/work">{t.home.allProjects}</SectionLink>}
 			>
-				Things I&rsquo;ve built.
+				{t.home.workTitle}
 			</SectionTitle>
 			<SectionContent wide>
 				<ul className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2">
 					{featuredProjects.map((project) => {
-						const status = getStatus(project.status)
+						const status = getStatus(project.status, t)
 						return (
 							<li key={project.slug}>
 								<a

@@ -12,6 +12,8 @@ import { Slot } from "@radix-ui/react-slot"
 import { useTheme } from "next-themes"
 import type React from "react"
 import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react"
+import { useI18n } from "@/components/i18n/provider"
+import { fill } from "@/lib/i18n/config"
 import { cn } from "@/lib/utils"
 
 /** Turns a public booking link (Settings → Links → Cal) into Cal.com's inline embed URL. */
@@ -106,6 +108,7 @@ interface CalEmbedProps {
 
 /** The Cal.com calendar inline, matched to the site's light or dark theme. Client-only. */
 export function CalEmbed({ calUrl, name, className, hideDetails = false }: CalEmbedProps): React.JSX.Element {
+	const { t } = useI18n()
 	const { resolvedTheme } = useTheme()
 	const reactId = useId()
 	const namespace = `cal${reactId.replace(/[^a-zA-Z0-9]/g, "")}`
@@ -145,7 +148,7 @@ export function CalEmbed({ calUrl, name, className, hideDetails = false }: CalEm
 		return (
 			<div className={cn("flex items-center justify-center rounded-2xl bg-card p-6 text-center", className)}>
 				<a href={calUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-					Open my booking page
+					{t.contact.calendar.openBookingPage}
 				</a>
 			</div>
 		)
@@ -166,7 +169,7 @@ export function CalEmbed({ calUrl, name, className, hideDetails = false }: CalEm
 			)}
 			<section
 				id={namespace}
-				aria-label={`Booking calendar for a call with ${name}`}
+				aria-label={fill(t.contact.calendar.label, { name })}
 				className="size-full overflow-auto"
 			/>
 		</div>
@@ -184,6 +187,7 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 	const [open, setOpen] = useState(false)
 	const [, startTransition] = useTransition()
 	const length = callLength(calUrl)
+	const { t } = useI18n()
 
 	const handleOpenChange = useCallback((nextOpen: boolean) => {
 		// Defer the heavy mount so the button's pressed state paints first
@@ -208,16 +212,17 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 					<div className="flex shrink-0 items-center justify-between gap-4 border-b border-border px-6 py-4">
 						<div>
 							<Dialog.Title className="font-display text-xl font-light tracking-tight text-foreground">
-								Book a call with {name}
+								{fill(t.contact.calendar.title, { name })}
 							</Dialog.Title>
 							<p className="text-sm text-muted-foreground">
-								{length ? `${length} · ` : ""}Video call · Free
+								{length ? `${length} · ` : ""}
+								{t.contact.calendar.subtitle}
 							</p>
 						</div>
 						<Dialog.Close asChild>
 							<button
 								type="button"
-								aria-label="Close"
+								aria-label={t.contact.calendar.close}
 								className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 							>
 								<HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />

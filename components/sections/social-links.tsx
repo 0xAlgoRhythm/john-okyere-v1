@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import type React from "react"
 import { Icons } from "@/components/icons"
 import type { SiteSettings } from "@/lib/content/site-settings"
+import { getI18n } from "@/lib/i18n/server"
 import { cn } from "@/lib/utils"
 
 interface SocialLinksProps {
@@ -13,7 +14,8 @@ interface SocialLinksProps {
 const iconClass = "size-[1.125rem]"
 
 /** Round icon buttons for each profile link that is set in /admin/settings. */
-export function SocialLinks({ links, className }: SocialLinksProps): React.JSX.Element {
+export async function SocialLinks({ links, className }: SocialLinksProps): Promise<React.JSX.Element> {
+	const { t } = await getI18n()
 	const items = [
 		{ label: "GitHub", href: links.github, icon: <Icons.gitHub className={iconClass} aria-hidden="true" /> },
 		{ label: "LinkedIn", href: links.linkedin, icon: <Icons.linkedIn className={iconClass} aria-hidden="true" /> },
@@ -24,7 +26,7 @@ export function SocialLinks({ links, className }: SocialLinksProps): React.JSX.E
 			icon: <HugeiconsIcon icon={TelegramIcon} size={18} strokeWidth={1.8} aria-hidden="true" />,
 		},
 		{ label: "Discord", href: links.discord, icon: <Icons.discord className={iconClass} aria-hidden="true" /> },
-		{ label: "Email", href: links.email, icon: <Icons.mail className={iconClass} aria-hidden="true" /> },
+		{ label: t.contact.email, href: links.email, icon: <Icons.mail className={iconClass} aria-hidden="true" /> },
 	].filter((item) => Boolean(item.href))
 
 	return (

@@ -5,6 +5,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import {
   type FormState,
@@ -33,21 +34,46 @@ import {
   formDataToRaw,
   isCollectionKey,
 } from "@/lib/content/collections";
-import { ABOUT_PAGE_KEY, aboutPageSchema } from "@/lib/content/about-page";
+import { aboutPageKey, aboutPageSchema } from "@/lib/content/about-page";
 import { validateMdx } from "@/lib/content/mdx-pipeline";
-import { CONTENT_TAG } from "@/lib/content/queries";
+import { CONTENT_TAG, getSiteSettings } from "@/lib/content/queries";
 import {
   LINK_KEYS,
   SITE_SETTINGS_KEY,
   siteSettingsSchema,
 } from "@/lib/content/site-settings";
+import {
+  isTranslatedLocale,
+  SITE_TEXT_FIELDS,
+  siteTextKey,
+  siteTextSchema,
+} from "@/lib/content/site-text";
 import { tables } from "@/lib/content/tables";
+import { isLocale } from "@/lib/i18n/config";
+import { indexNowUrls, submitToIndexNow } from "@/lib/seo/indexnow";
 import { getDb } from "@/lib/db";
 import { admins, media, settings } from "@/lib/db/schema";
 
 function revalidateSite(): void {
   updateTag(CONTENT_TAG);
   revalidatePath("/", "layout");
+}
+
+/** Pages shown in every language: a change to settings or the About page touches all of them. */
+const SHARED_PAGES = ["/", "/about", "/work", "/writing", "/research", "/contact"];
+
+/**
+ * After the response is sent, tells IndexNow search engines which pages changed
+ * (production only; see lib/seo/indexnow.ts).
+ */
+function announceChanges(paths: string[], englishOnly: string[] = []): void {
+  after(async () => {
+    const site = await getSiteSettings();
+    await submitToIndexNow(site.url, [
+      ...indexNowUrls(site.url, paths),
+      ...indexNowUrls(site.url, englishOnly, false),
+    ]);
+  });
 }
 
 function text(form: FormData, name: string): string {
@@ -199,6 +225,13 @@ export async function saveEntry(
   }
 
   revalidateSite();
+  const slugValue = typeof data.slug === "string" ? data.slug : "";
+  const detail = slugValue && def.publicPath ? def.publicPath(slugValue) : null;
+  const listing = detail ? detail.slice(0, detail.lastIndexOf("/")) || "/" : null;
+  announceChanges(
+    listing ? ["/", listing] : ["/"],
+    detail && data.draft !== true ? [detail] : [],
+  );
   redirect(`/admin/${collection}/${savedId}?saved=1`);
 }
 
@@ -241,8 +274,13 @@ export async function saveSettings(
       portrait: text(form, "about.portrait"),
       portraitCaption: text(form, "about.portraitCaption"),
       bio: text(form, "about.bio"),
+      location: text(form, "about.location"),
       highlightLabel: text(form, "about.highlightLabel"),
       highlightQuote: text(form, "about.highlightQuote"),
+    },
+    seo: {
+      googleVerification: text(form, "seo.googleVerification"),
+      bingVerification: text(form, "seo.bingVerification"),
     },
   });
   if (!parsed.success)
@@ -260,6 +298,7 @@ export async function saveSettings(
       set: { value: parsed.data, updatedAt: new Date() },
     });
   revalidateSite();
+  announceChanges(SHARED_PAGES);
   return { success: "Settings saved." };
 }
 
@@ -294,6 +333,8 @@ export async function saveAboutPage(
   form: FormData,
 ): Promise<FormState> {
   await requireAdmin();
+  const lang = text(form, "lang") || "en";
+  if (!isLocale(lang)) return { error: "Unknown language." };
   const parsed = aboutPageSchema.safeParse({
     headline: text(form, "headline"),
     intro: text(form, "intro"),
@@ -322,13 +363,47 @@ export async function saveAboutPage(
   const db = await getDb();
   await db
     .insert(settings)
-    .values({ key: ABOUT_PAGE_KEY, value: parsed.data })
+    .values({ key: aboutPageKey(lang), value: parsed.data })
     .onConflictDoUpdate({
       target: settings.key,
       set: { value: parsed.data, updatedAt: new Date() },
     });
   revalidateSite();
+  announceChanges(["/about"]);
   return { success: "About page saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Translations of the site text (Portuguese, Spanish)
+// ---------------------------------------------------------------------------
+
+export async function saveSiteText(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const lang = text(form, "lang");
+  if (!isTranslatedLocale(lang)) return { error: "Unknown language." };
+  const parsed = siteTextSchema.safeParse(
+    Object.fromEntries(SITE_TEXT_FIELDS.map((k) => [k, text(form, k)])),
+  );
+  if (!parsed.success)
+    return {
+      error: "Fix the highlighted fields.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+
+  const db = await getDb();
+  await db
+    .insert(settings)
+    .values({ key: siteTextKey(lang), value: parsed.data })
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value: parsed.data, updatedAt: new Date() },
+    });
+  revalidateSite();
+  announceChanges(SHARED_PAGES);
+  return { success: "Translation saved." };
 }
 
 // ---------------------------------------------------------------------------

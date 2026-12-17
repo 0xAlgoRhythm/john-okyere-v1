@@ -6,6 +6,8 @@ import { useImageStore } from "@/lib/store/use-image"
 import { cn } from "@/lib/utils"
 import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
 import type { Highlight } from "@/lib/content/queries"
+import { useI18n } from "@/components/i18n/provider"
+import { fill } from "@/lib/i18n/config"
 
 
 const HighlightImage = React.memo(function HighlightImage({ 
@@ -18,6 +20,7 @@ const HighlightImage = React.memo(function HighlightImage({
 	index: number 
 }) {
 	const [isLoading, setIsLoading] = useState(true)
+	const { t } = useI18n()
 	// Use selective selectors to prevent re-rendering when other store values change
 	const setSelectedImage = useImageStore((state) => state.setSelectedImage)
 	const setDialogOpen = useImageStore((state) => state.setDialogOpen)
@@ -39,7 +42,7 @@ const HighlightImage = React.memo(function HighlightImage({
 				isPending && "opacity-70",
 			)}
 			onClick={handleClick}
-			aria-label={`View photo: ${alt}`}
+			aria-label={fill(t.home.viewPhoto, { title: alt })}
 		>
 			<div className="relative aspect-[4/5] w-full overflow-hidden">
 				<Image
@@ -66,11 +69,12 @@ interface HighlightsProps {
 export const Highlights = React.memo(function Highlights({ highlights }: HighlightsProps) {
 	// Limit to top 32 items to maintain performance and avoid INP bottlenecks
 	const displayHighlights = highlights.slice(0, 32)
+	const { t } = useI18n()
 
 	return (
 		<SectionGrid>
-			<SectionTitle wide intro="Talks, workshops, hackathons and the people I build with.">
-				On stage and in the community.
+			<SectionTitle wide intro={t.home.highlightsIntro}>
+				{t.home.highlightsTitle}
 			</SectionTitle>
 			<SectionContent wide>
 				<ul className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8 no-scrollbar">
