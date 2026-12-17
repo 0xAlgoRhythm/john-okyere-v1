@@ -10,6 +10,7 @@ export const en = {
 		work: "Work",
 		writing: "Writing",
 		research: "Research",
+		gallery: "Gallery",
 		contact: "Contact",
 		main: "Main",
 		search: "Search",
@@ -165,6 +166,15 @@ export const en = {
 		empty: "No posts published yet.",
 		article: "Article",
 		readTime: "{minutes} min read",
+	},
+	gallery: {
+		metaDescription: "Photos from the events I have spoken at, built with and joined: forums, workshops and community meetups.",
+		title: "Gallery",
+		intro: "Events I have taken part in: forums, workshops and community meetups. The lead story is the Russian-African Forum of Young Scientists.",
+		empty: "No events published yet.",
+		note: "Event details are shown in English.",
+		photos: "{count} photos",
+		featured: "Featured",
 	},
 	research: {
 		metaDescription: "Papers, preprints and reviews on cryptography, zero-knowledge proofs and digital identity.",
