@@ -45,3 +45,8 @@ todos.md
 /structure.md
 # Content Collections
 .content-collections
+
+# local embedded database (PGlite) and uploads in dev
+/.data
+/public/uploads
+!.env.example

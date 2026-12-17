@@ -2,16 +2,9 @@ import type { Metadata, Viewport } from "next"
 import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "next-themes"
-import { Menu } from "@/components/sections/menu"
-import { SystemBar } from "@/components/sections/system-bar"
-import { ImageViewer } from "@/components/shells/image-viewer"
-import { siteConfig } from "@/config/site"
-import { Footer } from "@/components/ui/footer"
-import { MouseGlow } from "@/components/ui/mouse-glow"
-import { SystemLoader } from "@/components/ui/system-loader"
-import { ShellProvider } from "@/components/providers/shell-provider"
-import ClientDither from "@/components/dither/client-dither"
 import { Analytics } from "@vercel/analytics/next"
+import { getSiteSettings } from "@/lib/content/queries"
+import type { SiteSettings } from "@/lib/content/site-settings"
 
 const inter = Inter({
 	variable: "--font-inter",
@@ -28,7 +21,8 @@ const spaceGrotesk = Space_Grotesk({
 	subsets: ["latin"],
 })
 
-export const metadata: Metadata = {
+function buildMetadata(siteConfig: SiteSettings): Metadata {
+	return {
 	metadataBase: new URL(siteConfig.url),
 	title: {
 		default: `${siteConfig.name} | ${siteConfig.title}`,
@@ -151,6 +145,11 @@ export const metadata: Metadata = {
 		title: siteConfig.name,
 		statusBarStyle: "black-translucent",
 	},
+	}
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+	return buildMetadata(await getSiteSettings())
 }
 
 export const viewport: Viewport = {
@@ -172,54 +171,7 @@ export default function RootLayout({
 				className={`${inter.variable} ${mono.variable} ${spaceGrotesk.variable} min-h-screen antialiased font-sans noise-overlay selection:bg-cyan-500/30`}
 			>
 				<ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
-					<script
-						type="application/ld+json"
-						dangerouslySetInnerHTML={{
-							__html: JSON.stringify({
-								"@context": "https://schema.org",
-								"@type": "Person",
-								name: siteConfig.name,
-								url: siteConfig.url,
-								image: siteConfig.ogImage,
-								sameAs: [
-									siteConfig.links.github,
-									siteConfig.links.twitter,
-									siteConfig.links.linkedin,
-								],
-								jobTitle: "Software & AI Engineer",
-								worksFor: {
-									"@type": "Organization",
-									name: "Self-Employed",
-								},
-								description: siteConfig.description,
-							}),
-						}}
-					/>
-					<script
-						type="application/ld+json"
-						dangerouslySetInnerHTML={{
-							__html: JSON.stringify({
-								"@context": "https://schema.org",
-								"@type": "WebSite",
-								name: siteConfig.name,
-								url: siteConfig.url,
-								description: siteConfig.description,
-							}),
-						}}
-					/>
-					<SystemLoader />
-					<div className="scanline-effect" />
-					<div className="vignette" />
-					<MouseGlow />
-					<ClientDither />
-					<Menu />
-					<ShellProvider />
-					<div className="max-w-[52rem] mx-auto min-h-screen border-x border-border/40 bg-background/50 relative shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] dark:shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)]">
-						<SystemBar />
-						<main className="w-full flex-1 pt-4 pb-4 sm:pt-6 sm:pb-6">{children}</main>
-						<Footer />
-					</div>
-					<ImageViewer />
+					{children}
 					<Analytics />
 				</ThemeProvider>
 			</body>

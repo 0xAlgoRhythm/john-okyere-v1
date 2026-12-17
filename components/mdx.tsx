@@ -3,14 +3,17 @@ import {
   ImageCarouselProps,
 } from "@/components/shells/image-carousel";
 import { cn } from "@/lib/utils";
-import { useMDXComponent } from "@content-collections/mdx/react";
+import { toJsxRuntime } from "hast-util-to-jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { mdxToHast } from "@/lib/content/mdx-pipeline";
 import React from "react";
 import { ImageShell, ImageShellProps } from "./shells/image-shell";
 import { VideoViewer, VideoViewerProps } from "./shells/video-viewer";
 
 const components = {
-  ImageCarousel: ({ imageUrls }: ImageCarouselProps) => {
-    return <ImageCarousel imageUrls={imageUrls} />;
+  // Props arrive as strings from the safe pipeline; arrays are JSON-encoded
+  ImageCarousel: ({ imageUrls }: { imageUrls?: string | ImageCarouselProps["imageUrls"] }) => {
+    return <ImageCarousel imageUrls={parseStringList(imageUrls)} />;
   },
   ImageShell: ({ imageUrl }: ImageShellProps) => {
     return <ImageShell imageUrl={imageUrl} />;
@@ -102,12 +105,28 @@ const components = {
   ),
 };
 
-export function MDX({ code }: { code: string }) {
-  const Component = useMDXComponent(code);
+function parseStringList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === "string");
+  if (typeof value !== "string") return [];
+  try {
+    return parseStringList(JSON.parse(value));
+  } catch {
+    return value.split(",").map((v) => v.trim()).filter(Boolean);
+  }
+}
 
-  return (
-    <article>
-      <Component components={components} />
-    </article>
-  );
+interface MDXProps {
+  source: string;
+}
+
+/** Renders MDX stored in the database. Parsed only, never executed: see lib/content/mdx-pipeline.ts */
+export function MDX({ source }: MDXProps): React.JSX.Element {
+  const content = toJsxRuntime(mdxToHast(source), {
+    Fragment,
+    jsx,
+    jsxs,
+    components: components as never,
+  });
+
+  return <article>{content}</article>;
 }

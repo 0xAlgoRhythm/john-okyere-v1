@@ -1,12 +1,15 @@
 import React from "react"
 import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { allAwards } from "content-collections"
+import type { Award } from "@/lib/content/queries"
 import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
 
-export function Awards() {
-	const sortedAwards = [...allAwards]
-		.filter((a: any) => !a.draft)
+interface AwardsProps {
+	awards: Award[]
+}
+
+export function Awards({ awards }: AwardsProps) {
+	const sortedAwards = [...awards]
 		.sort((a, b) => a.sort - b.sort)
 
 	if (sortedAwards.length === 0) {
@@ -18,7 +21,7 @@ export function Awards() {
 			<SectionTitle>Recognition_Archive</SectionTitle>
 			<SectionContent>
 				<div className="flex flex-col bezel bg-cyan-500/[0.02] divide-y divide-border/40">
-					{sortedAwards.map((award: any) => {
+					{sortedAwards.map((award) => {
 						const isFirst = award.sort === 1
 						return (
 							<div

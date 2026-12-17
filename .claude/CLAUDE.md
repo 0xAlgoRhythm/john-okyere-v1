@@ -1,6 +1,6 @@
 # CLAUDE.md — johnokyere.xyz
 
-Portfolio site for John Okyere (software engineer, AI + Web3). Static MDX content, no database, no API routes. Deploy target: Vercel.
+Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in Postgres (Neon) and is edited at `/admin`; uploads go to Vercel Blob. Deploy target: Vercel.
 
 ---
 
@@ -8,14 +8,17 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Static MDX conten
 
 | Concern | Tool |
 |---|---|
-| Framework | Next.js 16.1.6 — App Router, RSC-first |
+| Framework | Next.js 16.5 — App Router, RSC-first |
 | Language | TypeScript 5.9 — `strict: true`, never weaken |
 | Styling | Tailwind CSS v4 + `tw-animate-css` |
 | Components | shadcn/ui New York style, zinc base, CSS variables |
 | Icons | HugeIcons only (`@hugeicons/react` + `@hugeicons/core-free-icons`) |
 | Animation | Framer Motion / `motion` |
 | 3D | React Three Fiber + Three.js |
-| Content | `@content-collections/core` + MDX, Zod-typed schemas |
+| Content | Postgres via Drizzle ORM (Neon in prod, embedded PGlite locally). Schema: `lib/db/schema.ts`; field definitions + Zod validation: `lib/content/collections.ts` |
+| MDX rendering | Parse-only pipeline `lib/content/mdx-pipeline.ts` (remark-mdx → hast → React). MDX is never executed |
+| Auth | Single admin, email + password (scrypt), DB sessions: `lib/auth/` |
+| Uploads | Vercel Blob client uploads via `app/api/admin/upload` (local dev: `public/uploads`) |
 | Global state | Zustand v5 — UI state only |
 | Command palette | `cmdk` |
 | Carousel | Embla Carousel |
@@ -23,7 +26,7 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Static MDX conten
 | Lint + format | Biome v2 (not ESLint, not Prettier) |
 | Schema validation | Zod v4 |
 | Package manager | pnpm |
-| Image CDN | UploadThing (`utfs.io`) |
+| Image CDN | UploadThing (`utfs.io`) for older images, Vercel Blob for new uploads |
 
 ---
 
@@ -31,64 +34,66 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Static MDX conten
 
 ```
 app/
-  layout.tsx          Root layout — fonts, ThemeProvider, Menu, Footer, DashedVerticalLines
-  page.tsx            Home — composes section components sequentially
-  globals.css         All design tokens, cmdk styles, typography utilities, scrollbar styles
-  work/page.tsx       /work listing (reads allWorks, sorted by `sort`)
-  work/[slug]/page.tsx  Case-study MDX renderer
-  writing/page.tsx    /writing listing (reads allWritings)
-  writing/[slug]/page.tsx  Article MDX renderer
+  layout.tsx              Bare root shell: fonts, ThemeProvider, metadata from DB settings
+  globals.css             All design tokens, cmdk styles, typography utilities
+  (site)/layout.tsx       Public chrome: JSON-LD, SystemLoader, Menu, Footer
+  (site)/page.tsx         Home: fetches all content, passes props to sections
+  (site)/work|writing|research/   Listings + [slug] detail pages (MDX via components/mdx.tsx)
+  (site)/contact/         page.tsx (server, reads links) + contact-console.tsx (client form)
+  admin/(auth)/login/     Sign-in page
+  admin/(panel)/          Dashboard: overview, [collection] list/new/[id], media, settings
+  admin/actions.ts        All server actions (each calls requireAdmin() except login)
+  api/admin/upload/       Upload route (Vercel Blob client uploads / local public/uploads)
+  sitemap.ts, robots.ts   DB-backed
 
 components/
-  sections/           Page-level sections (about, experience, selected-work, menu, header…)
-  ui/                 Design-system primitives (button, card, badge, tooltip, dialog…)
-  shells/             Media wrappers (ImageCarousel, ImageShell, ImageViewer, VideoViewer)
-  dither/             Three.js dither — client-only, visually decorative
-  icons.tsx           All brand/custom SVG icons
-  mdx.tsx             MDX component map
-  theme-toggle.tsx    Dark/light toggle
+  sections/   Page sections, data via props   ui/      Design-system primitives
+  admin/      Dashboard client components     shells/  ImageCarousel, ImageShell, VideoViewer
+  dither/     Three.js dither (client-only)   mdx.tsx  Safe MDX renderer
 
-config/site.ts        SINGLE SOURCE OF TRUTH — name, URL, OG image, all social links
-lib/utils.ts          cn() only
-lib/store/            Zustand stores: use-image.tsx, use-video.tsx
-
-content/
-  work/               MDX project case studies
-  writing/            MDX blog posts
-  experience/         MDX work history
-  awards/             MDX awards
+config/site.ts            DEFAULTS for site settings (live values are in the DB)
+lib/db/                   schema.ts, client.ts (Neon or PGlite), index.ts (getDb)
+lib/content/              collections.ts (fields + Zod), queries.ts (cached reads),
+                          site-settings.ts, mdx-pipeline.ts, tables.ts
+lib/auth/                 password.ts, password-policy.ts (browser-safe), session.ts
+lib/admin/                entries.ts, media-rules.ts, form-state.ts
+drizzle/                  SQL migrations         scripts/  migrate, seed, create-admin
+content/                  Original MDX + highlights.json: seed source only
+tests/                    node:test suites (pnpm test)
 ```
 
 ---
 
-## 3. Content Schemas
+## 3. Content Model
 
-All content is MDX with Zod-validated frontmatter. Schema lives in `content-collections.ts`.
+All content is in Postgres. Each content type (writings, works, research, experiences,
+awards, highlights) has a table in `lib/db/schema.ts` and a field list in
+`lib/content/collections.ts`. That field list drives the admin forms, server-side
+validation and the import script, so **adding a field means**: add the column in
+`schema.ts`, run `pnpm db:generate` (new SQL in `drizzle/`), add the field to
+`collections.ts`, then use it in the page. New columns must be nullable or have a default.
 
-| Collection | Required frontmatter | Notes |
-|---|---|---|
-| `work` | `title`, `description`, `href`, `status`, `sort` (number) | `sort` controls render order — never omit |
-| `writing` | `title`, `summary`, `date` | |
-| `experience` | `year`, `role`, `company`, `location` | |
-| `awards` | `year`, `title`, `sort` (number) | `sort` controls render order — never omit |
+Site-wide settings (name, SEO, social links, résumé) are one JSON row in `settings`,
+schema in `lib/content/site-settings.ts`, defaults from `config/site.ts`.
 
-**Adding a new required field to any schema** will break every existing MDX file in that collection that lacks it. Always make new fields optional with `z.string().optional()` unless you update all existing files simultaneously.
-
-After any schema change: `pnpm content-collections build` before running dev or build.
-
----
+The `content/` MDX files are now only the seed source for `pnpm db:seed`.
 
 ## 4. Commands
 
 ```bash
-pnpm dev          # ALWAYS use this — runs content-collections watch + next dev --turbopack concurrently
-pnpm build        # content-collections build && next build --turbopack
+pnpm dev          # next dev --turbopack (uses .data/pglite when DATABASE_URL is unset)
+pnpm build        # next build --turbopack (needs DATABASE_URL, or ALLOW_LOCAL_DB=1 for PGlite)
+pnpm test         # unit tests (MDX sanitizer, validation, password hashing)
+pnpm db:migrate   # apply drizzle/ migrations
+pnpm db:seed      # import content/** into the DB (skips existing slugs)
+pnpm db:generate  # new migration after editing lib/db/schema.ts
+pnpm admin:create you@example.com  # create admin / reset password
 pnpm typecheck    # tsc --noEmit
 pnpm lint         # biome check
 pnpm format       # biome format --write
 ```
 
-**Never** run `next dev` directly — content-collections must be watched simultaneously or generated types will be stale.
+Run `pnpm db:migrate` after pulling changes that add files to `drizzle/`.
 
 ---
 
@@ -98,7 +103,7 @@ Before touching any file, resolve these checks first:
 
 ### Starting a task
 1. Read `config/site.ts` if the task involves identity, links, or URLs
-2. Read `content-collections.ts` if the task involves adding/editing MDX content or schemas
+2. Read `lib/content/collections.ts` and `lib/db/schema.ts` if the task involves content fields or schemas
 3. Read the relevant section component before adding new UI to a page
 4. Check `globals.css` before adding any new CSS utility or token
 
@@ -129,15 +134,15 @@ Currently client: `About`, `SelectedWork`, `Header`, `Menu`, `ImageViewer`, `Vid
 Adding `"use client"` to a component makes its entire subtree client-side. Confirm it's unavoidable before doing so.
 
 ### Data flow — enforced rules
-- Content data flows only from `content-collections` → page/component — never from Zustand or Context
+- Content data flows from `lib/content/queries.ts` (cached, tag `content`) → server page → props → section components. Never from Zustand or Context
 - Zustand stores hold **only** transient UI state (e.g., which image is open) — never content
-- No `fetch()` calls — this site has no API. All data is build-time MDX
-- No `useEffect` for data loading — if you need data, it comes from content-collections at build time
+- No client-side data fetching for content. The only API route is `app/api/admin/upload`; writes go through server actions in `app/admin/actions.ts`, each of which must call `requireAdmin()` first
+- No `useEffect` for data loading — read data in server components via `lib/content/queries.ts`
+- After any write, invalidate with `updateTag(CONTENT_TAG)` + `revalidatePath("/", "layout")`
 
 ### Import paths
 - Always use `@/` aliases — never `../../` relative paths from root
 - `@/*` resolves to repo root (defined in `tsconfig.json` paths)
-- `content-collections` resolves to `.content-collections/generated` (defined in tsconfig paths)
 
 ---
 
@@ -203,8 +208,8 @@ Custom/brand icons (GitHub, Twitter, LinkedIn, theme toggle) live only in `compo
 ## 8. Component Conventions
 
 ### Section components (`components/sections/`)
-- Self-contained — import `content-collections` data directly, accept no data props from page
-- Exception: `Header` accepts `{ name, title, isActive }` from `app/page.tsx`
+- Receive their data as typed props from the server page (types exported from `lib/content/queries.ts`)
+- `Header` receives `{ name, title, links, isActive }` and `About` receives its text and Cal link from site settings, both from `app/(site)/page.tsx`
 - Use `SectionGrid` + `SectionTitle` + `SectionContent` from `@/components/ui/section-grid` for all section layouts
 
 ### UI primitives (`components/ui/`)
@@ -241,7 +246,7 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 - `interface` for object shapes; `type` for unions, intersections, mapped types
 - String literal unions over `enum`
 - All exported functions need explicit return types
-- Zod schemas in `content-collections.ts` are the source of truth — infer TypeScript types from them with `z.infer<>` when needed
+- Zod schemas built in `lib/content/collections.ts` are the source of truth for input validation — infer TypeScript types from them with `z.infer<>` when needed
 - `tsconfig.json` `strict: true` is non-negotiable — never add `@ts-ignore` without a comment explaining why
 - Use `@/` aliases in all imports — never bare relative paths from `app/` or `components/`
 
@@ -252,7 +257,7 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 | Constraint | Rule |
 |---|---|
 | Images | Always `next/image`; explicit `width`/`height`; `loading="lazy"` unless above fold |
-| Remote images | Only `utfs.io` is allowed — update `next.config.ts` `remotePatterns` if adding a new CDN |
+| Remote images | `utfs.io` and `*.public.blob.vercel-storage.com` only — update `next.config.ts` `remotePatterns` and `isAllowedImageUrl` in `lib/content/mdx-pipeline.ts` together |
 | Fonts | Three fonts are loaded globally (Inter, Outfit, Instrument Serif) — add no new Google Fonts; use `--font-inter`, `--font-outfit`, `--font-instrument-serif` CSS vars |
 | Icon imports | Named imports only from `@hugeicons/core-free-icons` — never `import * as` |
 | Animation | Animate `transform`/`opacity` only — never `width`, `height`, `top`, `left` (triggers layout) |
@@ -266,9 +271,9 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 
 - No `dangerouslySetInnerHTML` — MDX content is compiled at build time through a controlled pipeline
 - No `eval` or `new Function` — Three.js shaders are the only dynamic code and are already sandboxed
-- No hardcoded secrets or API keys — this site has no env vars currently; if adding any, use `.env.local` and validate at startup with Zod
+- No hardcoded secrets or API keys. Env vars: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` (see `.env.example`); locally use `.env.local`
 - External links: always `target="_blank" rel="noopener noreferrer"`
-- No user input surfaces — this is a static portfolio; if adding a contact form, validate with Zod and rate-limit at the edge
+- Input surfaces: `/admin` (auth, DB rate-limited login) and the contact form (Web3Forms). Validate all admin input with the Zod schemas in `lib/content/`
 - The `noUnknownAtRules: "off"` Biome rule is intentional for Tailwind v4 `@theme` / `@custom-variant` syntax — do not restore it
 
 ---
@@ -290,7 +295,6 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 ## 13. Anti-Patterns — Never Do These
 
 ```
-❌  next dev               → use pnpm dev (content-collections must co-run)
 ❌  import from "lucide-react"  → use @hugeicons/core-free-icons
 ❌  hardcode siteConfig values  → always import from @/config/site
 ❌  dark: color overrides for system tokens  → tokens handle dark mode automatically
@@ -299,8 +303,10 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 ❌  default export from components/  → named exports only (except page.tsx / layout.tsx)
 ❌  React.FC               → plain function with interface props
 ❌  any                    → unknown + narrowing
-❌  useState for content data  → content-collections is the data layer
-❌  fetch() in components  → no API; data is build-time
+❌  useState for content data  → lib/content/queries.ts is the data layer
+❌  fetch() for content in components  → server components + queries.ts
+❌  server action without requireAdmin()  → actions are public endpoints
+❌  executing MDX (evaluate/run/new Function)  → use the parse-only pipeline
 ❌  console.log in production  → remove before commit
 ❌  commented-out code blocks  → delete, don't comment out
 ❌  split globals.css       → one global CSS file only
@@ -335,7 +341,8 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 | File/dir | Always invoke |
 |---|---|
 | `config/site.ts` | `code-reviewer` — downstream impact is wide |
-| `content-collections.ts` | `typescript-reviewer` — schema changes break all MDX |
+| `lib/db/schema.ts` / `lib/content/collections.ts` | `typescript-reviewer` — needs a migration and form/validation update |
+| `app/admin/**`, `lib/auth/**`, `app/api/**` | `security-reviewer` — auth and write paths |
 | `app/globals.css` | `code-reviewer` — token renames cascade everywhere |
 | `components/ui/*` | `typescript-reviewer` + `code-reviewer` |
 | `components/sections/*` | `code-reviewer` |
@@ -346,26 +353,16 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 
 ## 15. Repo-Specific Workflows
 
-### Adding a new portfolio project
-1. Create `content/work/[project-slug].mdx`
-2. Add required frontmatter: `title`, `description`, `href`, `status`, `sort`
-3. Set `sort` to the next integer in sequence (check existing files)
-4. Optionally add `image` (UploadThing URL), `icon` (path in `/public/icons/`), `stack[]`
-5. Run `pnpm typecheck` — schema errors surface immediately
-6. The project auto-appears in `/work` listing and home `SelectedWork` section (top 4 by sort)
-
-### Adding a new writing post
-1. Create `content/writing/[post-slug].mdx`
-2. Required frontmatter: `title`, `summary`, `date` (format: `"YYYY-MM-DD"`)
-3. MDX body can use `<ImageShell>`, `<ImageCarousel>`, `<VideoViewer>` inline
-4. Run `pnpm typecheck`
+### Adding or editing content
+Use `/admin` (Work, Writing, Research, Experience, Awards, Highlights). The `content/` MDX files
+are only read by `pnpm db:seed`; editing them does not change the live site.
 
 ### Adding a new home page section
 1. Create `components/sections/[section-name].tsx`
 2. Decide: Server Component (data-reading, no hooks) or Client Component (animations, state)
 3. If using `SectionGrid` layout: `import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"`
-4. Add to `app/page.tsx` — import and insert in JSX order
-5. No props needed unless the section takes config from page (like `Header`)
+4. Add to `app/(site)/page.tsx` — import and insert in JSX order
+5. Pass data as props from the page (content from `lib/content/queries.ts`)
 
 ### Adding a new MDX inline component
 1. Create the component in `components/shells/` or `components/ui/`

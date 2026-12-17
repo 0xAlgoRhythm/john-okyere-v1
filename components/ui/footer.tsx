@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
-import { siteConfig } from "@/config/site"
+import type { SiteSettings } from "@/lib/content/site-settings"
 
 // Fixed "deploy" timestamp — update this when you ship a new version
 const DEPLOY_TIMESTAMP = new Date("2026-05-18T00:00:00Z").getTime()
@@ -15,7 +15,11 @@ function formatUptime(ms: number) {
 	return `${String(days).padStart(2, "0")}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`
 }
 
-export function Footer() {
+interface FooterProps {
+	links: SiteSettings["links"]
+}
+
+export function Footer({ links }: FooterProps) {
 	const [uptime, setUptime] = useState("")
 
 	useEffect(() => {
@@ -46,7 +50,7 @@ export function Footer() {
 					<div className="flex flex-wrap items-center gap-2">
 						<span className="opacity-70">BUILT_BY:</span>
 						<a
-							href={siteConfig.links.twitter}
+							href={links.twitter}
 							target="_blank"
 							rel="noopener noreferrer"
 							className="text-foreground hover:text-cyan-500 transition-colors"

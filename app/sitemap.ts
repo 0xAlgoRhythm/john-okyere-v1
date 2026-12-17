@@ -1,32 +1,37 @@
-import { MetadataRoute } from "next"
-import { siteConfig } from "@/config/site"
-import { allWorks, allWritings, allResearch } from "content-collections"
+import type { MetadataRoute } from "next"
+import { getResearch, getSiteSettings, getWorks, getWritings } from "@/lib/content/queries"
 
-export default function sitemap(): MetadataRoute.Sitemap {
-	const works = allWorks
-		.filter((work) => !work.draft)
-		.map((work) => ({
-			url: `${siteConfig.url}/work/${work._meta.path}`,
-			lastModified: new Date().toISOString().split("T")[0],
-		}))
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+	const [siteConfig, allWorks, allWritings, allResearch] = await Promise.all([
+		getSiteSettings(),
+		getWorks(),
+		getWritings(),
+		getResearch(),
+	])
+	const today = new Date().toISOString().split("T")[0]
+	const day = (date: string): string => {
+		const d = new Date(date)
+		return Number.isNaN(d.getTime()) ? today : d.toISOString().split("T")[0]
+	}
 
-	const writings = allWritings
-		.filter((writing) => !writing.draft)
-		.map((writing) => ({
-			url: `${siteConfig.url}/writing/${writing._meta.path}`,
-			lastModified: new Date(writing.date).toISOString().split("T")[0],
-		}))
+	const works = allWorks.map((work) => ({
+		url: `${siteConfig.url}/work/${work.slug}`,
+		lastModified: today,
+	}))
 
-	const researches = allResearch
-		.filter((research) => !research.draft)
-		.map((research) => ({
-			url: `${siteConfig.url}/research/${research._meta.path}`,
-			lastModified: new Date(research.date).toISOString().split("T")[0],
-		}))
+	const writings = allWritings.map((writing) => ({
+		url: `${siteConfig.url}/writing/${writing.slug}`,
+		lastModified: day(writing.date),
+	}))
+
+	const researches = allResearch.map((research) => ({
+		url: `${siteConfig.url}/research/${research.slug}`,
+		lastModified: day(research.date),
+	}))
 
 	const routes = ["", "/work", "/writing", "/research", "/contact"].map((route) => ({
 		url: `${siteConfig.url}${route}`,
-		lastModified: new Date().toISOString().split("T")[0],
+		lastModified: today,
 	}))
 
 	return [...routes, ...works, ...writings, ...researches]

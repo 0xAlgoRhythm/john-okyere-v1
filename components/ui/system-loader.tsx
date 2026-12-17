@@ -39,6 +39,15 @@ const CONCURRENT_DATA = [
 	"NODE_7_CONNECTED",
 ]
 
+// Splash budget: 3s total. Fade-out starts no later than 2.5s (hard cap,
+// so slow devices can't stretch it) and takes 0.5s.
+const SPLASH_TOTAL_MS = 3000
+const EXIT_FADE_S = 0.5
+const HIDE_AT_MS = SPLASH_TOTAL_MS - EXIT_FADE_S * 1000
+const LOG_INTERVAL_MS = 100
+const FINISH_HOLD_MS = 200
+const BAR_DURATION_S = HIDE_AT_MS / 1000
+
 export function SystemLoader() {
 	const [isVisible, setIsVisible] = useState(false)
 	const [isMounted, setIsMounted] = useState(false)
@@ -62,6 +71,12 @@ export function SystemLoader() {
 			.then(res => res.json())
 			.then(data => setVisitorInfo(data))
 			.catch(() => setVisitorInfo({ ip: "127.0.0.1", org: "UNKNOWN_ISP", country_name: "LOCAL_HOST" }))
+	}, [])
+
+	// Hard deadline: always start the fade-out by HIDE_AT_MS
+	useEffect(() => {
+		const deadline = setTimeout(() => setIsVisible(false), HIDE_AT_MS)
+		return () => clearTimeout(deadline)
 	}, [])
 
 	// Keyboard ESC to dismiss the loader
@@ -90,12 +105,12 @@ export function SystemLoader() {
 				
 				setLogs((prev) => [...prev, log])
 				setCurrentLog((prev) => prev + 1)
-			}, 850 + Math.random() * 500)
+			}, LOG_INTERVAL_MS)
 			return () => clearTimeout(timeout)
 		} else {
 			const finishTimeout = setTimeout(() => {
 				setIsVisible(false)
-			}, 2000)
+			}, FINISH_HOLD_MS)
 			return () => clearTimeout(finishTimeout)
 		}
 	}, [currentLog, isVisible, visitorInfo])
@@ -119,7 +134,7 @@ export function SystemLoader() {
 				<motion.div
 					initial={{ opacity: 1 }}
 					exit={{ opacity: 0, scale: 1.05, filter: "blur(10px)" }}
-					transition={{ duration: 1.5, ease: "easeInOut" }}
+					transition={{ duration: EXIT_FADE_S, ease: "easeInOut" }}
 					className="fixed inset-0 z-[1000] bg-background flex flex-col font-mono overflow-hidden"
 				>
 					{/* Background Matrix/Data Stream */}
@@ -197,7 +212,7 @@ export function SystemLoader() {
 													<motion.div 
 														initial={{ width: 0 }}
 														animate={{ width: "100%" }}
-														transition={{ duration: 18 + i * 2, ease: "linear" }}
+														transition={{ duration: BAR_DURATION_S, ease: "linear" }}
 														className="h-full bg-cyan-500 shadow-[0_0_10px_var(--cyan-500)]"
 													/>
 												</div>
@@ -217,7 +232,7 @@ export function SystemLoader() {
 									<motion.div
 										initial={{ width: "0%" }}
 										animate={{ width: "100%" }}
-										transition={{ duration: 20, ease: "linear" }}
+										transition={{ duration: BAR_DURATION_S, ease: "linear" }}
 										className="absolute inset-0 bg-cyan-500 shadow-[0_0_25px_var(--cyan-500)]"
 									/>
 								</div>
