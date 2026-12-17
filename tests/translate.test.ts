@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { defaultAboutPage } from "@/lib/content/about-page";
 import {
+  alignAbout,
   applyAboutTranslation,
   applyEntryTranslation,
   fingerprint,
   flattenAbout,
   flattenEntry,
+  handEditedAbout,
   isComplete,
   isUpToDate,
   matchEmphasis,
@@ -110,5 +112,33 @@ describe("matchEmphasis", () => {
   });
   it("keeps bold markers when the English has them", () => {
     assert.equal(matchEmphasis("I build **AI** systems", "Construyo sistemas de **IA**"), "Construyo sistemas de **IA**");
+  });
+});
+
+describe("alignAbout / handEditedAbout", () => {
+  const english = defaultAboutPage;
+  const src = flattenAbout(english);
+
+  it("keeps translated wording only where it still matches the English", () => {
+    const translated = { ...english, headline: "Título traduzido", story: english.story.map((c) => ({ ...c, title: `PT ${c.title}` })) };
+    const sources = { headline: fingerprint(src.headline ?? ""), "story.0.title": "stale-fingerprint" };
+    const out = alignAbout(english, translated, sources);
+    assert.equal(out.headline, "Título traduzido");
+    assert.equal(out.story[0]?.title, english.story[0]?.title, "stale field falls back to English");
+  });
+
+  it("always follows the English structure and photos", () => {
+    const translated = { ...english, story: [{ ...english.story[0]!, image: "/other.jpg" }] };
+    const out = alignAbout(english, translated, {});
+    assert.equal(out.story.length, english.story.length);
+    assert.equal(out.story[0]?.image, english.story[0]?.image);
+  });
+
+  it("records hand edits with fingerprints and skips fields left in English", () => {
+    const edited = { ...english, headline: "Meu título", intro: english.intro };
+    const { about, sources } = handEditedAbout(english, edited);
+    assert.equal(about.headline, "Meu título");
+    assert.equal(sources.headline, fingerprint(english.headline));
+    assert.equal("intro" in sources, false);
   });
 });

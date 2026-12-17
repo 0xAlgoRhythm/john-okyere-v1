@@ -2,7 +2,7 @@
 
 import { unlink } from "node:fs/promises";
 import path from "node:path";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -27,7 +27,6 @@ import {
   getClientIp,
   markLoginSuccess,
   requireAdmin,
-  requireOwner,
 } from "@/lib/auth/session";
 import {
   collections,
@@ -35,7 +34,7 @@ import {
   formDataToRaw,
   isCollectionKey,
 } from "@/lib/content/collections";
-import { aboutPageKey, aboutPageSchema } from "@/lib/content/about-page";
+import { aboutPageKey, aboutPageSchema, resolveAboutPage } from "@/lib/content/about-page";
 import { validateMdx } from "@/lib/content/mdx-pipeline";
 import { CONTENT_TAG, getSiteSettings } from "@/lib/content/queries";
 import {
@@ -44,7 +43,9 @@ import {
   siteSettingsSchema,
 } from "@/lib/content/site-settings";
 import {
+  englishSiteText,
   isTranslatedLocale,
+  OPTIONAL_SITE_TEXT,
   SITE_TEXT_FIELDS,
   siteTextKey,
   siteTextSchema,
@@ -70,6 +71,7 @@ import {
   maintenanceSchema,
 } from "@/lib/maintenance";
 import { testProvider } from "@/lib/translate/ai";
+import { fingerprint, handEditedAbout } from "@/lib/translate/core";
 import {
   getTranslationConfig,
   readStoredKeys,
@@ -298,7 +300,8 @@ export async function saveSettings(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireOwner();
+  const denied = await ownerOnly();
+  if (denied) return denied;
   const parsed = siteSettingsSchema.safeParse({
     name: text(form, "name"),
     title: text(form, "title"),
@@ -404,15 +407,28 @@ export async function saveAboutPage(
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
 
-  const db = await getDb();
-  await db
-    .insert(settings)
-    .values({ key: aboutPageKey(lang), value: parsed.data })
-    .onConflictDoUpdate({
-      target: settings.key,
-      set: { value: parsed.data, updatedAt: new Date() },
-    });
+  if (lang !== "en") {
+    // Translations keep the English structure; only the wording is stored, with
+    // fingerprints so these corrections survive until their English changes
+    const [englishRow] = await (await getDb())
+      .select()
+      .from(settings)
+      .where(eq(settings.key, aboutPageKey("en")));
+    const english = resolveAboutPage(englishRow?.value);
+    const { about, sources } = handEditedAbout(english, parsed.data);
+    const checked = aboutPageSchema.safeParse(about);
+    if (!checked.success)
+      return { error: "Fix the highlighted fields.", fieldErrors: fieldErrorsFrom(checked.error) };
+    await storeSetting(aboutPageKey(lang), checked.data);
+    await storeSetting(`tr-src:${aboutPageKey(lang)}`, sources);
+    revalidateSite();
+    announceChanges(["/about"]);
+    return { success: "About page saved." };
+  }
+
+  await storeSetting(aboutPageKey(lang), parsed.data);
   revalidateSite();
+  await logActivity("content", "About page saved");
   announceChanges(
     ["/about"],
     [],
@@ -445,15 +461,25 @@ export async function saveSiteText(
       error: "Fix the highlighted fields.",
       fieldErrors: fieldErrorsFrom(parsed.error),
     };
+  // Only availability and the portrait caption may be left empty (empty hides them)
+  const missing: Record<string, string> = {};
+  for (const key of SITE_TEXT_FIELDS) {
+    if (!OPTIONAL_SITE_TEXT.includes(key) && !parsed.data[key].trim())
+      missing[key] = "Write a translation here, or copy the English.";
+  }
+  if (Object.keys(missing).length)
+    return { error: "Fix the highlighted fields.", fieldErrors: missing };
 
-  const db = await getDb();
-  await db
-    .insert(settings)
-    .values({ key: siteTextKey(lang), value: parsed.data })
-    .onConflictDoUpdate({
-      target: settings.key,
-      set: { value: parsed.data, updatedAt: new Date() },
-    });
+  const site = await getSiteSettings();
+  const english = englishSiteText(site);
+  // Fingerprints of the English each correction translates, so the AI keeps them
+  const sources = Object.fromEntries(
+    SITE_TEXT_FIELDS.filter((k) => parsed.data[k] && parsed.data[k] !== english[k] && english[k]).map(
+      (k) => [k, fingerprint(english[k])],
+    ),
+  );
+  await storeSetting(siteTextKey(lang), parsed.data);
+  await storeSetting(`tr-src:${siteTextKey(lang)}`, sources);
   revalidateSite();
   announceChanges(SHARED_PAGES);
   return { success: "Translation saved." };
@@ -535,6 +561,16 @@ export async function runTranslations(
   };
 }
 
+const NOT_OWNER: FormState = {
+  error: "Only an owner can change this. If your role just changed, reload the page.",
+};
+
+/** For owner-only forms: null when allowed, otherwise the message to show. */
+async function ownerOnly(): Promise<FormState | null> {
+  const admin = await requireAdmin();
+  return admin.role === "owner" ? null : NOT_OWNER;
+}
+
 async function storeSetting(key: string, value: unknown): Promise<void> {
   const db = await getDb();
   await db
@@ -555,7 +591,8 @@ export async function saveTranslationSettings(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireOwner();
+  const denied = await ownerOnly();
+  if (denied) return denied;
   const provider = text(form, "provider") as Provider;
   if (!PROVIDERS.includes(provider))
     return { error: "Choose one of the listed providers." };
@@ -622,7 +659,8 @@ export async function testTranslation(
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
-  await requireOwner();
+  const denied = await ownerOnly();
+  if (denied) return denied;
   const config = await getTranslationConfig();
   if (!config.credentials) return { error: "Add a key for the selected provider first." };
   const problem = await testProvider(config.credentials);
@@ -636,7 +674,8 @@ export async function saveMaintenance(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireOwner();
+  const denied = await ownerOnly();
+  if (denied) return denied;
   const parsed = maintenanceSchema.safeParse({
     enabled: form.get("enabled") === "on",
     message: text(form, "message"),
@@ -673,7 +712,8 @@ export async function saveContactProvider(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireOwner();
+  const denied = await ownerOnly();
+  if (denied) return denied;
   const provider = text(form, "provider");
   if (provider !== "resend" && provider !== "web3forms")
     return { error: "Choose Resend or Web3Forms." };
@@ -689,15 +729,11 @@ export async function saveContactProvider(
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-async function ownerCount(): Promise<number> {
-  const db = await getDb();
-  const rows = await db.select({ id: admins.id }).from(admins).where(eq(admins.role, "owner"));
-  return rows.length;
-}
 
 /** Users page: create an account with a temporary password the person changes after signing in. */
 export async function createUser(_prev: FormState, form: FormData): Promise<FormState> {
-  const owner = await requireOwner();
+  const owner = await requireAdmin();
+  if (owner.role !== "owner") return NOT_OWNER;
   const email = text(form, "email").trim().toLowerCase();
   const name = text(form, "name").trim().slice(0, 100);
   const role = text(form, "role") === "owner" ? "owner" : "manager";
@@ -721,39 +757,64 @@ export async function createUser(_prev: FormState, form: FormData): Promise<Form
 }
 
 /** Users page: change someone's role. The last owner cannot be demoted. */
-export async function changeUserRole(form: FormData): Promise<void> {
-  const owner = await requireOwner();
+export async function changeUserRole(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireAdmin();
+  if (owner.role !== "owner") return NOT_OWNER;
   const id = text(form, "id");
   const role = text(form, "role") === "owner" ? "owner" : "manager";
-  if (!UUID_PATTERN.test(id)) throw new Error("Unknown user.");
+  if (!UUID_PATTERN.test(id)) return { error: "Unknown user." };
   const db = await getDb();
-  const [target] = await db.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
-  if (!target) throw new Error("Unknown user.");
-  if (target.role === "owner" && role === "manager" && (await ownerCount()) <= 1)
-    throw new Error("Keep at least one owner.");
-  await db.update(admins).set({ role }).where(eq(admins.id, id));
-  await logActivity("settings", `${owner.email} made ${target.email} ${role}`);
-  revalidatePath("/admin/users");
+  // Lock the owner rows so two changes at once cannot leave the site without an owner
+  const result = await db.transaction(async (tx) => {
+    await tx.execute(sql`select id from admins where role = 'owner' for update`);
+    const [target] = await tx.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
+    if (!target) return { error: "That user no longer exists." } as FormState;
+    if (target.role === role) return { success: `${target.email} is already ${role === "owner" ? "an owner" : "a manager"}.` } as FormState;
+    if (target.role === "owner" && role === "manager") {
+      const owners = await tx.select({ id: admins.id }).from(admins).where(eq(admins.role, "owner"));
+      if (owners.length <= 1) return { error: "Keep at least one owner. Make someone else an owner first." } as FormState;
+    }
+    await tx.update(admins).set({ role }).where(eq(admins.id, id));
+    return { success: `${target.email} is now ${role === "owner" ? "an owner" : "a manager"}.`, email: target.email } as FormState & { email?: string };
+  });
+  if (result.success && "email" in result) {
+    await logActivity("settings", `${owner.email} made ${String(result.email)} ${role}`);
+    revalidatePath("/admin/users");
+    return { success: result.success };
+  }
+  return result;
 }
 
 /** Users page: remove an account (signs it out everywhere). Not yourself, not the last owner. */
-export async function removeUser(form: FormData): Promise<void> {
-  const owner = await requireOwner();
+export async function removeUser(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireAdmin();
+  if (owner.role !== "owner") return NOT_OWNER;
   const id = text(form, "id");
-  if (!UUID_PATTERN.test(id)) throw new Error("Unknown user.");
-  if (id === owner.id) throw new Error("You cannot remove your own account.");
+  if (!UUID_PATTERN.test(id)) return { error: "Unknown user." };
+  if (id === owner.id) return { error: "You cannot remove your own account." };
   const db = await getDb();
-  const [target] = await db.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
-  if (!target) return;
-  if (target.role === "owner" && (await ownerCount()) <= 1) throw new Error("Keep at least one owner.");
-  await db.delete(admins).where(eq(admins.id, id));
-  await logActivity("settings", `${owner.email} removed ${target.email}`);
-  revalidatePath("/admin/users");
+  const result = await db.transaction(async (tx) => {
+    await tx.execute(sql`select id from admins where role = 'owner' for update`);
+    const [target] = await tx.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
+    if (!target) return { error: "That user no longer exists." } as FormState;
+    if (target.role === "owner") {
+      const owners = await tx.select({ id: admins.id }).from(admins).where(eq(admins.role, "owner"));
+      if (owners.length <= 1) return { error: "Keep at least one owner." } as FormState;
+    }
+    await tx.delete(admins).where(eq(admins.id, id));
+    return { success: `${target.email} was removed.` } as FormState;
+  });
+  if (result.success) {
+    await logActivity("settings", `${owner.email}: ${result.success}`);
+    revalidatePath("/admin/users");
+  }
+  return result;
 }
 
 /** Users page: set a new temporary password for someone and sign them out. */
 export async function resetUserPassword(_prev: FormState, form: FormData): Promise<FormState> {
-  const owner = await requireOwner();
+  const owner = await requireAdmin();
+  if (owner.role !== "owner") return NOT_OWNER;
   const id = text(form, "id");
   if (!UUID_PATTERN.test(id)) return { error: "Unknown user." };
   const password = text(form, "password");

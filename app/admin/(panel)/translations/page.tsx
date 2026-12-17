@@ -65,14 +65,14 @@ export default async function TranslationsPage({
             Automatic translation
           </h2>
           <p className="text-sm text-muted-foreground">
-            Write in English everywhere in this dashboard. When you save, Gemini translates the change into
+            Write in English everywhere in this dashboard. When you save, the AI you chose in Settings (Gemini, ChatGPT or Claude) translates the change into
             Portuguese and Spanish in the background, usually within a minute; until then visitors see English.
             Corrections you make below or in the About page tabs are kept until you change the English they came from.
           </p>
         </div>
         {!status.configured && (
           <p className="text-sm text-destructive">
-            Translation is off: add your Gemini API key in{" "}
+            Translation is off: add an AI key in{" "}
             <Link href="/admin/settings#translation" className="border-b border-dashed border-current">
               Settings
             </Link>

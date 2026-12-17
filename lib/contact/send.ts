@@ -17,6 +17,8 @@ export const contactInputSchema = z.object({
   name: z.string().trim().min(1, "Please add your name.").max(100),
   email: z.email("Please add a valid email address.").max(200),
   message: z.string().trim().min(10, "Please write a little more.").max(5_000),
+  /** Optional company or project name */
+  company: z.string().trim().max(200).optional().default(""),
   /** Honeypot: real visitors leave this empty */
   website: z.string().max(0).optional().default(""),
 });

@@ -1,11 +1,11 @@
-import { eq } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import { AboutPageForm } from "@/components/admin/about-page-form";
 import { LanguageTabs } from "@/components/admin/language-tabs";
 import { isBlobEnabled } from "@/lib/admin/entries";
 import { requireAdmin } from "@/lib/auth/session";
 import { aboutPageKey, resolveAboutPage } from "@/lib/content/about-page";
-import { defaultAboutPageTranslations } from "@/lib/content/about-page-translations";
+import { alignAbout, parseStoredTranslation } from "@/lib/translate/core";
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { isLocale, LOCALE_INFO, LOCALES, localizePath } from "@/lib/i18n/config";
@@ -27,14 +27,22 @@ export default async function AdminAboutPage({
   const { lang: rawLang } = await searchParams;
   const lang = isLocale(rawLang) ? rawLang : "en";
   const db = await getDb();
-  const [row] = await db
+  const rows = await db
     .select()
     .from(settings)
-    .where(eq(settings.key, aboutPageKey(lang)));
+    .where(inArray(settings.key, [aboutPageKey("en"), aboutPageKey(lang), `tr-src:${aboutPageKey(lang)}`]));
+  const byKey = new Map(rows.map((r) => [r.key, r.value]));
+  const english = resolveAboutPage(byKey.get(aboutPageKey("en")));
+  // Portuguese and Spanish show what visitors see: the English structure with the current wording
+  const stored = byKey.get(aboutPageKey(lang));
   const about =
     lang === "en"
-      ? resolveAboutPage(row?.value)
-      : resolveAboutPage(row?.value, defaultAboutPageTranslations[lang]);
+      ? english
+      : alignAbout(
+          english,
+          stored ? resolveAboutPage(stored, english) : null,
+          parseStoredTranslation({ fields: {}, sources: byKey.get(`tr-src:${aboutPageKey(lang)}`) }).sources,
+        );
   const publicPath = localizePath(lang, "/about");
   return (
     <div className="space-y-10 max-w-3xl">

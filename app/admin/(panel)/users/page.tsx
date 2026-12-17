@@ -1,9 +1,7 @@
 import { asc } from "drizzle-orm";
 import type { Metadata } from "next";
-import { changeUserRole, removeUser } from "@/app/admin/actions";
-import { cardClass, helpClass, inputClass } from "@/components/admin/styles";
-import { SubmitButton } from "@/components/admin/submit-button";
-import { CreateUserForm, ResetPasswordForm } from "@/components/admin/user-forms";
+import { cardClass, helpClass } from "@/components/admin/styles";
+import { ChangeRoleForm, CreateUserForm, RemoveUserButton, ResetPasswordForm } from "@/components/admin/user-forms";
 import { requireAdmin } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { admins } from "@/lib/db/schema";
@@ -60,21 +58,8 @@ export default async function UsersPage() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <form action={changeUserRole} className="flex items-center gap-2">
-                  <input type="hidden" name="id" value={u.id} />
-                  <label htmlFor={`role-${u.id}`} className="sr-only">Role for {u.email}</label>
-                  <select id={`role-${u.id}`} name="role" defaultValue={u.role} className={`${inputClass} w-auto py-2`}>
-                    <option value="manager">Manager</option>
-                    <option value="owner">Owner</option>
-                  </select>
-                  <SubmitButton variant="outline">Change role</SubmitButton>
-                </form>
-                {u.id !== me.id && (
-                  <form action={removeUser}>
-                    <input type="hidden" name="id" value={u.id} />
-                    <SubmitButton variant="destructive">Remove</SubmitButton>
-                  </form>
-                )}
+                <ChangeRoleForm id={u.id} email={u.email} role={u.role} />
+                {u.id !== me.id && <RemoveUserButton id={u.id} email={u.email} />}
               </div>
               {u.id !== me.id && <ResetPasswordForm id={u.id} />}
             </li>

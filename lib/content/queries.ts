@@ -1,10 +1,10 @@
 import "server-only";
 import { type AboutPage, aboutPageKey, resolveAboutPage } from "@/lib/content/about-page";
-import { defaultAboutPageTranslations } from "@/lib/content/about-page-translations";
 import { applySiteText, resolveSiteText, siteTextKey } from "@/lib/content/site-text";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/config";
 import type { CollectionKey } from "@/lib/content/collections";
 import {
+  alignAbout,
   applyEntryTranslation,
   flattenEntry,
   isComplete,
@@ -220,7 +220,13 @@ export async function getResearchPaper(
 /** /about page content in the requested language, with defaults filled in. */
 export async function getAboutPage(locale: Locale = DEFAULT_LOCALE): Promise<AboutPage> {
   const stored = await getStoredSetting(aboutPageKey(locale));
-  return locale === "en"
-    ? resolveAboutPage(stored)
-    : resolveAboutPage(stored, defaultAboutPageTranslations[locale]);
+  if (locale === "en") return resolveAboutPage(stored);
+  // Translations follow the current English page (structure, photos, which text is current)
+  const [storedEnglish, storedSources] = await Promise.all([
+    getStoredSetting(aboutPageKey("en")),
+    getStoredSetting(`tr-src:${aboutPageKey(locale)}`),
+  ]);
+  const english = resolveAboutPage(storedEnglish);
+  const translated = stored ? resolveAboutPage(stored, english) : null;
+  return alignAbout(english, translated, parseStoredTranslation({ fields: {}, sources: storedSources }).sources);
 }

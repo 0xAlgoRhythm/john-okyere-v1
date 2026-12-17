@@ -67,6 +67,7 @@ function MessageForm(): React.JSX.Element {
 					<input
 						id={`${id}-name`}
 						name="name"
+						maxLength={100}
 						required
 						autoComplete="name"
 						placeholder={t.contact.form.namePlaceholder}
@@ -80,6 +81,7 @@ function MessageForm(): React.JSX.Element {
 					<input
 						id={`${id}-email`}
 						name="email"
+						maxLength={200}
 						type="email"
 						required
 						autoComplete="email"
@@ -93,7 +95,7 @@ function MessageForm(): React.JSX.Element {
 					{t.contact.form.company}{" "}
 					<span className="font-normal text-muted-foreground">{t.contact.form.optional}</span>
 				</label>
-				<input id={`${id}-company`} name="company" autoComplete="organization" className={fieldClass} />
+				<input id={`${id}-company`} name="company" maxLength={200} autoComplete="organization" className={fieldClass} />
 			</div>
 			<div className="space-y-1.5">
 				<label htmlFor={`${id}-message`} className={labelClass}>
@@ -102,6 +104,8 @@ function MessageForm(): React.JSX.Element {
 				<textarea
 					id={`${id}-message`}
 					name="message"
+					minLength={10}
+					maxLength={5000}
 					required
 					rows={6}
 					placeholder={t.contact.form.messagePlaceholder}

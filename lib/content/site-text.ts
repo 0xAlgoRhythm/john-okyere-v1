@@ -69,6 +69,9 @@ export const defaultSiteText: Record<TranslatedLocale, SiteText> = {
 	},
 }
 
+/** Fields a translation may leave empty: an empty value hides them in that language. */
+export const OPTIONAL_SITE_TEXT: readonly (keyof SiteText)[] = ["availability", "portraitCaption"]
+
 /** Stored translation merged over the built-in one; empty or invalid fields fall back. */
 export function resolveSiteText(locale: TranslatedLocale, stored: unknown): SiteText {
 	const base = defaultSiteText[locale]
@@ -78,7 +81,8 @@ export function resolveSiteText(locale: TranslatedLocale, stored: unknown): Site
 	const out: SiteText = { ...base }
 	for (const key of SITE_TEXT_FIELDS) {
 		const value = parsed.data[key]
-		if (value) out[key] = value
+		// Optional fields may be saved empty on purpose (that hides them); others fall back
+		if (value || (value === "" && OPTIONAL_SITE_TEXT.includes(key))) out[key] = value
 	}
 	return out
 }

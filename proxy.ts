@@ -12,6 +12,9 @@ import {
 import { readMaintenance } from "@/lib/maintenance"
 import { maintenanceHtml } from "@/lib/maintenance-page"
 
+/** Public pages that exist; other paths (typos, old links) end in a 404 and are not counted as views */
+const COUNTED_PATH = /^\/(?:|about|work|writing|research|contact|(?:work|writing|research)\/[a-z0-9-]+)$/
+
 /** Search engine and link-preview crawlers: never redirected, so every language version gets indexed. */
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|headless/i
 
@@ -37,7 +40,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent): Promis
 	if (request.method === "GET" && !isPrefetch && !isBot && response.status === 200) {
 		const lang = /^\/(pt|es)(\/|$)/.exec(request.nextUrl.pathname)?.[1] ?? DEFAULT_LOCALE
 		const path = stripLocale(request.nextUrl.pathname)
-		event.waitUntil(recordPageView(path, lang))
+		if (COUNTED_PATH.test(path)) event.waitUntil(recordPageView(path, lang))
 	}
 	return response
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { saveSettings } from "@/app/admin/actions";
-import { FormMessage } from "@/components/admin/form-message";
+import { FormFooter } from "@/components/admin/form-footer";
 import { MediaInput } from "@/components/admin/media-input";
 import {
   cardClass,
@@ -72,7 +72,6 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
-      <FormMessage state={state} />
       <section className={`${cardClass} space-y-5`}>
         <h2 className="text-base font-medium text-foreground">
           Identity & SEO
@@ -166,7 +165,9 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
           ),
         )}
       </section>
-      <SubmitButton pending={pending}>Save settings</SubmitButton>
+      <FormFooter state={state}>
+        <SubmitButton pending={pending}>Save settings</SubmitButton>
+      </FormFooter>
     </form>
   );
 }
