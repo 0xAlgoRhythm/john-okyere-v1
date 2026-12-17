@@ -5,10 +5,12 @@ import Image from "next/image"
 import { Link } from "@/components/i18n/link"
 import type React from "react"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
+import { Moments } from "@/components/sections/moments"
 import { PhotoWall } from "@/components/sections/photo-wall"
 import { SocialLinks } from "@/components/sections/social-links"
 import { TravelGlobe } from "@/components/sections/travel-globe"
 import { TRAVEL_PLACES } from "@/lib/travel/places"
+import { GALLERY_EVENTS } from "@/lib/gallery/events"
 import { Button } from "@/components/ui/button"
 import { HighlightedText } from "@/components/ui/highlighted-text"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -218,6 +220,17 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
 			)}
 
 			{/* Photo wall */}
+			<section id="moments" aria-labelledby="moments-title" className="mt-28 scroll-mt-24 border-t border-border pt-16">
+				<div className="mb-12 max-w-2xl space-y-3">
+					<h2 id="moments-title" className="font-display text-h2 text-foreground">
+						{t.moments.title}
+					</h2>
+					<p className="text-muted-foreground text-pretty">{t.moments.intro}</p>
+					{locale !== "en" && <p className="text-xs text-muted-foreground">{t.moments.note}</p>}
+				</div>
+				<Moments events={GALLERY_EVENTS} labels={{ photos: t.moments.photos, website: t.moments.website }} />
+			</section>
+
 			{about.showGallery && highlights.length > 0 && (
 				<section aria-labelledby="photos-title" className="mt-28 border-t border-border pt-16">
 					<div className="reveal mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

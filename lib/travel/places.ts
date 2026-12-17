@@ -92,6 +92,7 @@ export const TRAVEL_PLACES: readonly TravelPlace[] = [
 		what: [
 			"Research scholar at the Russian-African Forum-Contest of Young Scientists, under UNESCO auspices.",
 			"Presented our intrusion detection framework for mining IoT and SCADA at Saint Petersburg Mining University, founded in 1773 by decree of Empress Catherine II.",
+			"Visited the Sablino Training and Research Site, the university's 14-hectare field station with drilling rigs and well-operation simulators.",
 		],
 		photo: "russia-award-presentation.jpg",
 	},

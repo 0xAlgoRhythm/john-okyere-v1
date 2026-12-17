@@ -8,7 +8,6 @@ export const es: Dictionary = {
 		work: "Proyectos",
 		writing: "Artículos",
 		research: "Investigación",
-		gallery: "Galería",
 		contact: "Contacto",
 		main: "Principal",
 		search: "Buscar",
@@ -173,14 +172,12 @@ export const es: Dictionary = {
 		dragHint: "Arrastra para girar el globo",
 		note: "Los detalles de los lugares están en inglés.",
 	},
-	gallery: {
-		metaDescription: "Fotos de los eventos en los que he participado: foros, talleres y encuentros de la comunidad.",
-		title: "Galería",
-		intro: "Eventos en los que he participado: foros, talleres y encuentros de la comunidad. La historia principal es el Foro Ruso-Africano de Jóvenes Científicos.",
-		empty: "Aún no hay eventos publicados.",
+	moments: {
+		title: "Momentos",
+		intro: "Eventos en los que he participado, del más reciente al más antiguo: lo que hicimos y las fotos.",
 		note: "Los detalles de los eventos están en inglés.",
 		photos: "{count} fotos",
-		featured: "Destacado",
+		website: "Sitio del evento",
 	},
 	research: {
 		metaDescription: "Artículos, preprints y revisiones sobre criptografía, pruebas de conocimiento cero e identidad digital.",
