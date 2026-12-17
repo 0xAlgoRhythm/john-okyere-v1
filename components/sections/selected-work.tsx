@@ -3,7 +3,7 @@ import React from "react"
 
 import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { allWorks } from "content-collections"
+import type { Work } from "@/lib/content/queries"
 import Image from "next/image"
 import Link from "next/link"
 import { motion } from "framer-motion"
@@ -17,11 +17,12 @@ function getStatus(raw: string): { label: string; dot: string } {
 	return { label: raw.toUpperCase().replace(/\s+/g, "_"), dot: "bg-emerald-500" }
 }
 
-export function SelectedWork() {
-	const sortedProjects = [...allWorks].sort((a, b) => a.sort - b.sort)
-	const featuredProjects = sortedProjects.filter(project => 
-		project._meta.path === "credaxis" || project._meta.path === "sui-copilot" || project._meta.path === "orbital-protocol"
-	)
+interface SelectedWorkProps {
+	projects: Work[]
+}
+
+export function SelectedWork({ projects }: SelectedWorkProps) {
+	const featuredProjects = [...projects].sort((a, b) => a.sort - b.sort).filter((project) => project.featured)
 
 	return (
 		<SectionGrid>
@@ -40,13 +41,13 @@ export function SelectedWork() {
 			</SectionTitle>
 			<SectionContent>
 				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-					{featuredProjects.map((project: any, index: number) => {
+					{featuredProjects.map((project, index: number) => {
 						const status = getStatus(project.status)
 						const indexLabel = (index + 1).toString().padStart(2, "0")
 
 						return (
 							<motion.div
-								key={project._meta.path}
+								key={project.slug}
 								initial={{ opacity: 0, y: 20 }}
 								whileInView={{ opacity: 1, y: 0 }}
 								whileHover={{ y: -3 }}

@@ -4,22 +4,25 @@ import { motion } from "framer-motion"
 
 import { GithubIcon, NewTwitterIcon, Linkedin01Icon, TelegramIcon, Mail01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { siteConfig } from "@/config/site"
+import type { SiteSettings } from "@/lib/content/site-settings"
 import { CommandLine } from "@/components/ui/command-line"
 
 interface HeaderProps {
 	name: string
 	title: string
 	isActive: boolean
+	links: SiteSettings["links"]
 }
 
-const SOCIAL_LINKS = [
-	{ icon: GithubIcon, href: siteConfig.links.github, label: "GitHub" },
-	{ icon: NewTwitterIcon, href: siteConfig.links.twitter, label: "X" },
-	{ icon: Linkedin01Icon, href: siteConfig.links.linkedin, label: "LinkedIn" },
-	{ icon: TelegramIcon, href: siteConfig.links.telegram, label: "Telegram" },
-	{ icon: Mail01Icon, href: siteConfig.links.email, label: "Email" },
-]
+function socialLinks(links: SiteSettings["links"]) {
+	return [
+		{ icon: GithubIcon, href: links.github, label: "GitHub" },
+		{ icon: NewTwitterIcon, href: links.twitter, label: "X" },
+		{ icon: Linkedin01Icon, href: links.linkedin, label: "LinkedIn" },
+		{ icon: TelegramIcon, href: links.telegram, label: "Telegram" },
+		{ icon: Mail01Icon, href: links.email, label: "Email" },
+	]
+}
 
 function useTypewriter(text: string, speed = 28) {
 	const [displayed, setDisplayed] = useState("")
@@ -43,7 +46,7 @@ function useTypewriter(text: string, speed = 28) {
 	return { displayed, done }
 }
 
-export function Header({ name, title, isActive }: HeaderProps) {
+export function Header({ name, title, isActive, links }: HeaderProps) {
 	const { displayed, done } = useTypewriter(title, 28)
 
 	return (
@@ -105,7 +108,7 @@ export function Header({ name, title, isActive }: HeaderProps) {
 			</motion.div>
 
 			<div className="flex items-center gap-3 mt-4">
-				{SOCIAL_LINKS.map((link: any, index: number) => (
+				{socialLinks(links).map((link, index: number) => (
 					<motion.a
 						key={link.label}
 						href={link.href}

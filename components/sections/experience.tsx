@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import Image from "next/image"
 import Link from "next/link"
 import React, { useState } from "react"
-import { allExperiences } from "content-collections"
+import type { Experience as ExperienceEntry } from "@/lib/content/queries"
 import { cn } from "@/lib/utils"
 import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
 
@@ -142,22 +142,26 @@ const ExperienceCard = React.memo(function ExperienceCard({
 	)
 })
 
-export function Experience() {
+interface ExperienceProps {
+	experiences: ExperienceEntry[]
+}
+
+export function Experience({ experiences: entries }: ExperienceProps) {
 	const experiences = React.useMemo(() => {
-		return [...allExperiences].sort((a, b) => {
+		return [...entries].sort((a, b) => {
 			const ay = Number(a.year.split(" - ")[0])
 			const by = Number(b.year.split(" - ")[0])
 			if (Number.isFinite(ay) && Number.isFinite(by)) return by - ay
 			return b.year.localeCompare(a.year)
 		})
-	}, [])
+	}, [entries])
 
 	return (
 		<SectionGrid>
 			<SectionTitle>Experience_Chronology</SectionTitle>
 			<SectionContent>
 				<div className="flex flex-col">
-					{experiences.map((experience: any, index: number) => (
+					{experiences.map((experience, index: number) => (
 						<ExperienceCard
 							key={`${experience.year}-${experience.company}`}
 							role={experience.role}

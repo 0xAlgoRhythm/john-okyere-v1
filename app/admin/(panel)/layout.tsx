@@ -1,0 +1,60 @@
+import Link from "next/link";
+import type React from "react";
+import { logout } from "@/app/admin/actions";
+import { AdminNav } from "@/components/admin/admin-nav";
+import { Button } from "@/components/ui/button";
+import { requireAdmin } from "@/lib/auth/session";
+import { collectionKeys, collections } from "@/lib/content/collections";
+
+// Admin pages always read fresh data and depend on the session cookie
+export const dynamic = "force-dynamic";
+
+const NAV = [
+  { href: "/admin", label: "Overview" },
+  ...collectionKeys.map((k) => ({
+    href: `/admin/${k}`,
+    label: collections[k].label,
+  })),
+  { href: "/admin/media", label: "Media" },
+  { href: "/admin/settings", label: "Settings" },
+];
+
+export default async function PanelLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  const admin = await requireAdmin();
+  return (
+    <div className="mx-auto max-w-6xl md:flex min-h-screen">
+      <aside className="md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border/40 p-4 space-y-4 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
+        <div className="flex items-center justify-between md:block md:space-y-1">
+          <Link
+            href="/admin"
+            className="font-mono text-xs font-bold uppercase tracking-[0.3em]"
+          >
+            Okyere<span className="text-cyan-500">.Admin</span>
+          </Link>
+          <p
+            className="hidden md:block truncate text-xs text-muted-foreground"
+            title={admin.email}
+          >
+            {admin.email}
+          </p>
+        </div>
+        <AdminNav items={NAV} />
+        <div className="flex md:flex-col gap-2 pt-2 md:border-t border-border/40">
+          <Button asChild variant="outline" size="sm">
+            <a href="/" target="_blank" rel="noopener noreferrer">
+              View site
+            </a>
+          </Button>
+          <form action={logout}>
+            <Button type="submit" variant="ghost" size="sm" className="w-full">
+              Sign out
+            </Button>
+          </form>
+        </div>
+      </aside>
+      <main className="flex-1 min-w-0 p-4 sm:p-8">{children}</main>
+    </div>
+  );
+}

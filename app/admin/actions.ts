@@ -1,0 +1,305 @@
+"use server";
+
+import { unlink } from "node:fs/promises";
+import path from "node:path";
+import { eq } from "drizzle-orm";
+import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import {
+  type FormState,
+  isUniqueViolation,
+  UUID_PATTERN,
+} from "@/lib/admin/form-state";
+import { blobStoreHost, isOwnMediaUrl } from "@/lib/admin/media-rules";
+import {
+  getDummyHash,
+  hashPassword,
+  validateNewPassword,
+  verifyPassword,
+} from "@/lib/auth/password";
+import {
+  beginLoginAttempt,
+  createSession,
+  destroyAllSessions,
+  destroySession,
+  getClientIp,
+  markLoginSuccess,
+  requireAdmin,
+} from "@/lib/auth/session";
+import {
+  collections,
+  entrySchema,
+  formDataToRaw,
+  isCollectionKey,
+} from "@/lib/content/collections";
+import { validateMdx } from "@/lib/content/mdx-pipeline";
+import { CONTENT_TAG } from "@/lib/content/queries";
+import {
+  LINK_KEYS,
+  SITE_SETTINGS_KEY,
+  siteSettingsSchema,
+} from "@/lib/content/site-settings";
+import { tables } from "@/lib/content/tables";
+import { getDb } from "@/lib/db";
+import { admins, media, settings } from "@/lib/db/schema";
+
+function revalidateSite(): void {
+  updateTag(CONTENT_TAG);
+  revalidatePath("/", "layout");
+}
+
+function text(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+function fieldErrorsFrom(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join(".");
+    out[key] ??= issue.message;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email().max(254),
+  password: z.string().min(1).max(256),
+});
+
+const GENERIC_LOGIN_ERROR = "Wrong email or password.";
+
+export async function login(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const parsed = loginSchema.safeParse({
+    email: text(form, "email"),
+    password: text(form, "password"),
+  });
+  if (!parsed.success) return { error: GENERIC_LOGIN_ERROR };
+  const { email, password } = parsed.data;
+  const ip = await getClientIp();
+
+  const attempt = await beginLoginAttempt(email, ip);
+  if (attempt.limited) {
+    return {
+      error: "Too many failed attempts. Wait 15 minutes and try again.",
+    };
+  }
+
+  const db = await getDb();
+  const [admin] = await db.select().from(admins).where(eq(admins.email, email));
+  // Always run one hash so response time doesn't reveal whether the email exists
+  const ok = await verifyPassword(
+    password,
+    admin?.passwordHash ?? (await getDummyHash()),
+  );
+  if (!ok || !admin) return { error: GENERIC_LOGIN_ERROR };
+  await markLoginSuccess(attempt.id);
+
+  await createSession(admin.id);
+  redirect("/admin");
+}
+
+export async function logout(): Promise<void> {
+  await destroySession();
+  redirect("/admin/login");
+}
+
+export async function changePassword(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const admin = await requireAdmin();
+  const current = text(form, "currentPassword");
+  const next = text(form, "newPassword");
+  if (next !== text(form, "confirmPassword"))
+    return { fieldErrors: { confirmPassword: "Passwords do not match." } };
+  const problem = validateNewPassword(next);
+  if (problem) return { fieldErrors: { newPassword: problem } };
+
+  const db = await getDb();
+  const [row] = await db.select().from(admins).where(eq(admins.id, admin.id));
+  if (!row || !(await verifyPassword(current, row.passwordHash))) {
+    return { fieldErrors: { currentPassword: "Current password is wrong." } };
+  }
+  await db
+    .update(admins)
+    .set({ passwordHash: await hashPassword(next) })
+    .where(eq(admins.id, admin.id));
+  // Sign out everywhere else, then start a fresh session here
+  await destroyAllSessions(admin.id);
+  await createSession(admin.id);
+  return { success: "Password changed. Other devices were signed out." };
+}
+
+// ---------------------------------------------------------------------------
+// Content entries
+// ---------------------------------------------------------------------------
+
+export async function saveEntry(
+  collection: string,
+  id: string | null,
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  if (!isCollectionKey(collection) || (id !== null && !UUID_PATTERN.test(id)))
+    return { error: "Unknown entry." };
+  const def = collections[collection];
+
+  const parsed = entrySchema(def).safeParse(formDataToRaw(def, form));
+  if (!parsed.success)
+    return {
+      error: "Fix the highlighted fields.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+  const data = parsed.data;
+
+  if (typeof data.body === "string" && data.body.trim()) {
+    const mdxError = validateMdx(data.body);
+    if (mdxError)
+      return {
+        error: "The body has an MDX error.",
+        fieldErrors: { body: mdxError },
+      };
+  }
+
+  const db = await getDb();
+  const table = tables[collection];
+  let savedId = id;
+  try {
+    if (id) {
+      // Row shape was validated by entrySchema(def); `tables[key]` is a union, so TS cannot narrow it
+      const rows = await db
+        .update(table)
+        .set(data as never)
+        .where(eq(table.id, id))
+        .returning({ id: table.id });
+      if (rows.length === 0) return { error: "This entry no longer exists." };
+    } else {
+      // Row shape was validated by entrySchema(def); `tables[key]` is a union, so TS cannot narrow it
+      const [row] = await db
+        .insert(table)
+        .values(data as never)
+        .returning({ id: table.id });
+      savedId = row.id;
+    }
+  } catch (error: unknown) {
+    if (isUniqueViolation(error))
+      return { fieldErrors: { slug: "Another entry already uses this slug." } };
+    throw error;
+  }
+
+  revalidateSite();
+  redirect(`/admin/${collection}/${savedId}?saved=1`);
+}
+
+export async function deleteEntry(
+  collection: string,
+  id: string,
+): Promise<void> {
+  await requireAdmin();
+  if (!isCollectionKey(collection) || !UUID_PATTERN.test(id))
+    throw new Error("Unknown entry.");
+  const db = await getDb();
+  const table = tables[collection];
+  await db.delete(table).where(eq(table.id, id));
+  revalidateSite();
+  redirect(`/admin/${collection}?deleted=1`);
+}
+
+// ---------------------------------------------------------------------------
+// Site settings
+// ---------------------------------------------------------------------------
+
+export async function saveSettings(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const parsed = siteSettingsSchema.safeParse({
+    name: text(form, "name"),
+    title: text(form, "title"),
+    description: text(form, "description"),
+    url: text(form, "url"),
+    ogImage: text(form, "ogImage"),
+    links: Object.fromEntries(
+      LINK_KEYS.map((k) => [k, text(form, `links.${k}`)]),
+    ),
+  });
+  if (!parsed.success)
+    return {
+      error: "Fix the highlighted fields.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+
+  const db = await getDb();
+  await db
+    .insert(settings)
+    .values({ key: SITE_SETTINGS_KEY, value: parsed.data })
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value: parsed.data, updatedAt: new Date() },
+    });
+  revalidateSite();
+  return { success: "Settings saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Media library
+// ---------------------------------------------------------------------------
+
+const mediaSchema = z.object({
+  url: z
+    .string()
+    .max(2_000)
+    .refine(
+      (url) =>
+        isOwnMediaUrl(url, blobStoreHost(process.env.BLOB_READ_WRITE_TOKEN)),
+      "Not an uploaded file.",
+    ),
+  pathname: z.string().min(1).max(500),
+  contentType: z.string().max(100).nullable(),
+  size: z.number().int().nonnegative().nullable(),
+});
+
+/** Called by the browser after a direct-to-Blob upload finishes. */
+export async function registerMedia(
+  input: z.input<typeof mediaSchema>,
+): Promise<void> {
+  await requireAdmin();
+  const data = mediaSchema.parse(input);
+  const db = await getDb();
+  await db.insert(media).values(data).onConflictDoNothing();
+  revalidatePath("/admin/media");
+}
+
+export async function deleteMedia(id: string): Promise<void> {
+  await requireAdmin();
+  if (!UUID_PATTERN.test(id)) throw new Error("Unknown file.");
+  const db = await getDb();
+  const [row] = await db.select().from(media).where(eq(media.id, id));
+  if (!row) return;
+
+  if (row.url.startsWith("/uploads/")) {
+    // Local dev uploads: only ever delete a plain file name inside public/uploads
+    const file = path.basename(row.url);
+    await unlink(path.join(process.cwd(), "public", "uploads", file)).catch(
+      () => undefined,
+    );
+  } else if (
+    isOwnMediaUrl(row.url, blobStoreHost(process.env.BLOB_READ_WRITE_TOKEN))
+  ) {
+    const { del } = await import("@vercel/blob");
+    await del(row.url);
+  }
+  await db.delete(media).where(eq(media.id, id));
+  revalidatePath("/admin/media");
+}

@@ -2,11 +2,14 @@
 import React from "react"
 import { Calendar03Icon, Mail01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { siteConfig } from "@/config/site"
 import { SectionGrid, SectionContent } from "@/components/ui/section-grid"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
 
-export function About() {
+interface AboutProps {
+	email: string
+}
+
+export function About({ email }: AboutProps) {
 	return (
 		<SectionGrid className="pt-0 pb-2">
 			<SectionContent className="space-y-6">
@@ -42,7 +45,7 @@ export function About() {
 							/>
 
 							<a
-								href={siteConfig.links.email}
+								href={email}
 								className="group flex items-center gap-2 text-[11px] font-mono font-bold text-foreground hover:text-emerald-500 transition-all duration-300"
 							>
 								<div className="size-5 bezel flex items-center justify-center bg-accent/5 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/50 transition-all">

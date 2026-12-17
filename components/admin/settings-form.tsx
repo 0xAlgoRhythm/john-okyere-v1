@@ -1,0 +1,128 @@
+"use client";
+
+import { saveSettings } from "@/app/admin/actions";
+import { FormMessage } from "@/components/admin/form-message";
+import { MediaInput } from "@/components/admin/media-input";
+import {
+  cardClass,
+  errorClass,
+  inputClass,
+  labelClass,
+} from "@/components/admin/styles";
+import { SubmitButton } from "@/components/admin/submit-button";
+import { useFormAction } from "@/components/admin/use-form-action";
+import { LINK_KEYS, type SiteSettings } from "@/lib/content/site-settings";
+
+interface SettingsFormProps {
+  settings: SiteSettings;
+  blobEnabled: boolean;
+}
+
+const LINK_LABELS: Record<(typeof LINK_KEYS)[number], string> = {
+  twitter: "X / Twitter",
+  github: "GitHub",
+  email: "Email (mailto:…)",
+  linkedin: "LinkedIn",
+  telegram: "Telegram",
+  discord: "Discord",
+  cal: "Cal.com booking",
+  resume: "Résumé (URL or upload)",
+  blog: "Blog",
+  projects: "Projects",
+};
+
+export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
+  const { state, pending, onSubmit } = useFormAction(saveSettings);
+  const err = (k: string) => state.fieldErrors?.[k];
+
+  function field(
+    name: string,
+    label: string,
+    value: string,
+    kind: "input" | "textarea" = "input",
+  ) {
+    const id = `s-${name}`;
+    return (
+      <div className="space-y-2">
+        <label htmlFor={id} className={labelClass}>
+          {label}
+        </label>
+        {kind === "textarea" ? (
+          <textarea
+            id={id}
+            name={name}
+            defaultValue={value}
+            rows={4}
+            className={inputClass}
+            aria-invalid={err(name) ? true : undefined}
+          />
+        ) : (
+          <input
+            id={id}
+            name={name}
+            defaultValue={value}
+            className={inputClass}
+            aria-invalid={err(name) ? true : undefined}
+          />
+        )}
+        {err(name) && <p className={errorClass}>{err(name)}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-6">
+      <FormMessage state={state} />
+      <section className={`${cardClass} space-y-5`}>
+        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+          Identity & SEO
+        </h2>
+        {field("name", "Name", settings.name)}
+        {field("title", "Title / tagline", settings.title)}
+        {field(
+          "description",
+          "Description (search engines and social cards)",
+          settings.description,
+          "textarea",
+        )}
+        {field("url", "Site URL", settings.url)}
+        <div className="space-y-2">
+          <span className={labelClass}>Social card image</span>
+          <MediaInput
+            name="ogImage"
+            defaultValue={settings.ogImage}
+            blobEnabled={blobEnabled}
+            invalid={Boolean(err("ogImage"))}
+          />
+          {err("ogImage") && <p className={errorClass}>{err("ogImage")}</p>}
+        </div>
+      </section>
+      <section className={`${cardClass} space-y-5`}>
+        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+          Links
+        </h2>
+        {LINK_KEYS.map((k) =>
+          k === "resume" ? (
+            <div key={k} className="space-y-2">
+              <span className={labelClass}>{LINK_LABELS[k]}</span>
+              <MediaInput
+                name="links.resume"
+                defaultValue={settings.links.resume}
+                blobEnabled={blobEnabled}
+                invalid={Boolean(err("links.resume"))}
+              />
+              {err("links.resume") && (
+                <p className={errorClass}>{err("links.resume")}</p>
+              )}
+            </div>
+          ) : (
+            <div key={k}>
+              {field(`links.${k}`, LINK_LABELS[k], settings.links[k])}
+            </div>
+          ),
+        )}
+      </section>
+      <SubmitButton pending={pending}>Save settings</SubmitButton>
+    </form>
+  );
+}

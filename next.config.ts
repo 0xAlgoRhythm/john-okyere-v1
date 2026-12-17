@@ -1,16 +1,21 @@
-import type { NextConfig } from "next";
-import { withContentCollections } from "@content-collections/next";
+import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "utfs.io",
-      },
-    ],
-  },
-};
+	// PGlite (local dev database) ships WASM and must not be bundled
+	serverExternalPackages: ["@electric-sql/pglite"],
+	images: {
+		remotePatterns: [
+			{
+				protocol: "https",
+				hostname: "utfs.io",
+			},
+			{
+				// Vercel Blob uploads from the admin dashboard
+				protocol: "https",
+				hostname: "*.public.blob.vercel-storage.com",
+			},
+		],
+	},
+}
 
-export default withContentCollections(nextConfig);
-
+export default nextConfig

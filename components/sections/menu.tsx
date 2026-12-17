@@ -26,7 +26,7 @@ import {
   Book02Icon,
 } from "@hugeicons/core-free-icons";
 import { ThemeToggleIcon } from "@/components/icons";
-import { siteConfig } from "@/config/site";
+import type { SiteSettings } from "@/lib/content/site-settings";
 import {
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -36,7 +36,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function Menu() {
+interface MenuProps {
+  links: SiteSettings["links"];
+}
+
+export function Menu({ links }: MenuProps) {
   const { theme, setTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
@@ -193,35 +197,35 @@ export function Menu() {
           </Command.Group>
 
           <Command.Group heading="Network">
-            <Command.Item onSelect={() => navigate(siteConfig.links.twitter)}>
+            <Command.Item onSelect={() => navigate(links.twitter)}>
               <div className="flex items-center gap-3 text-foreground font-mono text-sm">
                 <span className="text-muted-foreground opacity-50">06</span>
                 <HugeiconsIcon icon={NewTwitterIcon} size={14} strokeWidth={2} />
                 <span>x.com</span>
               </div>
             </Command.Item>
-            <Command.Item onSelect={() => navigate(siteConfig.links.github)}>
+            <Command.Item onSelect={() => navigate(links.github)}>
               <div className="flex items-center gap-3 text-foreground font-mono text-sm">
                 <span className="text-muted-foreground opacity-50">07</span>
                 <HugeiconsIcon icon={Github01Icon} size={14} strokeWidth={2} />
                 <span>github.com</span>
               </div>
             </Command.Item>
-            <Command.Item onSelect={() => navigate(siteConfig.links.linkedin)}>
+            <Command.Item onSelect={() => navigate(links.linkedin)}>
               <div className="flex items-center gap-3 text-foreground font-mono text-sm">
                 <span className="text-muted-foreground opacity-50">08</span>
                 <HugeiconsIcon icon={Linkedin01Icon} size={14} strokeWidth={2} />
                 <span>linkedin.com</span>
               </div>
             </Command.Item>
-            <Command.Item onSelect={() => navigate(siteConfig.links.telegram)}>
+            <Command.Item onSelect={() => navigate(links.telegram)}>
               <div className="flex items-center gap-3 text-foreground font-mono text-sm">
                 <span className="text-muted-foreground opacity-50">09</span>
                 <HugeiconsIcon icon={TelegramIcon} size={14} strokeWidth={2} />
                 <span>telegram.connect()</span>
               </div>
             </Command.Item>
-            <Command.Item onSelect={() => navigate(siteConfig.links.email)}>
+            <Command.Item onSelect={() => navigate(links.email)}>
               <div className="flex items-center gap-3 text-foreground font-mono text-sm">
                 <span className="text-muted-foreground opacity-50">10</span>
                 <HugeiconsIcon icon={Mail01Icon} size={14} strokeWidth={2} />

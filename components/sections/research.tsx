@@ -3,7 +3,7 @@ import React from "react"
 
 import { ArrowUpRight03Icon, FileDownloadIcon, Link01Icon, File01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import { allResearch } from "content-collections"
+import type { Research as ResearchEntry } from "@/lib/content/queries"
 import Link from "next/link"
 import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
 
@@ -15,9 +15,12 @@ function formatDate(date: Date): string {
 	}).format(date)
 }
 
-export function Research() {
-	const sortedResearch = [...allResearch]
-		.filter((p: any) => !p.draft)
+interface ResearchProps {
+	research: ResearchEntry[]
+}
+
+export function Research({ research }: ResearchProps) {
+	const sortedResearch = [...research]
 		.sort(
 			(a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
 		)
@@ -42,15 +45,15 @@ export function Research() {
 			</SectionTitle>
 			<SectionContent>
 				<div className="flex flex-col bezel bg-cyan-500/[0.02] divide-y divide-border/40">
-					{recentResearch.map((paper: any) => (
+					{recentResearch.map((paper) => (
 						<div
-							key={paper._meta.path}
+							key={paper.slug}
 							className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-cyan-500/[0.04] hover:translate-x-0.5 transition-all duration-200"
 						>
 							<div className="flex-1 min-w-0">
 								<div className="flex flex-wrap items-center gap-2 mb-1.5">
 									<span className="font-mono text-[9px] text-muted-foreground opacity-30">
-										PUB_ID: {paper._meta.path.slice(0, 5).toUpperCase()}
+										PUB_ID: {paper.slug.slice(0, 5).toUpperCase()}
 									</span>
 									<span className="opacity-30 text-[9px]">•</span>
 									<div className="flex items-center gap-1 font-mono text-[9px] text-muted-foreground bg-background/50 px-1.5 py-0.5 bezel">
@@ -63,7 +66,7 @@ export function Research() {
 									))}
 								</div>
 								<Link
-									href={`/research/${paper._meta.path}`}
+									href={`/research/${paper.slug}`}
 									className="block"
 								>
 									<h3 className="text-item-title font-bold text-foreground group-hover:text-cyan-500 transition-colors leading-snug">
@@ -110,7 +113,7 @@ export function Research() {
 									</a>
 								)}
 								<Link
-									href={`/research/${paper._meta.path}`}
+									href={`/research/${paper.slug}`}
 									className="bezel p-1.5 bg-background/50 text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-colors flex items-center justify-center ml-1"
 									title="View Paper Review / Details"
 								>
