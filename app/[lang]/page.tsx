@@ -12,6 +12,7 @@ import { StatsStrip } from "@/components/sections/stats-strip"
 import { TravelGlobe } from "@/components/sections/travel-globe"
 import { Writing } from "@/components/sections/writing"
 import { SectionGrid, SectionTitle } from "@/components/ui/section-grid"
+import { BRANDS } from "@/lib/brands"
 import { TRAVEL_PLACES } from "@/lib/travel/places"
 import {
 	getAwards,
@@ -29,18 +30,6 @@ import { pageMetadata } from "@/lib/seo/metadata"
 export async function generateMetadata(): Promise<Metadata> {
 	const locale = await getLocale()
 	return pageMetadata({ site: await getSiteSettings(locale), locale, path: "/" })
-}
-
-/** Unique technologies across all projects, in first-seen order. */
-function collectSkills(stacks: (string[] | null | undefined)[], limit = 18): string[] {
-	const seen = new Map<string, string>()
-	for (const stack of stacks) {
-		for (const tag of stack ?? []) {
-			const key = tag.trim().toLowerCase()
-			if (key && !seen.has(key)) seen.set(key, tag.trim())
-		}
-	}
-	return [...seen.values()].slice(0, limit)
 }
 
 export default async function Home(): Promise<React.JSX.Element> {
@@ -76,7 +65,7 @@ export default async function Home(): Promise<React.JSX.Element> {
 				portrait={siteConfig.about.portrait}
 				portraitCaption={siteConfig.about.portraitCaption}
 			/>
-			<StatsStrip stats={stats} skills={collectSkills(works.map((w) => w.stack))} />
+			<StatsStrip stats={stats} brands={BRANDS} />
 			<div className="mt-16 sm:mt-24">
 				<Services services={parseServices(siteConfig.about.services)} />
 				<SelectedWork projects={works} />

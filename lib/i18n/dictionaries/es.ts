@@ -33,6 +33,7 @@ export const es: Dictionary = {
 		awards: "Premios y posiciones",
 		talks: "Charlas y eventos",
 		tools: "Herramientas y tecnologías",
+		workedWith: "Organizaciones con las que he trabajado",
 	},
 	home: {
 		servicesTitle: "Lo que hago.",
