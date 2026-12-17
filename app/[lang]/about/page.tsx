@@ -7,6 +7,8 @@ import type React from "react"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
 import { PhotoWall } from "@/components/sections/photo-wall"
 import { SocialLinks } from "@/components/sections/social-links"
+import { TravelGlobe } from "@/components/sections/travel-globe"
+import { TRAVEL_PLACES } from "@/lib/travel/places"
 import { Button } from "@/components/ui/button"
 import { HighlightedText } from "@/components/ui/highlighted-text"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -176,6 +178,20 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
 			)}
 
 			{/* Education */}
+			<section aria-labelledby="travel-title" className="mt-28 border-t border-border pt-16">
+				<div className="mb-10 max-w-2xl space-y-3">
+					<h2 id="travel-title" className="font-display text-h2 text-foreground">
+						{t.travel.title}
+					</h2>
+					<p className="text-muted-foreground text-pretty">{t.travel.intro}</p>
+					{locale !== "en" && <p className="text-xs text-muted-foreground">{t.travel.note}</p>}
+				</div>
+				<TravelGlobe
+					places={TRAVEL_PLACES}
+					labels={{ hint: t.travel.hint, places: t.travel.places, dragHint: t.travel.dragHint }}
+				/>
+			</section>
+
 			{about.education.length > 0 && (
 				<section aria-labelledby="edu-title" className="reveal mt-28 grid gap-10 border-t border-border pt-16 lg:grid-cols-12">
 					<div className="lg:col-span-4">

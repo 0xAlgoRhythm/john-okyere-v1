@@ -167,6 +167,14 @@ export const en = {
 		article: "Article",
 		readTime: "{minutes} min read",
 	},
+	travel: {
+		title: "Where the work has taken me",
+		intro: "From Ghana to Ethiopia, Argentina, Russia and India: point at a place on the globe to see what I did there.",
+		hint: "Point at a place on the globe, or pick one below, to see what I did there.",
+		places: "Places",
+		dragHint: "Drag to turn the globe",
+		note: "Place details are shown in English.",
+	},
 	gallery: {
 		metaDescription: "Photos from the events I have spoken at, built with and joined: forums, workshops and community meetups.",
 		title: "Gallery",

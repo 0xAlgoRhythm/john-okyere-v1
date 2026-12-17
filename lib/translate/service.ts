@@ -25,6 +25,7 @@ import {
 	flattenEntry,
 	isMarkdownPath,
 	isUpToDate,
+	matchEmphasis,
 	mergeTranslation,
 	parseStoredTranslation,
 	planTranslation,
@@ -107,7 +108,7 @@ async function translateFlat(
 		const result = await translateStrings(batch.strings, locale, { markdown: batch.markdown })
 		for (const [path, text] of Object.entries(result)) {
 			if (batch.markdown && validateMdx(text) !== null) continue
-			translated[path] = text
+			translated[path] = batch.markdown ? text : matchEmphasis(source[path] ?? "", text)
 		}
 	}
 	return mergeTranslation(source, plan, translated)

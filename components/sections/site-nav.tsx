@@ -34,7 +34,7 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 	// A compact floating bar: sticky to the top, and visibly separate from the page
 	return (
 		<header className="sticky top-0 z-[100] w-full px-3 pt-3 pointer-events-none">
-			<div className="pointer-events-auto mx-auto flex h-12 max-w-4xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/85 pl-4 pr-2 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl">
+			<div className="pointer-events-auto mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/85 pl-4 pr-1.5 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl">
 				<Link
 					href="/"
 					className="shrink-0 whitespace-nowrap rounded-full text-[0.9375rem] font-medium tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -42,8 +42,8 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 					{name}
 				</Link>
 
-				<nav aria-label={t.nav.main} className="hidden md:block">
-					<ul className="flex items-center gap-1">
+				<nav aria-label={t.nav.main} className="hidden min-w-0 md:block">
+					<ul className="flex items-center gap-0.5">
 						{NAV.map((item) => {
 							const active = pathname.startsWith(item.href)
 							return (
@@ -52,7 +52,7 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 										href={item.href}
 										aria-current={active ? "page" : undefined}
 										className={cn(
-											"rounded-full px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+											"whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 											active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
 										)}
 									>
@@ -69,11 +69,11 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 						type="button"
 						onClick={openMenu}
 						aria-label={t.nav.searchLabel}
-						className="hidden h-9 items-center gap-2 rounded-full border border-border px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+						className="hidden h-9 items-center gap-2 whitespace-nowrap rounded-full border border-border px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:inline-flex"
 					>
 						<HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
 						{t.nav.search}
-						<kbd className="rounded-md border border-border px-1.5 font-sans text-[0.6875rem]">Ctrl K</kbd>
+						<kbd className="whitespace-nowrap rounded-md border border-border px-1.5 font-sans text-[0.6875rem]">Ctrl K</kbd>
 					</button>
 					<LanguageSwitcher />
 					<ThemeToggle />
@@ -81,7 +81,7 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 						type="button"
 						variant="ghost"
 						size="icon"
-						className="md:hidden"
+						className="xl:hidden"
 						onClick={openMenu}
 						aria-label={t.nav.openMenu}
 					>

@@ -1,0 +1,382 @@
+"use client"
+
+import Image from "next/image"
+import type React from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import type { TravelPlace } from "@/lib/travel/places"
+import { cn } from "@/lib/utils"
+
+/**
+ * Dotted globe of the places the work has taken me. Canvas 2D with an
+ * orthographic projection: no map library. Drag to turn it; hover or tap a pin
+ * (or use the buttons below) to read what happened there.
+ */
+
+interface TravelGlobeProps {
+	places: readonly TravelPlace[]
+	labels: { hint: string; places: string; dragHint: string }
+}
+
+type Vec = [number, number, number]
+
+const DEG = Math.PI / 180
+
+function toVec(lat: number, lon: number): Vec {
+	const phi = lat * DEG
+	const lambda = lon * DEG
+	return [Math.cos(phi) * Math.sin(lambda), Math.sin(phi), Math.cos(phi) * Math.cos(lambda)]
+}
+
+/** Rotates a point so that (centerLat, centerLon) faces the viewer. z > 0 is the visible side. */
+function rotate(v: Vec, centerLat: number, centerLon: number): Vec {
+	const l0 = centerLon * DEG
+	const p0 = centerLat * DEG
+	const x1 = v[0] * Math.cos(l0) - v[2] * Math.sin(l0)
+	const z1 = v[0] * Math.sin(l0) + v[2] * Math.cos(l0)
+	const y = v[1] * Math.cos(p0) - z1 * Math.sin(p0)
+	const z = v[1] * Math.sin(p0) + z1 * Math.cos(p0)
+	return [x1, y, z]
+}
+
+/** Points along the great circle from a to b, lifted off the surface in the middle. */
+function arcPoints(a: Vec, b: Vec, steps = 48): Vec[] {
+	const dot = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))
+	const omega = Math.acos(dot)
+	const sinO = Math.sin(omega) || 1
+	const lift = 0.08 + 0.22 * (omega / Math.PI)
+	const out: Vec[] = []
+	for (let i = 0; i <= steps; i++) {
+		const t = i / steps
+		const s1 = Math.sin((1 - t) * omega) / sinO
+		const s2 = Math.sin(t * omega) / sinO
+		const r = 1 + lift * Math.sin(Math.PI * t)
+		out.push([(a[0] * s1 + b[0] * s2) * r, (a[1] * s1 + b[1] * s2) * r, (a[2] * s1 + b[2] * s2) * r])
+	}
+	return out
+}
+
+function shortestDelta(from: number, to: number): number {
+	return ((((to - from) % 360) + 540) % 360) - 180
+}
+
+export function TravelGlobe({ places, labels }: TravelGlobeProps): React.JSX.Element {
+	const wrapRef = useRef<HTMLDivElement>(null)
+	const canvasRef = useRef<HTMLCanvasElement>(null)
+	const [hovered, setHovered] = useState<string | null>(null)
+	const [selected, setSelected] = useState<string | null>(null)
+	const hoveredRef = useRef<string | null>(null)
+	const selectedRef = useRef<string | null>(null)
+	const home = places.find((p) => p.home) ?? places[0]
+	const rot = useRef({ lat: 12, lon: home ? home.lon + 20 : 0 })
+	const target = useRef<{ lat: number; lon: number } | null>(null)
+	const drag = useRef<{ x: number; y: number; moved: number; id: number } | null>(null)
+	const markers = useRef<{ id: string; x: number; y: number }[]>([])
+
+	useEffect(() => {
+		hoveredRef.current = hovered
+	}, [hovered])
+
+	const focusPlace = useCallback(
+		(id: string | null) => {
+			setSelected(id)
+			selectedRef.current = id
+			const place = places.find((p) => p.id === id)
+			target.current = place ? { lat: Math.max(-35, Math.min(45, place.lat * 0.7)), lon: place.lon } : null
+		},
+		[places],
+	)
+
+	useEffect(() => {
+		const canvas = canvasRef.current
+		const wrap = wrapRef.current
+		if (!canvas || !wrap) return
+		const ctx = canvas.getContext("2d")
+		if (!ctx) return
+		const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+		let dots: Vec[] = []
+		let running = true
+		let visible = true
+		let frame = 0
+		let raf = 0
+		const colors = { fg: "#111", accent: "#0a7", bg: "#fff" }
+		const homeVec = home ? toVec(home.lat, home.lon) : null
+		const arcs = places.filter((p) => !p.home && homeVec).map((p) => ({ id: p.id, pts: arcPoints(homeVec as Vec, toVec(p.lat, p.lon)) }))
+		const placeVecs = places.map((p) => ({ place: p, v: toVec(p.lat, p.lon) }))
+
+		const readColors = (): void => {
+			const s = getComputedStyle(wrap)
+			colors.fg = s.getPropertyValue("--foreground").trim() || colors.fg
+			colors.bg = s.getPropertyValue("--background").trim() || colors.bg
+			colors.accent = s.getPropertyValue("--sea").trim() || s.getPropertyValue("--primary").trim() || colors.accent
+		}
+		readColors()
+
+		fetch("/geo/land-dots.json")
+			.then((r) => r.json() as Promise<number[]>)
+			.then((flat) => {
+				const out: Vec[] = []
+				for (let i = 0; i < flat.length; i += 2) out.push(toVec((flat[i] ?? 0) / 10, (flat[i + 1] ?? 0) / 10))
+				dots = out
+			})
+			.catch(() => {
+				dots = []
+			})
+
+		const resize = (): void => {
+			const size = wrap.clientWidth
+			const dpr = Math.min(window.devicePixelRatio || 1, 2)
+			canvas.width = Math.round(size * dpr)
+			canvas.height = Math.round(size * dpr)
+			canvas.style.width = `${size}px`
+			canvas.style.height = `${size}px`
+			ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+		}
+		resize()
+		const ro = new ResizeObserver(resize)
+		ro.observe(wrap)
+		const io = new IntersectionObserver(([entry]) => {
+			visible = Boolean(entry?.isIntersecting)
+		})
+		io.observe(canvas)
+
+		const draw = (time: number): void => {
+			if (!running) return
+			raf = requestAnimationFrame(draw)
+			if (!visible) return
+			frame++
+			if (frame % 30 === 0) readColors()
+			const size = wrap.clientWidth
+			const cx = size / 2
+			const cy = size / 2
+			const R = size * 0.44
+
+			// Motion: ease toward a selected place, otherwise drift slowly
+			if (target.current) {
+				const t = target.current
+				if (reduced) {
+					rot.current = { ...t }
+				} else {
+					rot.current.lon += shortestDelta(rot.current.lon, t.lon) * 0.08
+					rot.current.lat += (t.lat - rot.current.lat) * 0.08
+				}
+			} else if (!reduced && !drag.current && !hoveredRef.current) {
+				rot.current.lon -= 0.06
+			}
+			const { lat: cLat, lon: cLon } = rot.current
+
+			ctx.clearRect(0, 0, size, size)
+
+			// Sphere
+			ctx.save()
+			ctx.beginPath()
+			ctx.arc(cx, cy, R, 0, Math.PI * 2)
+			ctx.fillStyle = colors.fg
+			ctx.globalAlpha = 0.035
+			ctx.fill()
+			ctx.globalAlpha = 0.14
+			ctx.lineWidth = 1
+			ctx.strokeStyle = colors.fg
+			ctx.stroke()
+			ctx.restore()
+
+			// Land dots, fading toward the edge
+			ctx.fillStyle = colors.fg
+			const d = Math.max(1.2, size / 360)
+			for (const v of dots) {
+				const [x, y, z] = rotate(v, cLat, cLon)
+				if (z <= 0) continue
+				ctx.globalAlpha = 0.12 + 0.55 * z
+				ctx.fillRect(cx + x * R - d / 2, cy - y * R - d / 2, d, d)
+			}
+
+			// Arcs from home
+			const active = hoveredRef.current ?? selectedRef.current
+			ctx.lineCap = "round"
+			for (const arc of arcs) {
+				const isActive = arc.id === active
+				ctx.strokeStyle = colors.accent
+				ctx.lineWidth = isActive ? 2 : 1.2
+				ctx.globalAlpha = isActive ? 0.95 : 0.45
+				ctx.beginPath()
+				let drawing = false
+				for (const p of arc.pts) {
+					const [x, y, z] = rotate(p, cLat, cLon)
+					const r2 = x * x + y * y
+					const show = z > 0 || r2 > 1
+					if (show) {
+						if (!drawing) ctx.moveTo(cx + x * R, cy - y * R)
+						else ctx.lineTo(cx + x * R, cy - y * R)
+						drawing = true
+					} else {
+						drawing = false
+					}
+				}
+				ctx.stroke()
+			}
+
+			// Pins
+			const pulse = reduced ? 0 : (time / 1600) % 1
+			const nextMarkers: { id: string; x: number; y: number }[] = []
+			for (const { place, v } of placeVecs) {
+				const [x, y, z] = rotate(v, cLat, cLon)
+				if (z <= 0.02) continue
+				const sx = cx + x * R
+				const sy = cy - y * R
+				nextMarkers.push({ id: place.id, x: sx, y: sy })
+				const isActive = place.id === active
+				const r = place.home ? 5 : 4
+				if (pulse) {
+					ctx.globalAlpha = (1 - pulse) * 0.5
+					ctx.strokeStyle = colors.accent
+					ctx.lineWidth = 1.5
+					ctx.beginPath()
+					ctx.arc(sx, sy, r + pulse * 12, 0, Math.PI * 2)
+					ctx.stroke()
+				}
+				ctx.globalAlpha = 1
+				ctx.fillStyle = colors.accent
+				ctx.beginPath()
+				ctx.arc(sx, sy, isActive ? r + 2 : r, 0, Math.PI * 2)
+				ctx.fill()
+				ctx.lineWidth = 2
+				ctx.strokeStyle = colors.bg
+				ctx.stroke()
+				if (isActive || place.home) {
+					ctx.font = "500 12px var(--font-inter), system-ui, sans-serif"
+					ctx.fillStyle = colors.fg
+					ctx.globalAlpha = isActive ? 1 : 0.7
+					ctx.fillText(place.home ? place.country : place.name, sx + r + 6, sy + 4)
+				}
+			}
+			markers.current = nextMarkers
+			ctx.globalAlpha = 1
+		}
+		raf = requestAnimationFrame(draw)
+
+		return () => {
+			running = false
+			cancelAnimationFrame(raf)
+			ro.disconnect()
+			io.disconnect()
+		}
+	}, [places, home])
+
+	const pinAt = (clientX: number, clientY: number): string | null => {
+		const rect = canvasRef.current?.getBoundingClientRect()
+		if (!rect) return null
+		const x = clientX - rect.left
+		const y = clientY - rect.top
+		let best: { id: string; d: number } | null = null
+		for (const m of markers.current) {
+			const d = Math.hypot(m.x - x, m.y - y)
+			if (d < 16 && (!best || d < best.d)) best = { id: m.id, d }
+		}
+		return best?.id ?? null
+	}
+
+	const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+		drag.current = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId }
+		e.currentTarget.setPointerCapture(e.pointerId)
+	}
+	const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+		const d = drag.current
+		if (d && d.id === e.pointerId) {
+			const dx = e.clientX - d.x
+			const dy = e.clientY - d.y
+			d.moved += Math.abs(dx) + Math.abs(dy)
+			d.x = e.clientX
+			d.y = e.clientY
+			target.current = null
+			rot.current.lon -= dx * 0.4
+			rot.current.lat = Math.max(-50, Math.min(50, rot.current.lat + dy * 0.4))
+			return
+		}
+		if (e.pointerType === "mouse") setHovered(pinAt(e.clientX, e.clientY))
+	}
+	const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+		const d = drag.current
+		drag.current = null
+		if (d && d.moved < 6) focusPlace(pinAt(e.clientX, e.clientY))
+	}
+
+	const activeId = hovered ?? selected
+	const active = places.find((p) => p.id === activeId) ?? null
+
+	return (
+		<div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+			<div ref={wrapRef} className="relative mx-auto w-full max-w-[32rem]">
+				<canvas
+					ref={canvasRef}
+					role="img"
+					aria-label={`${labels.places}: ${places.map((p) => (p.home ? p.country : `${p.name}, ${p.country}`)).join("; ")}`}
+					className={cn("block touch-none select-none", activeId ? "cursor-pointer" : "cursor-grab active:cursor-grabbing")}
+					onPointerDown={onPointerDown}
+					onPointerMove={onPointerMove}
+					onPointerUp={onPointerUp}
+					onPointerLeave={() => setHovered(null)}
+				/>
+				<p className="mt-3 text-center text-xs text-muted-foreground">{labels.dragHint}</p>
+			</div>
+
+			<div className="space-y-5">
+				<div className="min-h-56 rounded-2xl border border-border bg-card p-5" aria-live="polite">
+					{active ? (
+						<div className="space-y-3">
+							{active.photo && (
+								<Image
+									src={`/gallery/${active.photo}`}
+									alt=""
+									width={640}
+									height={420}
+									sizes="22rem"
+									className="aspect-[16/10] w-full rounded-xl object-cover"
+								/>
+							)}
+							<div>
+								<p className="text-xs text-muted-foreground">
+									{active.when} · {active.country}
+								</p>
+								<h3 className="font-display text-2xl font-light tracking-[-0.02em] text-foreground">{active.name}</h3>
+							</div>
+							<ul className="space-y-1.5 text-sm text-muted-foreground">
+								{active.what.map((line) => (
+									<li key={line} className="text-pretty">
+										{line}
+									</li>
+								))}
+							</ul>
+						</div>
+					) : (
+						<p className="text-sm text-muted-foreground">{labels.hint}</p>
+					)}
+				</div>
+				<div>
+					<p className="mb-2 text-xs text-muted-foreground">{labels.places}</p>
+					<ul className="flex flex-wrap gap-2">
+						{places.map((p) => (
+							<li key={p.id}>
+								<button
+									type="button"
+									onClick={() => focusPlace(selected === p.id ? null : p.id)}
+									onMouseEnter={() => setHovered(p.id)}
+									onMouseLeave={() => setHovered(null)}
+									onFocus={() => setHovered(p.id)}
+									onBlur={() => setHovered(null)}
+									aria-pressed={selected === p.id}
+									className={cn(
+										"rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+										activeId === p.id
+											? "border-foreground bg-foreground text-background"
+											: "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground",
+									)}
+								>
+									{p.home ? p.country : p.name}
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
+			</div>
+		</div>
+	)
+}

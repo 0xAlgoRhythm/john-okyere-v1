@@ -9,6 +9,7 @@ import {
   flattenEntry,
   isComplete,
   isUpToDate,
+  matchEmphasis,
   mergeTranslation,
   parseStoredTranslation,
   planTranslation,
@@ -100,5 +101,14 @@ describe("About page", () => {
     assert.equal(out.story[0].title, "Título");
     assert.equal(out.story[0].image, defaultAboutPage.story[0].image);
     assert.equal(out.education[0].school, defaultAboutPage.education[0].school);
+  });
+});
+
+describe("matchEmphasis", () => {
+  it("removes bold markers the English did not have", () => {
+    assert.equal(matchEmphasis("I build AI systems", "Construyo sistemas de **AI**"), "Construyo sistemas de AI");
+  });
+  it("keeps bold markers when the English has them", () => {
+    assert.equal(matchEmphasis("I build **AI** systems", "Construyo sistemas de **IA**"), "Construyo sistemas de **IA**");
   });
 });
