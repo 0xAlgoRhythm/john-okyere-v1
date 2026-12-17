@@ -1,85 +1,68 @@
-"use client"
-
-import React, { useState, useEffect } from "react"
+import { Mail01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import type { SiteSettings } from "@/lib/content/site-settings"
-
-// Fixed "deploy" timestamp — update this when you ship a new version
-const DEPLOY_TIMESTAMP = new Date("2026-05-18T00:00:00Z").getTime()
-
-function formatUptime(ms: number) {
-	const totalSeconds = Math.floor(ms / 1000)
-	const days    = Math.floor(totalSeconds / 86400)
-	const hours   = Math.floor((totalSeconds % 86400) / 3600)
-	const minutes = Math.floor((totalSeconds % 3600) / 60)
-	const seconds = totalSeconds % 60
-	return `${String(days).padStart(2, "0")}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`
-}
 
 interface FooterProps {
 	links: SiteSettings["links"]
 }
 
-export function Footer({ links }: FooterProps) {
-	const [uptime, setUptime] = useState("")
+const linkClass =
+	"rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
-	useEffect(() => {
-		const tick = () => setUptime(formatUptime(Date.now() - DEPLOY_TIMESTAMP))
-		tick()
-		const id = setInterval(tick, 1000)
-		return () => clearInterval(id)
-	}, [])
-
+export function Footer({ links }: FooterProps): React.JSX.Element {
 	return (
-		<footer className="border-t border-border/40 bg-background/50 backdrop-blur-sm px-6 md:px-10 py-10">
-			<div className="flex flex-col md:flex-row md:items-center justify-between gap-6 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
+		<footer className="border-t border-border bg-card/60 px-4 py-10 sm:px-5">
+			<div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 				<div className="space-y-2">
-					<div className="flex items-center gap-2">
-						<span className="opacity-50">&copy;</span>
-						<span className="text-foreground font-bold">2026 OKYERE.SYS</span>
-						<span className="opacity-30">|</span>
-						<span>ALL_RIGHTS_RESERVED</span>
-					</div>
-					<div className="flex items-center gap-2 text-[9px] opacity-80">
-						<span>ENCRYPTION: AES-256</span>
-						<span className="opacity-40">•</span>
-						<span>PROTOCOL: SECURE_SHELL</span>
-					</div>
+					<p className="font-display text-heading font-bold text-foreground text-balance">Have a role or project in mind?</p>
+					<p className="text-caption font-sans text-muted-foreground">I usually reply within a day.</p>
 				</div>
+				<div className="flex flex-wrap gap-2">
+					<Button asChild>
+						<a href={links.email}>
+							<HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={2} aria-hidden="true" />
+							Email me
+						</a>
+					</Button>
+					<Button asChild variant="outline">
+						<Link href="/contact">Contact page</Link>
+					</Button>
+				</div>
+			</div>
 
-				<div className="flex flex-col md:items-end gap-2">
-					<div className="flex flex-wrap items-center gap-2">
-						<span className="opacity-70">BUILT_BY:</span>
-						<a
-							href={links.twitter}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="text-foreground hover:text-cyan-500 transition-colors"
-						>
-							JOHN_OKYERE
+			<div className="mt-8 flex flex-col gap-3 border-t border-border pt-5 text-small sm:flex-row sm:items-center sm:justify-between">
+				<ul className="flex flex-wrap gap-x-4 gap-y-1">
+					<li>
+						<a href={links.github} target="_blank" rel="noopener noreferrer" className={linkClass}>
+							GitHub
 						</a>
-						<span className="opacity-30">|</span>
-						<span className="opacity-70">UI_ATTR:</span>
-						<a
-							href="https://github.com/samueldanso"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="text-foreground hover:text-cyan-500 transition-colors"
-						>
-							SAMUEL_DANSO
+					</li>
+					<li>
+						<a href={links.linkedin} target="_blank" rel="noopener noreferrer" className={linkClass}>
+							LinkedIn
 						</a>
-					</div>
-					{/* Live uptime counter */}
-					{uptime && (
-						<div className="flex items-center gap-2 text-[9px]">
-							<span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-							<span className="text-emerald-500/80 font-bold">UPTIME:</span>
-							<span className="tabular-nums text-foreground/60">{uptime}</span>
-						</div>
+					</li>
+					<li>
+						<a href={links.twitter} target="_blank" rel="noopener noreferrer" className={linkClass}>
+							X
+						</a>
+					</li>
+					{links.resume && (
+						<li>
+							<a href={links.resume} target="_blank" rel="noopener noreferrer" className={linkClass}>
+								Résumé
+							</a>
+						</li>
 					)}
-					<div className="text-[9px] opacity-80">
-						LAST_UPDATE: {new Date().toISOString().split("T")[0].replace(/-/g, ".")}
-					</div>
-				</div>
+				</ul>
+				<p className="text-muted-foreground">
+					© 2026 John Okyere · Original UI by{" "}
+					<a href="https://github.com/samueldanso" target="_blank" rel="noopener noreferrer" className={linkClass}>
+						Samuel Danso
+					</a>
+				</p>
 			</div>
 		</footer>
 	)

@@ -21,12 +21,12 @@ export default async function WritingPage() {
 		<div className="px-6 md:px-10 py-6 md:py-8">
 			<section className="pb-10 border-b border-border/40 mb-10">
 				<div className="flex items-center justify-between mb-8">
-					<SubPageNav path={[{ label: "WRITING" }]} />
+					<SubPageNav path={[{ label: "Writing" }]} />
 				</div>
 				
 				<div className="space-y-3">
 					<h1 className="text-heading md:text-[42px] font-bold tracking-tight text-foreground">
-						Intel_Archive
+						Writing
 					</h1>
 					<p className="text-body text-muted-foreground max-w-xl">
 						Decrypted logs on AI-native architectures, cryptographic systems, and technical leadership.
@@ -35,7 +35,7 @@ export default async function WritingPage() {
 			</section>
 
 			<div className="space-y-4 pb-16">
-				<div className="bezel bg-accent/5 divide-y divide-border/20">
+				<div className="rounded-md border border-border bg-accent/5 divide-y divide-border/20">
 					{sortedPosts.map((post, index: number) => (
 						<Link
 							key={post.slug}
@@ -43,7 +43,7 @@ export default async function WritingPage() {
 							className="group flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 hover:bg-emerald-500/[0.04] transition-all"
 						>
 							<div className="flex items-center gap-6">
-								<span className="font-mono text-[10px] text-muted-foreground opacity-30">
+								<span className="font-mono text-small text-muted-foreground opacity-30">
 									#{index.toString().padStart(3, "0")}
 								</span>
 								<div className="space-y-1">
@@ -58,7 +58,7 @@ export default async function WritingPage() {
 							
 							<div className="flex items-center gap-4 ml-12 md:ml-0">
 								<div className="hidden lg:block h-px w-24 bg-border/20" />
-								<div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground bg-background/50 px-2 py-1 bezel">
+								<div className="flex items-center gap-2 font-mono text-small text-muted-foreground bg-background/50 px-2 py-1 rounded-md border border-border">
 									<span className="opacity-40">TIMESTAMP:</span>
 									<time dateTime={post.date}>{formatDate(new Date(post.date))}</time>
 								</div>
@@ -68,8 +68,8 @@ export default async function WritingPage() {
 				</div>
 
 				{sortedPosts.length === 0 && (
-					<div className="bezel p-12 text-center text-muted-foreground font-mono">
-						<p>QUERY_EMPTY: No encrypted logs found in current sector.</p>
+					<div className="rounded-md border border-border p-12 text-center text-muted-foreground font-mono">
+						<p>No posts published yet.</p>
 					</div>
 				)}
 			</div>

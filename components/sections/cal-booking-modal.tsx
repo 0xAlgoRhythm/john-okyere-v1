@@ -104,9 +104,9 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 								</div>
 								<div className="h-3 w-px bg-border/60" />
 								<div className="flex items-center gap-2">
-									<span className="animate-pulse text-cyan-500 text-[8px]">●</span>
-									<span className="font-mono text-[10px] text-muted-foreground tracking-widest uppercase">
-										SCHEDULE_CALL :: johnokyere/15m
+									<span className="animate-pulse text-cyan-500 text-small">●</span>
+									<span className="font-mono text-small text-muted-foreground">
+										Book a 15-minute call
 									</span>
 								</div>
 							</div>
@@ -116,7 +116,7 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 									type="button"
 									id="cal-modal-close"
 									aria-label="Close booking modal"
-									className="size-7 bezel flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-cyan-500/50 transition-all duration-200"
+									className="size-7 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-cyan-500/50 transition-all duration-200"
 								>
 									<HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2} />
 								</button>
@@ -139,7 +139,7 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 							{!iframeLoaded && (
 								<div className="absolute inset-0 flex flex-col items-center justify-center bg-background/50">
 									<div className="flex flex-col items-center gap-3">
-										<div className="size-10 bezel flex items-center justify-center bg-accent/5">
+										<div className="size-10 rounded-md border border-border flex items-center justify-center bg-accent/5">
 											<HugeiconsIcon
 												icon={Calendar03Icon}
 												size={20}
@@ -148,8 +148,8 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 											/>
 										</div>
 										<div className="space-y-1.5 text-center">
-											<p className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-												Initializing_Scheduler
+											<p className="font-mono text-small text-muted-foreground">
+												Loading calendar
 											</p>
 											<div className="flex gap-1 justify-center">
 												{[0, 1, 2].map((i) => (
@@ -181,10 +181,10 @@ export function CalBookingModal({ trigger, calUrl, name }: CalBookingModalProps)
 
 						{/* ── Footer strip ── */}
 						<div className="relative z-10 flex items-center justify-between px-4 py-2 border-t border-border/60 bg-accent/5 flex-shrink-0">
-							<span className="font-mono text-[9px] text-muted-foreground/60 tracking-widest uppercase">
+							<span className="font-mono text-small text-muted-foreground/60">
 								Powered by Cal.com
 							</span>
-							<span className="font-mono text-[9px] text-cyan-500/60 tracking-widest uppercase">
+							<span className="font-mono text-small text-cyan-500/60">
 								15 MIN · VIDEO CALL
 							</span>
 						</div>

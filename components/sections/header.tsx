@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useEffect } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 
 import { GithubIcon, NewTwitterIcon, Linkedin01Icon, TelegramIcon, Mail01Icon } from "@hugeicons/core-free-icons"
@@ -50,81 +50,58 @@ export function Header({ name, title, isActive, links }: HeaderProps) {
 	const { displayed, done } = useTypewriter(title, 28)
 
 	return (
-		<header className="flex flex-col items-start gap-1 pb-2">
-			<div className="flex items-center gap-3 font-mono text-[9px] tracking-[0.3em] text-muted-foreground uppercase mb-2">
-				<span className="opacity-50">NODE_ID:</span>
-				<span className="text-foreground font-bold">ALPHA_7</span>
-				<span className="opacity-50 ml-2">VERSION:</span>
-				<span className="text-gradient-cyan font-bold">1.0.4</span>
-			</div>
-
+		<header className="flex flex-col items-start gap-1 pb-4 pt-2 sm:pt-6">
 			<motion.div
-				initial={{ opacity: 0, x: -20 }}
-				animate={{ opacity: 1, x: 0 }}
-				className="flex flex-col items-start gap-2 relative w-full"
+				initial={{ opacity: 0, y: 8 }}
+				animate={{ opacity: 1, y: 0 }}
+				transition={{ duration: 0.4, ease: "easeOut" }}
+				className="flex flex-col items-start gap-3 w-full"
 			>
-				<div className="absolute -left-6 top-0 bottom-0 w-0.5 bg-cyan-500/20 rounded-full hidden lg:block" />
+				{isActive && (
+					<div className="inline-flex items-center gap-2 rounded-full border border-sea/30 bg-sea/10 px-3 py-1">
+						<span className="relative flex size-2" aria-hidden="true">
+							<span className="absolute inline-flex size-full rounded-full bg-sea opacity-60 motion-safe:animate-ping" />
+							<span className="relative inline-flex size-2 rounded-full bg-sea" />
+						</span>
+						<span className="text-caption text-sea">Open to opportunities</span>
+					</div>
+				)}
 
-				<h1 className="text-heading md:text-[42px] lg:text-[48px] tracking-tight font-bold text-foreground glitch-text transition-all duration-300 leading-none">
-					{name}
-				</h1>
+				<h1 className="font-display text-display font-bold text-foreground text-balance">{name}</h1>
 
-				{/* Glowing accent bar beneath the name */}
-				<motion.div
-					initial={{ scaleX: 0, opacity: 0 }}
-					animate={{ scaleX: 1, opacity: 1 }}
-					transition={{ delay: 0.4, duration: 0.6, ease: "easeOut" }}
-					className="h-px w-full max-w-[280px] bg-gradient-to-r from-cyan-500/70 via-emerald-500/40 to-transparent origin-left"
-				/>
-
-				<div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-					<motion.p
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ delay: 0.2 }}
-						className="text-[14px] text-muted-foreground max-w-md leading-relaxed font-mono"
-					>
-						<span className="text-cyan-500 mr-2">&gt;</span>
-						{displayed}
-						{/* Blinking cursor while typing */}
-						{!done && (
-							<span className="inline-block w-[2px] h-[13px] bg-cyan-500/80 ml-0.5 animate-caret-blink align-middle" />
-						)}
-					</motion.p>
-
-					{isActive && (
-						<div className="bezel px-2 py-0.5 flex items-center gap-2 bg-emerald-500/5 border-emerald-500/20 scale-90 sm:scale-100 origin-left animate-glow-pulse">
-							<div className="size-1 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_var(--emerald)]" />
-							<span className="text-[9px] font-mono font-bold tracking-widest text-emerald-500 uppercase">
-								System Active
-							</span>
-						</div>
+				<p className="font-mono text-[0.9375rem] text-muted-foreground min-h-[1.5em]">
+					<span className="text-gold mr-2" aria-hidden="true">&gt;</span>
+					<span className="sr-only">{title}</span>
+					<span aria-hidden="true">{displayed}</span>
+					{!done && (
+						<span
+							className="inline-block w-[2px] h-[1em] bg-gold ml-0.5 animate-caret-blink align-middle"
+							aria-hidden="true"
+						/>
 					)}
-				</div>
+				</p>
 
-				<div className="mt-2 pl-4 border-l border-border/20">
+				<div className="mt-1 w-full max-w-md">
 					<CommandLine />
 				</div>
 			</motion.div>
 
-			<div className="flex items-center gap-3 mt-4">
-				{socialLinks(links).map((link, index: number) => (
-					<motion.a
-						key={link.label}
-						href={link.href}
-						target="_blank"
-						rel="noopener noreferrer"
-						initial={{ opacity: 0, y: 5 }}
-						animate={{ opacity: 1, y: 0 }}
-						transition={{ delay: 0.3 + index * 0.05 }}
-						whileHover={{ y: -2, scale: 1.1 }}
-						className="size-7 bezel flex items-center justify-center bg-background/50 text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all duration-300 group"
-						title={link.label}
-					>
-						<HugeiconsIcon icon={link.icon} size={14} strokeWidth={2} />
-					</motion.a>
+			<ul className="flex items-center gap-2 mt-4" aria-label="Profiles">
+				{socialLinks(links).map((link) => (
+					<li key={link.label}>
+						<a
+							href={link.href}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={link.label}
+							title={link.label}
+							className="size-9 rounded-md border border-border bg-card flex items-center justify-center text-muted-foreground transition-colors duration-150 hover:text-foreground hover:border-foreground/40 hover:bg-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<HugeiconsIcon icon={link.icon} size={16} strokeWidth={2} aria-hidden="true" />
+						</a>
+					</li>
 				))}
-			</div>
+			</ul>
 		</header>
 	)
 }

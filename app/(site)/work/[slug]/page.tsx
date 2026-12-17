@@ -9,6 +9,7 @@ import { notFound } from "next/navigation"
 import { MDX } from "@/components/mdx"
 
 import { SubPageNav } from "@/components/ui/sub-page-nav"
+import { buttonVariants } from "@/components/ui/button"
 
 interface WorkPageProps {
 	params: Promise<{ slug: string }>
@@ -41,22 +42,22 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 				<div className="flex items-center justify-between mb-8">
 					<SubPageNav 
 						path={[
-							{ label: "PROJECTS", href: "/work" },
+							{ label: "Work", href: "/work" },
 							{ label: project.title.toUpperCase().replace(/\s+/g, "_") }
 						]} 
 					/>
 				</div>
 
 				{project.image && (
-					<div className="bezel bg-accent/5 overflow-hidden mb-12">
+					<div className="rounded-md border border-border bg-accent/5 overflow-hidden mb-12">
 						<div className="p-2 border-b border-border/20 bg-background/50 flex items-center gap-2">
 							<div className="flex gap-1">
 								<div className="size-1.5 rounded-full bg-red-500/50" />
 								<div className="size-1.5 rounded-full bg-amber-500/50" />
 								<div className="size-1.5 rounded-full bg-emerald-500/50" />
 							</div>
-							<span className="font-mono text-[8px] text-muted-foreground uppercase tracking-widest ml-2">
-								System_Preview_01.raw
+							<span className="font-mono text-small text-muted-foreground ml-2">
+								Preview
 							</span>
 						</div>
 						<Image
@@ -73,9 +74,9 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 				<div className="grid grid-cols-1 md:grid-cols-12 gap-10">
 					<div className="md:col-span-8 space-y-8">
 						<div className="space-y-4">
-							<div className="flex items-center gap-3 font-mono text-[10px] text-emerald-500">
+							<div className="flex items-center gap-3 font-mono text-small text-emerald-500">
 								<span className="animate-pulse">●</span>
-								<span className="uppercase tracking-[0.2em]">Live_Status: {project.status}</span>
+								<span className="tracking-[0.2em]">Status: {project.status}</span>
 							</div>
 							<h1 className="text-heading md:text-[48px] font-bold tracking-tight text-foreground leading-tight">
 								{project.title}
@@ -93,10 +94,10 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 					</div>
 
 					<div className="md:col-span-4 space-y-10">
-						<div className="bezel bg-accent/5 p-6 space-y-8">
+						<div className="rounded-md border border-border bg-accent/5 p-6 space-y-8">
 							{project.timeline && (
 								<div className="space-y-2">
-									<h3 className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">
+									<h3 className="font-mono text-small text-muted-foreground opacity-50">
 										# Timeline
 									</h3>
 									<p className="text-body font-bold text-foreground font-mono">{project.timeline}</p>
@@ -105,23 +106,23 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 							
 							{project.role && (
 								<div className="space-y-2">
-									<h3 className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">
+									<h3 className="font-mono text-small text-muted-foreground opacity-50">
 										# Capacity
 									</h3>
-									<p className="text-body font-bold text-foreground font-mono uppercase">{project.role}</p>
+									<p className="text-body font-bold text-foreground font-mono">{project.role}</p>
 								</div>
 							)}
 
 							{project.stack && project.stack.length > 0 && (
 								<div className="space-y-3">
-									<h3 className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">
-										# Tech_Modules
+									<h3 className="font-mono text-small text-muted-foreground opacity-50">
+										Built with
 									</h3>
 									<div className="flex flex-wrap gap-2">
 										{project.stack.map((tech: string) => (
 											<span
 												key={tech}
-												className="px-2 py-0.5 bezel bg-background text-[9px] font-mono text-foreground uppercase"
+												className="px-2 py-0.5 rounded-md border border-border bg-background text-small font-mono text-foreground "
 											>
 												{tech}
 											</span>
@@ -131,8 +132,8 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 							)}
 
 							<div className="space-y-4 pt-4 border-t border-border/20">
-								<h3 className="font-mono text-[10px] text-muted-foreground uppercase tracking-widest opacity-50">
-									# Network_Links
+								<h3 className="font-mono text-small text-muted-foreground opacity-50">
+									Links
 								</h3>
 								<div className="flex flex-col gap-3">
 									{project.href && (
@@ -140,10 +141,10 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 											href={project.href}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="flex items-center gap-2 text-[10px] font-mono text-foreground hover:text-cyan-500 transition-colors uppercase tracking-widest"
+											className={buttonVariants({ className: "w-full" })}
 										>
 											<HugeiconsIcon icon={GlobalIcon} size={14} />
-											<span>Access_Deploy</span>
+											<span>Visit live site</span>
 										</a>
 									)}
 									{project.source && (
@@ -151,10 +152,10 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 											href={project.source}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="flex items-center gap-2 text-[10px] font-mono text-foreground hover:text-emerald-500 transition-colors uppercase tracking-widest"
+											className={buttonVariants({ variant: "outline", className: "w-full" })}
 										>
 											<HugeiconsIcon icon={Github01Icon} size={14} />
-											<span>Source_Terminal</span>
+											<span>View source</span>
 										</a>
 									)}
 								</div>
@@ -170,10 +171,10 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 						{prev ? (
 							<Link
 								href={`/work/${prev.slug}`}
-								className="bezel bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group"
+								className="rounded-md border border-border bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group"
 							>
-								<span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1 opacity-50">
-									&larr; Previous_Entry
+								<span className="font-mono text-small text-muted-foreground block mb-1 opacity-50">
+									&larr; Previous
 								</span>
 								<span className="text-caption font-bold text-foreground group-hover:text-cyan-500 transition-colors">
 									{prev.title}
@@ -183,10 +184,10 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
 						{next && (
 							<Link
 								href={`/work/${next.slug}`}
-								className="bezel bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group text-right"
+								className="rounded-md border border-border bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group text-right"
 							>
-								<span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1 opacity-50">
-									Next_Entry &rarr;
+								<span className="font-mono text-small text-muted-foreground block mb-1 opacity-50">
+									Next &rarr;
 								</span>
 								<span className="text-caption font-bold text-foreground group-hover:text-cyan-500 transition-colors">
 									{next.title}

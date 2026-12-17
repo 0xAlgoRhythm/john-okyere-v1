@@ -77,9 +77,9 @@ export const Highlights = React.memo(function Highlights({ highlights }: Highlig
 
 	return (
 		<SectionGrid>
-			<SectionTitle>Visual_Telemetry_Feed</SectionTitle>
+			<SectionTitle>Moments</SectionTitle>
 			<SectionContent>
-				<div className="bezel bg-accent/5 p-3 sm:p-4">
+				<div className="rounded-lg border border-border bg-card p-3 sm:p-4">
 					<Carousel
 						opts={{ align: "start", loop: true }}
 						plugins={[Autoplay({ delay: 4000 })]}
@@ -92,14 +92,7 @@ export const Highlights = React.memo(function Highlights({ highlights }: Highlig
 								>
 									<div className="space-y-3">
 										<HighlightImage src={item.image} alt={item.title} index={index} />
-										<div className="flex items-start gap-2">
-											<span className="font-mono text-[9px] text-cyan-500 mt-1">
-												[LOG]
-											</span>
-											<p className="text-[11px] font-mono leading-relaxed text-muted-foreground line-clamp-2">
-												{item.title.toUpperCase()}
-											</p>
-										</div>
+										<p className="text-caption font-sans text-muted-foreground line-clamp-2">{item.title}</p>
 									</div>
 								</CarouselItem>
 							))}

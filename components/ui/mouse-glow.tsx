@@ -41,7 +41,7 @@ export function MouseGlow() {
 				className="pointer-events-none fixed inset-0 z-0 hidden md:block"
 				style={{
 					opacity: 0.55,
-					background: `radial-gradient(circle 650px at ${x}px ${y}px, rgba(0, 210, 220, 0.12), transparent 80%)`,
+					background: `radial-gradient(circle 650px at ${x}px ${y}px, rgba(150, 130, 255, 0.10), transparent 80%)`,
 				}}
 			/>
 			{/* Inner tight spot — lags slightly for depth */}
@@ -49,7 +49,7 @@ export function MouseGlow() {
 				className="pointer-events-none fixed inset-0 z-0 hidden md:block"
 				style={{
 					opacity: 0.4,
-					background: `radial-gradient(circle 200px at ${lx}px ${ly}px, rgba(0, 255, 255, 0.1), transparent 80%)`,
+					background: `radial-gradient(circle 200px at ${lx}px ${ly}px, rgba(245, 185, 60, 0.07), transparent 80%)`,
 				}}
 			/>
 		</>

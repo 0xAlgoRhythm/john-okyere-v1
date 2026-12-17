@@ -12,12 +12,12 @@ interface SubPageNavProps {
 export function SubPageNav({ path }: SubPageNavProps) {
 	return (
 		<nav aria-label="Breadcrumb">
-			<ol className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-muted-foreground uppercase list-none">
+			<ol className="flex items-center gap-2 font-mono text-small tracking-[0.2em] text-muted-foreground list-none">
 				<li>
 					<span className="opacity-50" aria-hidden="true">~</span>
 				</li>
 				<li>
-					<Link href="/" className="hover:text-foreground transition-colors">ROOT</Link>
+					<Link href="/" className="hover:text-foreground transition-colors">Home</Link>
 				</li>
 				{path.map((item: any, index: number) => (
 					<React.Fragment key={item.label}>

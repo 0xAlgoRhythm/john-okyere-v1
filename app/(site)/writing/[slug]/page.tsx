@@ -50,7 +50,7 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 				<div className="flex items-center justify-between mb-8">
 					<SubPageNav 
 						path={[
-							{ label: "WRITING", href: "/writing" },
+							{ label: "Writing", href: "/writing" },
 							{ label: post.title.toUpperCase().replace(/\s+/g, "_") }
 						]} 
 					/>
@@ -58,9 +58,9 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 
 				<header className="space-y-6 mb-12">
 					<div className="flex flex-col gap-4">
-						<div className="flex items-center gap-3 font-mono text-[9px] text-emerald-500">
+						<div className="flex items-center gap-3 font-mono text-small text-emerald-500">
 							<span className="animate-pulse">●</span>
-							<span className="uppercase tracking-[0.2em]">Intel_Verified: Decrypted_Log</span>
+							<span className="tracking-[0.2em]">Article</span>
 						</div>
 						<h1 className="text-heading md:text-[48px] font-bold tracking-tight text-foreground leading-tight">
 							{post.title}
@@ -73,18 +73,18 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 					</div>
 
 					<div className="flex flex-wrap items-center gap-6 pt-6 border-t border-border/20">
-						<div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+						<div className="flex items-center gap-2 font-mono text-small text-muted-foreground">
 							<span className="opacity-40">TIMESTAMP:</span>
 							<time dateTime={post.date}>{formatDate(new Date(post.date))}</time>
 						</div>
-						<div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-							<span className="opacity-40">READ_TIME:</span>
+						<div className="flex items-center gap-2 font-mono text-small text-muted-foreground">
+							<span className="opacity-40">Read time</span>
 							<span>{readingTimeMinutes} MIN</span>
 						</div>
 						{post.tags && post.tags.length > 0 && (
 							<div className="flex gap-2">
 								{post.tags.map((tag: string) => (
-									<span key={tag} className="px-1.5 py-0.5 bezel bg-accent/5 text-[9px] font-mono text-cyan-500">
+									<span key={tag} className="px-1.5 py-0.5 rounded-md border border-border bg-accent/5 text-small font-mono text-cyan-500">
 										#{tag.toUpperCase()}
 									</span>
 								))}
@@ -94,7 +94,7 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 				</header>
 
 				{post.image && (
-					<div className="bezel bg-accent/5 overflow-hidden mb-12">
+					<div className="rounded-md border border-border bg-accent/5 overflow-hidden mb-12">
 						<Image
 							src={post.image}
 							alt={post.title}
@@ -117,10 +117,10 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 						{prev ? (
 							<Link
 								href={`/writing/${prev.slug}`}
-								className="bezel bg-accent/5 p-4 hover:border-emerald-500/50 transition-all group"
+								className="rounded-md border border-border bg-accent/5 p-4 hover:border-emerald-500/50 transition-all group"
 							>
-								<span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1 opacity-50">
-									&larr; Previous_Intel
+								<span className="font-mono text-small text-muted-foreground block mb-1 opacity-50">
+									&larr; Previous
 								</span>
 								<span className="text-caption font-bold text-foreground group-hover:text-emerald-500 transition-colors">
 									{prev.title}
@@ -130,10 +130,10 @@ export default async function WritingDetailPage({ params }: WritingPageProps) {
 						{next && (
 							<Link
 								href={`/writing/${next.slug}`}
-								className="bezel bg-accent/5 p-4 hover:border-emerald-500/50 transition-all group text-right"
+								className="rounded-md border border-border bg-accent/5 p-4 hover:border-emerald-500/50 transition-all group text-right"
 							>
-								<span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1 opacity-50">
-									Next_Intel &rarr;
+								<span className="font-mono text-small text-muted-foreground block mb-1 opacity-50">
+									Next &rarr;
 								</span>
 								<span className="text-caption font-bold text-foreground group-hover:text-emerald-500 transition-colors">
 									{next.title}

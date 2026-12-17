@@ -10,6 +10,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
 import { SubPageNav } from "@/components/ui/sub-page-nav"
+import { buttonVariants } from "@/components/ui/button"
 
 export default async function WorkPage() {
 	const sortedProjects = [...(await getWorks())]
@@ -20,12 +21,12 @@ export default async function WorkPage() {
 		<div className="px-6 md:px-10 py-6 md:py-8">
 			<section className="pb-10 border-b border-border/40 mb-10">
 				<div className="flex items-center justify-between mb-8">
-					<SubPageNav path={[{ label: "PROJECTS" }]} />
+					<SubPageNav path={[{ label: "Work" }]} />
 				</div>
 				
 				<div className="space-y-3">
 					<h1 className="text-heading md:text-[42px] font-bold tracking-tight text-foreground">
-						Production_Record
+						Work
 					</h1>
 					<p className="text-body text-muted-foreground max-w-xl">
 						A high-density archive of engineered systems, cloud infrastructure, and blockchain protocol research.
@@ -39,7 +40,7 @@ export default async function WorkPage() {
 						key={project.slug}
 						className="group grid grid-cols-1 md:grid-cols-12 gap-8 items-start"
 					>
-						<div className="md:col-span-1 hidden md:flex flex-col items-center gap-2 pt-1 font-mono text-[10px] text-muted-foreground opacity-30">
+						<div className="md:col-span-1 hidden md:flex flex-col items-center gap-2 pt-1 font-mono text-small text-muted-foreground opacity-30">
 							<span>{index.toString().padStart(2, "0")}</span>
 							<div className="w-px bg-border/40 flex-1 min-h-[100px]" />
 						</div>
@@ -48,7 +49,7 @@ export default async function WorkPage() {
 							{project.image && (
 								<Link
 									href={`/work/${project.slug}`}
-									className="block bezel bg-accent/5 overflow-hidden hover:border-cyan-500/50 hover:shadow-glow-cyan transition-all duration-500 group/image"
+									className="block rounded-md border border-border bg-accent/5 overflow-hidden hover:border-cyan-500/50 hover:shadow-glow-cyan transition-all duration-500 group/image"
 								>
 									<Image
 										src={project.image}
@@ -58,8 +59,8 @@ export default async function WorkPage() {
 										className="w-full aspect-video object-cover grayscale group-hover/image:grayscale-0 group-hover/image:scale-105 transition-all duration-700"
 									/>
 									<div className="p-3 border-t border-border/20 bg-background/50 flex justify-between items-center">
-										<span className="font-mono text-[9px] text-cyan-500 uppercase tracking-widest">
-											[PREVIEW_ACTIVE]
+										<span className="font-mono text-small text-cyan-500">
+											Preview
 										</span>
 										<HugeiconsIcon icon={ArrowRight02Icon} size={12} className="text-muted-foreground group-hover/image:text-cyan-500 transition-colors" />
 									</div>
@@ -68,9 +69,9 @@ export default async function WorkPage() {
 
 							<div className="flex flex-col space-y-4">
 								<div className="space-y-2">
-									<div className="flex items-center gap-2 font-mono text-[9px] text-emerald-500 uppercase">
+									<div className="flex items-center gap-2 font-mono text-small text-emerald-500">
 										<span>STATUS:</span>
-										<span className="font-bold tracking-widest">{project.status}</span>
+										<span className="font-bold">{project.status}</span>
 									</div>
 									<h2 className="text-heading font-bold text-foreground leading-tight">
 										{project.title}
@@ -85,7 +86,7 @@ export default async function WorkPage() {
 									{project.stack?.map((tech: string, i: number) => (
 										<span
 											key={`${tech}-${i}`}
-											className="px-2 py-0.5 bezel bg-accent/5 text-[9px] font-mono text-foreground uppercase tracking-tight"
+											className="px-2 py-0.5 rounded-md border border-border bg-accent/5 text-small font-mono text-foreground tracking-tight"
 										>
 											{tech}
 										</span>
@@ -97,18 +98,18 @@ export default async function WorkPage() {
 										href={project.href}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="bezel px-4 py-1.5 bg-foreground text-background text-[10px] font-mono font-bold uppercase tracking-widest hover:bg-cyan-500 transition-colors"
+										className={buttonVariants({ size: "sm" })}
 									>
-										Live_Deploy
+										Live site
 									</a>
 									{project.source && (
 										<a
 											href={project.source}
 											target="_blank"
 											rel="noopener noreferrer"
-											className="bezel px-4 py-1.5 text-foreground text-[10px] font-mono font-bold uppercase tracking-widest hover:border-emerald-500 transition-colors"
+											className={buttonVariants({ variant: "outline", size: "sm" })}
 										>
-											Source_Code
+											Source code
 										</a>
 									)}
 								</div>
@@ -118,8 +119,8 @@ export default async function WorkPage() {
 				))}
 
 				{sortedProjects.length === 0 && (
-					<div className="bezel p-12 text-center text-muted-foreground font-mono">
-						<p>QUERY_EMPTY: No production records found in current database.</p>
+					<div className="rounded-md border border-border p-12 text-center text-muted-foreground font-mono">
+						<p>No projects published yet.</p>
 					</div>
 				)}
 			</div>

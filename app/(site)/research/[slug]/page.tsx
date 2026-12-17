@@ -9,6 +9,7 @@ import { MDX } from "@/components/mdx"
 import { SubPageNav } from "@/components/ui/sub-page-nav"
 import { FileDownloadIcon, Link01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
+import { buttonVariants } from "@/components/ui/button"
 
 interface ResearchPageProps {
 	params: Promise<{ slug: string }>
@@ -54,7 +55,7 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 				<div className="flex items-center justify-between mb-8">
 					<SubPageNav 
 						path={[
-							{ label: "RESEARCH", href: "/research" },
+							{ label: "Research", href: "/research" },
 							{ label: paper.title.slice(0, 15).toUpperCase().replace(/\s+/g, "_") + "..." }
 						]} 
 					/>
@@ -62,9 +63,9 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 
 				<header className="space-y-6 mb-12">
 					<div className="flex flex-col gap-4">
-						<div className="flex items-center gap-3 font-mono text-[9px] text-cyan-500">
+						<div className="flex items-center gap-3 font-mono text-small text-cyan-500">
 							<span className="animate-pulse">●</span>
-							<span className="uppercase tracking-[0.2em]">Research_Attestation: Verified_Log</span>
+							<span className="tracking-[0.2em]">Research</span>
 						</div>
 						<h1 className="text-heading md:text-[40px] font-bold tracking-tight text-foreground leading-tight">
 							{paper.title}
@@ -77,18 +78,18 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 					</div>
 
 					<div className="flex flex-wrap items-center gap-4 pt-6 border-t border-border/20">
-						<div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
+						<div className="flex items-center gap-2 font-mono text-small text-muted-foreground">
 							<span className="opacity-40">TIMESTAMP:</span>
 							<time dateTime={paper.date}>{formatDate(new Date(paper.date))}</time>
 						</div>
-						<div className="flex items-center gap-2 font-mono text-[10px] text-muted-foreground">
-							<span className="opacity-40">READ_TIME:</span>
+						<div className="flex items-center gap-2 font-mono text-small text-muted-foreground">
+							<span className="opacity-40">Read time</span>
 							<span>{readingTimeMinutes} MIN</span>
 						</div>
 						{paper.tags && paper.tags.length > 0 && (
 							<div className="flex gap-2">
 								{paper.tags.map((tag: string) => (
-									<span key={tag} className="px-1.5 py-0.5 bezel bg-accent/5 text-[9px] font-mono text-cyan-500">
+									<span key={tag} className="px-1.5 py-0.5 rounded-md border border-border bg-accent/5 text-small font-mono text-cyan-500">
 										#{tag.toUpperCase()}
 									</span>
 								))}
@@ -103,10 +104,10 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 								href={paper.pdf}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="bezel px-4 py-2 bg-cyan-500 text-black text-[10px] font-mono font-bold uppercase tracking-widest hover:bg-cyan-400 transition-colors flex items-center gap-2"
+								className={buttonVariants()}
 							>
 								<HugeiconsIcon icon={FileDownloadIcon} size={13} />
-								<span>Download_PDF</span>
+								<span>Download PDF</span>
 							</a>
 						)}
 						{paper.scholarUrl && (
@@ -114,9 +115,9 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 								href={paper.scholarUrl}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="bezel px-4 py-2 border border-border hover:border-cyan-500/50 text-[10px] font-mono font-bold uppercase tracking-widest hover:text-cyan-500 transition-colors flex items-center gap-2"
+								className={buttonVariants({ variant: "outline" })}
 							>
-								<span>Google_Scholar</span>
+								<span>Google Scholar</span>
 							</a>
 						)}
 						{paper.url && paper.url !== paper.pdf && (
@@ -124,17 +125,17 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 								href={paper.url}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="bezel px-4 py-2 border border-border hover:border-cyan-500/50 text-[10px] font-mono font-bold uppercase tracking-widest hover:text-cyan-500 transition-colors flex items-center gap-2"
+								className={buttonVariants({ variant: "outline" })}
 							>
 								<HugeiconsIcon icon={Link01Icon} size={13} />
-								<span>SSRN_Publication</span>
+								<span>Publication page</span>
 							</a>
 						)}
 					</div>
 				</header>
 
 				{paper.image && (
-					<div className="bezel bg-accent/5 overflow-hidden mb-12">
+					<div className="rounded-md border border-border bg-accent/5 overflow-hidden mb-12">
 						<Image
 							src={paper.image}
 							alt={paper.title}
@@ -157,10 +158,10 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 						{prev ? (
 							<Link
 								href={`/research/${prev.slug}`}
-								className="bezel bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group"
+								className="rounded-md border border-border bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group"
 							>
-								<span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1 opacity-50">
-									&larr; Previous_Research
+								<span className="font-mono text-small text-muted-foreground block mb-1 opacity-50">
+									&larr; Previous
 								</span>
 								<span className="text-caption font-bold text-foreground group-hover:text-cyan-500 transition-colors">
 									{prev.title}
@@ -170,10 +171,10 @@ export default async function ResearchDetailPage({ params }: ResearchPageProps) 
 						{next && (
 							<Link
 								href={`/research/${next.slug}`}
-								className="bezel bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group text-right"
+								className="rounded-md border border-border bg-accent/5 p-4 hover:border-cyan-500/50 transition-all group text-right"
 							>
-								<span className="font-mono text-[9px] text-muted-foreground uppercase tracking-widest block mb-1 opacity-50">
-									Next_Research &rarr;
+								<span className="font-mono text-small text-muted-foreground block mb-1 opacity-50">
+									Next &rarr;
 								</span>
 								<span className="text-caption font-bold text-foreground group-hover:text-cyan-500 transition-colors">
 									{next.title}
