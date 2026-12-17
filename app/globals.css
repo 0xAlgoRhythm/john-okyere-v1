@@ -359,7 +359,9 @@
 
 html,
 body {
-	@apply scroll-smooth overflow-x-hidden;
+	@apply scroll-smooth;
+	/* clip, not hidden: hidden makes body a scroll box and breaks position: sticky (the navbar) */
+	overflow-x: clip;
 }
 
 /* Custom scrollbar styling. Thanks @pranathiperii. */

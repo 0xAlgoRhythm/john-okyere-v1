@@ -19,9 +19,13 @@ const MAX_FAILURES_PER_IP = 20;
 // Looser cap per email across all IPs, against distributed guessing
 const MAX_FAILURES_PER_EMAIL = 50;
 
+export type AdminRole = "owner" | "manager";
+
 export interface AdminUser {
   id: string;
   email: string;
+  name: string;
+  role: AdminRole;
 }
 
 function hashToken(token: string): string {
@@ -51,7 +55,7 @@ export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
   if (!token) return null;
   const db = await getDb();
   const [row] = await db
-    .select({ id: admins.id, email: admins.email })
+    .select({ id: admins.id, email: admins.email, name: admins.name, role: admins.role })
     .from(sessions)
     .innerJoin(admins, eq(sessions.adminId, admins.id))
     .where(
@@ -60,7 +64,8 @@ export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
         gt(sessions.expiresAt, new Date()),
       ),
     );
-  return row ?? null;
+  if (!row) return null;
+  return { ...row, role: row.role === "owner" ? "owner" : "manager" };
 });
 
 /**
@@ -70,6 +75,16 @@ export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
 export async function requireAdmin(): Promise<AdminUser> {
   const admin = await getCurrentAdmin();
   if (!admin) redirect("/admin/login");
+  return admin;
+}
+
+/**
+ * Owners only: settings, keys, maintenance, contact sender and user accounts.
+ * Throws for managers, so a direct call to an action cannot skip the check.
+ */
+export async function requireOwner(): Promise<AdminUser> {
+  const admin = await requireAdmin();
+  if (admin.role !== "owner") throw new Error("Only the owner can do that.");
   return admin;
 }
 

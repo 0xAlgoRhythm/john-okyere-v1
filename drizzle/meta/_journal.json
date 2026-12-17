@@ -15,6 +15,13 @@
       "when": 1797516934460,
       "tag": "0001_large_toro",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797520744918,
+      "tag": "0002_unknown_sue_storm",
+      "breakpoints": true
     }
   ]
 }
