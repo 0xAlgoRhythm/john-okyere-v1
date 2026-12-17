@@ -192,6 +192,14 @@ export const GALLERY_EVENTS: readonly GalleryEvent[] = [
 		]),
 	},
 	{
+		slug: "africa-stablecoin-johannesburg",
+		title: "Africa stablecoin conference",
+		when: "2025",
+		where: "Johannesburg, South Africa",
+		summary: "I attended the Africa stablecoin conference in Johannesburg.",
+		photos: photos("At the stablecoin conference in Johannesburg", ["community-3.jpg", "community-9.jpg"]),
+	},
+	{
 		slug: "eth-enugu-2025",
 		title: "ETH Enugu",
 		when: "2025",
@@ -244,12 +252,10 @@ export const GALLERY_EVENTS: readonly GalleryEvent[] = [
 		photos: photos("At a community event", [
 			"community-1.jpg",
 			"community-2.jpg",
-			"community-3.jpg",
 			["community-4.jpg", "A DevConnect Diaries session at AyaHQ"],
 			["community-6.jpg", "At the ETHAccra banner"],
 			"community-7.jpg",
 			"community-8.jpg",
-			"community-9.jpg",
 		]),
 	},
 ]
