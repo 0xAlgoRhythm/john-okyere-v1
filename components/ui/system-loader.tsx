@@ -56,6 +56,9 @@ export function SystemLoader() {
 	const [matrixText, setMatrixText] = useState("")
 	const [processPercentages, setProcessPercentages] = useState<number[]>([0, 0, 0])
 	const [visitorInfo, setVisitorInfo] = useState<any>(null)
+	// Set once the exit fade should be over; unmounts the overlay even if the
+	// exit animation stalls (throttled tabs/devices), so it can never cover the site
+	const [isRemoved, setIsRemoved] = useState(false)
 
 	useEffect(() => {
 		setIsMounted(true)
@@ -78,6 +81,13 @@ export function SystemLoader() {
 		const deadline = setTimeout(() => setIsVisible(false), HIDE_AT_MS)
 		return () => clearTimeout(deadline)
 	}, [])
+
+	// Safety net: remove the overlay shortly after the fade should have finished
+	useEffect(() => {
+		if (!isMounted || isVisible) return
+		const removeTimeout = setTimeout(() => setIsRemoved(true), EXIT_FADE_S * 1000 + 500)
+		return () => clearTimeout(removeTimeout)
+	}, [isMounted, isVisible])
 
 	// Keyboard ESC to dismiss the loader
 	useEffect(() => {
@@ -126,7 +136,7 @@ export function SystemLoader() {
 		return () => clearInterval(interval)
 	}, [isVisible])
 
-	if (!isMounted) return null
+	if (!isMounted || isRemoved) return null
 
 	return (
 		<AnimatePresence>
