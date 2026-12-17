@@ -8,7 +8,7 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in 
 
 | Concern | Tool |
 |---|---|
-| Framework | Next.js 16.1.6 — App Router, RSC-first |
+| Framework | Next.js 16.5 — App Router, RSC-first |
 | Language | TypeScript 5.9 — `strict: true`, never weaken |
 | Styling | Tailwind CSS v4 + `tw-animate-css` |
 | Components | shadcn/ui New York style, zinc base, CSS variables |
@@ -34,32 +34,32 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in 
 
 ```
 app/
-  layout.tsx          Root layout — fonts, ThemeProvider, Menu, Footer, DashedVerticalLines
-  page.tsx            Home — composes section components sequentially
-  globals.css         All design tokens, cmdk styles, typography utilities, scrollbar styles
-  work/page.tsx       /work listing (reads allWorks, sorted by `sort`)
-  work/[slug]/page.tsx  Case-study MDX renderer
-  writing/page.tsx    /writing listing (reads allWritings)
-  writing/[slug]/page.tsx  Article MDX renderer
+  layout.tsx              Bare root shell: fonts, ThemeProvider, metadata from DB settings
+  globals.css             All design tokens, cmdk styles, typography utilities
+  (site)/layout.tsx       Public chrome: JSON-LD, SystemLoader, Menu, Footer
+  (site)/page.tsx         Home: fetches all content, passes props to sections
+  (site)/work|writing|research/   Listings + [slug] detail pages (MDX via components/mdx.tsx)
+  (site)/contact/         page.tsx (server, reads links) + contact-console.tsx (client form)
+  admin/(auth)/login/     Sign-in page
+  admin/(panel)/          Dashboard: overview, [collection] list/new/[id], media, settings
+  admin/actions.ts        All server actions (each calls requireAdmin() except login)
+  api/admin/upload/       Upload route (Vercel Blob client uploads / local public/uploads)
+  sitemap.ts, robots.ts   DB-backed
 
 components/
-  sections/           Page-level sections (about, experience, selected-work, menu, header…)
-  ui/                 Design-system primitives (button, card, badge, tooltip, dialog…)
-  shells/             Media wrappers (ImageCarousel, ImageShell, ImageViewer, VideoViewer)
-  dither/             Three.js dither — client-only, visually decorative
-  icons.tsx           All brand/custom SVG icons
-  mdx.tsx             MDX component map
-  theme-toggle.tsx    Dark/light toggle
+  sections/   Page sections, data via props   ui/      Design-system primitives
+  admin/      Dashboard client components     shells/  ImageCarousel, ImageShell, VideoViewer
+  dither/     Three.js dither (client-only)   mdx.tsx  Safe MDX renderer
 
-config/site.ts        SINGLE SOURCE OF TRUTH — name, URL, OG image, all social links
-lib/utils.ts          cn() only
-lib/store/            Zustand stores: use-image.tsx, use-video.tsx
-
-content/
-  work/               MDX project case studies
-  writing/            MDX blog posts
-  experience/         MDX work history
-  awards/             MDX awards
+config/site.ts            DEFAULTS for site settings (live values are in the DB)
+lib/db/                   schema.ts, client.ts (Neon or PGlite), index.ts (getDb)
+lib/content/              collections.ts (fields + Zod), queries.ts (cached reads),
+                          site-settings.ts, mdx-pipeline.ts, tables.ts
+lib/auth/                 password.ts, password-policy.ts (browser-safe), session.ts
+lib/admin/                entries.ts, media-rules.ts, form-state.ts
+drizzle/                  SQL migrations         scripts/  migrate, seed, create-admin
+content/                  Original MDX + highlights.json: seed source only
+tests/                    node:test suites (pnpm test)
 ```
 
 ---
@@ -209,7 +209,7 @@ Custom/brand icons (GitHub, Twitter, LinkedIn, theme toggle) live only in `compo
 
 ### Section components (`components/sections/`)
 - Receive their data as typed props from the server page (types exported from `lib/content/queries.ts`)
-- Exception: `Header` accepts `{ name, title, isActive }` from `app/page.tsx`
+- `Header` receives `{ name, title, links, isActive }` and `About` receives its text and Cal link from site settings, both from `app/(site)/page.tsx`
 - Use `SectionGrid` + `SectionTitle` + `SectionContent` from `@/components/ui/section-grid` for all section layouts
 
 ### UI primitives (`components/ui/`)
@@ -257,7 +257,7 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 | Constraint | Rule |
 |---|---|
 | Images | Always `next/image`; explicit `width`/`height`; `loading="lazy"` unless above fold |
-| Remote images | Only `utfs.io` is allowed — update `next.config.ts` `remotePatterns` if adding a new CDN |
+| Remote images | `utfs.io` and `*.public.blob.vercel-storage.com` only — update `next.config.ts` `remotePatterns` and `isAllowedImageUrl` in `lib/content/mdx-pipeline.ts` together |
 | Fonts | Three fonts are loaded globally (Inter, Outfit, Instrument Serif) — add no new Google Fonts; use `--font-inter`, `--font-outfit`, `--font-instrument-serif` CSS vars |
 | Icon imports | Named imports only from `@hugeicons/core-free-icons` — never `import * as` |
 | Animation | Animate `transform`/`opacity` only — never `width`, `height`, `top`, `left` (triggers layout) |
@@ -271,9 +271,9 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 
 - No `dangerouslySetInnerHTML` — MDX content is compiled at build time through a controlled pipeline
 - No `eval` or `new Function` — Three.js shaders are the only dynamic code and are already sandboxed
-- No hardcoded secrets or API keys — this site has no env vars currently; if adding any, use `.env.local` and validate at startup with Zod
+- No hardcoded secrets or API keys. Env vars: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` (see `.env.example`); locally use `.env.local`
 - External links: always `target="_blank" rel="noopener noreferrer"`
-- No user input surfaces — this is a static portfolio; if adding a contact form, validate with Zod and rate-limit at the edge
+- Input surfaces: `/admin` (auth, DB rate-limited login) and the contact form (Web3Forms). Validate all admin input with the Zod schemas in `lib/content/`
 - The `noUnknownAtRules: "off"` Biome rule is intentional for Tailwind v4 `@theme` / `@custom-variant` syntax — do not restore it
 
 ---
@@ -353,26 +353,16 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 
 ## 15. Repo-Specific Workflows
 
-### Adding a new portfolio project
-1. Create `content/work/[project-slug].mdx`
-2. Add required frontmatter: `title`, `description`, `href`, `status`, `sort`
-3. Set `sort` to the next integer in sequence (check existing files)
-4. Optionally add `image` (UploadThing URL), `icon` (path in `/public/icons/`), `stack[]`
-5. Run `pnpm typecheck` — schema errors surface immediately
-6. The project auto-appears in `/work` listing and home `SelectedWork` section (top 4 by sort)
-
-### Adding a new writing post
-1. Create `content/writing/[post-slug].mdx`
-2. Required frontmatter: `title`, `summary`, `date` (format: `"YYYY-MM-DD"`)
-3. MDX body can use `<ImageShell>`, `<ImageCarousel>`, `<VideoViewer>` inline
-4. Run `pnpm typecheck`
+### Adding or editing content
+Use `/admin` (Work, Writing, Research, Experience, Awards, Highlights). The `content/` MDX files
+are only read by `pnpm db:seed`; editing them does not change the live site.
 
 ### Adding a new home page section
 1. Create `components/sections/[section-name].tsx`
 2. Decide: Server Component (data-reading, no hooks) or Client Component (animations, state)
 3. If using `SectionGrid` layout: `import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"`
-4. Add to `app/page.tsx` — import and insert in JSX order
-5. No props needed unless the section takes config from page (like `Header`)
+4. Add to `app/(site)/page.tsx` — import and insert in JSX order
+5. Pass data as props from the page (content from `lib/content/queries.ts`)
 
 ### Adding a new MDX inline component
 1. Create the component in `components/shells/` or `components/ui/`
