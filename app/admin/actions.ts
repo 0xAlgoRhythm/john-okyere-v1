@@ -33,6 +33,7 @@ import {
   formDataToRaw,
   isCollectionKey,
 } from "@/lib/content/collections";
+import { ABOUT_PAGE_KEY, aboutPageSchema } from "@/lib/content/about-page";
 import { validateMdx } from "@/lib/content/mdx-pipeline";
 import { CONTENT_TAG } from "@/lib/content/queries";
 import {
@@ -235,6 +236,8 @@ export async function saveSettings(
     ),
     about: {
       headline: text(form, "about.headline"),
+      availability: text(form, "about.availability"),
+      services: text(form, "about.services"),
       portrait: text(form, "about.portrait"),
       portraitCaption: text(form, "about.portraitCaption"),
       bio: text(form, "about.bio"),
@@ -258,6 +261,74 @@ export async function saveSettings(
     });
   revalidateSite();
   return { success: "Settings saved." };
+}
+
+// ---------------------------------------------------------------------------
+// About page
+// ---------------------------------------------------------------------------
+
+/** Rebuilds a repeated group ("story.0.title", "story.1.title", ...) in index order. */
+function rows<K extends string>(
+  form: FormData,
+  prefix: string,
+  fields: readonly K[],
+): Record<K, string>[] {
+  const pattern = new RegExp(`^${prefix}\\.(\\d{1,2})\\.`);
+  const indexes = new Set<number>();
+  for (const key of form.keys()) {
+    const match = pattern.exec(key);
+    if (match) indexes.add(Number(match[1]));
+  }
+  return [...indexes]
+    .sort((a, b) => a - b)
+    .map(
+      (i) =>
+        Object.fromEntries(
+          fields.map((f) => [f, text(form, `${prefix}.${i}.${f}`)]),
+        ) as Record<K, string>,
+    );
+}
+
+export async function saveAboutPage(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const parsed = aboutPageSchema.safeParse({
+    headline: text(form, "headline"),
+    intro: text(form, "intro"),
+    portrait: text(form, "portrait"),
+    story: rows(form, "story", [
+      "period",
+      "title",
+      "text",
+      "image",
+      "caption",
+    ] as const),
+    education: rows(form, "education", [
+      "school",
+      "credential",
+      "period",
+      "detail",
+    ] as const),
+    showGallery: form.get("showGallery") === "on",
+  });
+  if (!parsed.success)
+    return {
+      error: "Fix the highlighted fields.",
+      fieldErrors: fieldErrorsFrom(parsed.error),
+    };
+
+  const db = await getDb();
+  await db
+    .insert(settings)
+    .values({ key: ABOUT_PAGE_KEY, value: parsed.data })
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value: parsed.data, updatedAt: new Date() },
+    });
+  revalidateSite();
+  return { success: "About page saved." };
 }
 
 // ---------------------------------------------------------------------------

@@ -83,10 +83,10 @@ export default async function WorkPage() {
 								</p>
 
 								<div className="flex flex-wrap gap-2">
-									{project.stack?.map((tech: string, i: number) => (
+									{[...new Set(project.stack ?? [])].map((tech: string) => (
 										<span
-											key={`${tech}-${i}`}
-											className="px-2 py-0.5 rounded-md border border-border bg-accent/5 text-small font-mono text-foreground tracking-tight"
+											key={tech}
+											className="rounded-full border border-border px-3 py-1 text-xs text-foreground"
 										>
 											{tech}
 										</span>

@@ -105,7 +105,7 @@ export function MediaLibrary({ items, blobEnabled }: MediaLibraryProps) {
       ) : (
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {items.map((item) => (
-            <li key={item.id} className="bezel bg-accent/5 p-2 space-y-2">
+            <li key={item.id} className="rounded-xl border border-border bg-accent/5 p-2 space-y-2">
               <div className="aspect-video bg-background flex items-center justify-center overflow-hidden">
                 {item.contentType?.startsWith("image/") ? (
                   // biome-ignore lint/performance/noImgElement: thumbnails of uploaded files in the admin only
@@ -115,13 +115,13 @@ export function MediaLibrary({ items, blobEnabled }: MediaLibraryProps) {
                     className="max-h-full max-w-full object-contain"
                   />
                 ) : (
-                  <span className="font-mono text-[10px] text-muted-foreground uppercase">
+                  <span className="text-xs text-muted-foreground">
                     {item.contentType ?? "file"}
                   </span>
                 )}
               </div>
               <p
-                className="truncate font-mono text-[10px] text-muted-foreground"
+                className="truncate text-xs text-muted-foreground"
                 title={item.pathname}
               >
                 {item.pathname} {formatSize(item.size)}

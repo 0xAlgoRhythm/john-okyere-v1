@@ -126,10 +126,10 @@ const ExperienceCard = React.memo(function ExperienceCard({
 							transition={{ duration: 0.15, ease: [0.33, 1, 0.68, 1] }}
 							className="overflow-hidden"
 						>
-							<ul className="mt-1 mb-4 space-y-2 rounded-md border border-border bg-card p-3.5">
-								{bullets?.map((bullet: string, i: number) => (
+							<ul className="mt-1 mb-4 space-y-2 rounded-xl border border-border bg-card p-4">
+								{[...new Set(bullets ?? [])].map((bullet: string) => (
 									<li
-										key={`${bullet.slice(0, 30)}-${i}`}
+										key={bullet}
 										className="text-caption font-sans text-muted-foreground flex gap-3"
 									>
 										<span className="mt-[0.55em] size-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />

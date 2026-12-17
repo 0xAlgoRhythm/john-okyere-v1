@@ -22,7 +22,7 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in 
 | Global state | Zustand v5 — UI state only |
 | Command palette | `cmdk` |
 | Carousel | Embla Carousel |
-| Theme | `next-themes` (default: dark) |
+| Theme | `next-themes` (default: light, dark via toggle; `enableSystem` off) |
 | Lint + format | Biome v2 (not ESLint, not Prettier) |
 | Schema validation | Zod v4 |
 | Package manager | pnpm |
@@ -36,12 +36,13 @@ Portfolio site for John Okyere (software engineer, AI + Web3). Content lives in 
 app/
   layout.tsx              Bare root shell: fonts, ThemeProvider, metadata from DB settings
   globals.css             All design tokens, cmdk styles, typography utilities
-  (site)/layout.tsx       Public chrome: JSON-LD, SystemLoader, Menu, Footer
+  (site)/layout.tsx       Public chrome: JSON-LD, SiteNav, Menu (search, Ctrl+K), Footer
+  (site)/about/           Story timeline, education, photo wall (content from settings key "about-page")
   (site)/page.tsx         Home: fetches all content, passes props to sections
   (site)/work|writing|research/   Listings + [slug] detail pages (MDX via components/mdx.tsx)
   (site)/contact/         page.tsx (server, reads links) + contact-console.tsx (client form)
   admin/(auth)/login/     Sign-in page
-  admin/(panel)/          Dashboard: overview, [collection] list/new/[id], media, settings
+  admin/(panel)/          Dashboard: overview, [collection] list/new/[id], about, media, settings
   admin/actions.ts        All server actions (each calls requireAdmin() except login)
   api/admin/upload/       Upload route (Vercel Blob client uploads / local public/uploads)
   sitemap.ts, robots.ts   DB-backed
@@ -49,7 +50,7 @@ app/
 components/
   sections/   Page sections, data via props   ui/      Design-system primitives
   admin/      Dashboard client components     shells/  ImageCarousel, ImageShell, VideoViewer
-  dither/     Three.js dither (client-only)   mdx.tsx  Safe MDX renderer
+  mdx.tsx     Safe MDX renderer
 
 config/site.ts            DEFAULTS for site settings (live values are in the DB)
 lib/db/                   schema.ts, client.ts (Neon or PGlite), index.ts (getDb)
@@ -73,8 +74,12 @@ validation and the import script, so **adding a field means**: add the column in
 `schema.ts`, run `pnpm db:generate` (new SQL in `drizzle/`), add the field to
 `collections.ts`, then use it in the page. New columns must be nullable or have a default.
 
-Site-wide settings (name, SEO, social links, résumé) are one JSON row in `settings`,
-schema in `lib/content/site-settings.ts`, defaults from `config/site.ts`.
+Site-wide settings (name, SEO, social links, résumé, hero headline/portrait, availability,
+"What I do") are one JSON row in `settings`, schema in `lib/content/site-settings.ts`,
+defaults from `config/site.ts`. The /about page is a second row (`about-page`), schema and
+defaults in `lib/content/about-page.ts`. Both are cached raw and resolved against defaults
+after the cache, so adding a field needs no migration: update schema, defaults, the save
+action in `app/admin/actions.ts` and the admin form.
 
 The `content/` MDX files are now only the seed source for `pnpm db:seed`.
 
@@ -129,7 +134,7 @@ Default to Server Component. Add `"use client"` **only** if the component uses:
 - Browser-only APIs (`window`, `document`, `navigator`)
 - `useTheme`, `useRouter`, `usePathname`
 
-Currently client: `About`, `SelectedWork`, `Header`, `Menu`, `ImageViewer`, `VideoViewer`, `ClientDither`.
+Currently client: `SiteNav`, `Menu`, `Highlights`, `PhotoWall`, `LocalTime`, `ImageViewer`, `VideoViewer`.
 
 Adding `"use client"` to a component makes its entire subtree client-side. Confirm it's unavoidable before doing so.
 
@@ -179,9 +184,8 @@ Do **not** write `dark:` variant overrides for any color already in the design s
 Do not add arbitrary `text-[size]` values — use the defined scale or add a named class to `globals.css`.
 
 ### Layout
-- Max content width: `52rem` (enforced by `DashedVerticalLines` in root layout)
-- All sections must sit inside this constraint — do not break out to full-bleed without explicit design intent
-- Mobile padding: 16px. Desktop (≥640px): 20px. Match `.container` class behavior
+- Content width: `max-w-6xl` (72rem) on the home and about pages, `max-w-5xl` on sub-pages, centred with `px-5 sm:px-8`
+- Motion: `.rise` (page-load stagger via `--i`), `.reveal` and `.unveil` (CSS scroll-driven, inside `@supports`), all off under reduced motion. Content must stay visible when an animation does not run
 
 ### Canonical link/hover pattern
 ```tsx

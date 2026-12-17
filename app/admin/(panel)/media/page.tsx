@@ -25,7 +25,7 @@ export default async function MediaPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h1 className="text-heading font-bold">Media</h1>
+        <h1 className="font-display text-4xl font-light tracking-tight">Media</h1>
         <p className="text-sm text-muted-foreground">
           Upload files, then paste the URL into any image field, or into MDX as{" "}
           <code className="font-mono text-xs">

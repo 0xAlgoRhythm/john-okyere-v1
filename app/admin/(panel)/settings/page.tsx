@@ -25,7 +25,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-10 max-w-3xl">
       <header className="space-y-1">
-        <h1 className="text-heading font-bold">Settings</h1>
+        <h1 className="font-display text-4xl font-light tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">
           Site identity, SEO and links shown across the site.
         </p>
@@ -35,7 +35,7 @@ export default async function SettingsPage() {
         blobEnabled={isBlobEnabled()}
       />
       <section className={`${cardClass} space-y-5`}>
-        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+        <h2 className="text-base font-medium text-foreground">
           Change password
         </h2>
         <PasswordForm />

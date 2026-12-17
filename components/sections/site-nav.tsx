@@ -1,6 +1,6 @@
 "use client"
 
-import { Menu01Icon } from "@hugeicons/core-free-icons"
+import { Menu01Icon, Search01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const NAV = [
-	{ href: "/#about", label: "About" },
+	{ href: "/about", label: "About" },
 	{ href: "/work", label: "Work" },
 	{ href: "/writing", label: "Writing" },
 	{ href: "/research", label: "Research" },
@@ -53,7 +53,7 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 				<nav aria-label="Main" className="hidden md:block">
 					<ul className="flex items-center gap-1">
 						{NAV.map((item) => {
-							const active = !item.href.includes("#") && pathname.startsWith(item.href)
+							const active = pathname.startsWith(item.href)
 							return (
 								<li key={item.href}>
 									<Link
@@ -73,6 +73,16 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 				</nav>
 
 				<div className="flex items-center gap-1.5">
+					<button
+						type="button"
+						onClick={openMenu}
+						aria-label="Search the site"
+						className="hidden h-9 items-center gap-2 rounded-full border border-border px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:inline-flex"
+					>
+						<HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
+						Search
+						<kbd className="rounded-md border border-border px-1.5 font-sans text-[0.6875rem]">Ctrl K</kbd>
+					</button>
 					<ThemeToggle />
 					<Button
 						type="button"

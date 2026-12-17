@@ -74,7 +74,7 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
     <form onSubmit={onSubmit} className="space-y-6">
       <FormMessage state={state} />
       <section className={`${cardClass} space-y-5`}>
-        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+        <h2 className="text-base font-medium text-foreground">
           Identity & SEO
         </h2>
         {field("name", "Name", settings.name)}
@@ -98,7 +98,7 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
         </div>
       </section>
       <section className={`${cardClass} space-y-5`}>
-        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+        <h2 className="text-base font-medium text-foreground">
           About section (home page)
         </h2>
         {field("about.headline", "Headline (large text at the top of the home page)", settings.about.headline)}
@@ -113,7 +113,9 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
           {err("about.portrait") && <p className={errorClass}>{err("about.portrait")}</p>}
         </div>
         {field("about.portraitCaption", "Portrait caption", settings.about.portraitCaption)}
+        {field("about.availability", "Availability (next to the green dot; leave empty to hide)", settings.about.availability)}
         {field("about.bio", "Bio", settings.about.bio, "textarea")}
+        {field("about.services", "What I do (one per line: Title | description)", settings.about.services, "textarea")}
         <p className="-mt-3 text-xs text-zinc-500">
           Wrap words in **double asterisks** to highlight them.
         </p>
@@ -129,7 +131,7 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
         )}
       </section>
       <section className={`${cardClass} space-y-5`}>
-        <h2 className="font-mono text-xs uppercase tracking-widest text-cyan-500">
+        <h2 className="text-base font-medium text-foreground">
           Links
         </h2>
         {LINK_KEYS.map((k) =>

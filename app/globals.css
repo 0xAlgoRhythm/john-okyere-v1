@@ -488,6 +488,14 @@ body {
 	from { opacity: 0; transform: translateY(28px); }
 	to { opacity: 1; transform: none; }
 }
+@keyframes unveil {
+	from { clip-path: inset(18% 8% 18% 8% round 1.75rem); transform: scale(1.08); }
+	to { clip-path: inset(0 0 0 0 round 1.75rem); transform: none; }
+}
+@keyframes draw-down {
+	from { clip-path: inset(0 0 100% 0); }
+	to { clip-path: inset(0 0 0 0); }
+}
 @keyframes marquee {
 	from { transform: translateX(0); }
 	to { transform: translateX(-50%); }
@@ -502,6 +510,20 @@ body {
 			animation: reveal linear both;
 			animation-timeline: view();
 			animation-range: entry 0% entry 60%;
+		}
+	}
+	@supports (animation-timeline: view()) {
+		/* Story photos open up as they scroll into view */
+		.unveil {
+			animation: unveil linear both;
+			animation-timeline: view();
+			animation-range: entry 0% cover 45%;
+		}
+		/* Timeline line draws itself as the story scrolls past the middle of the screen */
+		.story-progress {
+			animation: draw-down linear both;
+			animation-timeline: view();
+			animation-range: cover 50vh cover calc(100% - 50vh);
 		}
 	}
 	.marquee-track {

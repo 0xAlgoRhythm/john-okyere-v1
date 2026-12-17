@@ -24,11 +24,11 @@ export default async function NewEntryPage({ params }: Props) {
     <div className="space-y-6 max-w-3xl">
       <Link
         href={`/admin/${collection}`}
-        className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground hover:text-foreground"
+        className="text-sm text-muted-foreground hover:text-foreground"
       >
         ← {def.label}
       </Link>
-      <h1 className="text-heading font-bold">New {def.singular}</h1>
+      <h1 className="font-display text-4xl font-light tracking-tight">New {def.singular}</h1>
       <div className={cardClass}>
         <EntryForm
           fields={def.fields}
