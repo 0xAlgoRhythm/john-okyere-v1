@@ -26,7 +26,23 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   // Layouts are skipped on client navigation; every page checks the session itself
-  await requireAdmin();
+  const me = await requireAdmin();
+  if (me.role !== "owner") {
+    return (
+      <div className="space-y-10 max-w-3xl">
+        <header className="space-y-1">
+          <h1 className="font-display text-4xl font-light tracking-tight">Settings</h1>
+          <p className="text-sm text-muted-foreground">
+            Site settings, API keys and maintenance mode are managed by the owner. You can change your password here.
+          </p>
+        </header>
+        <section className={`${cardClass} space-y-5`}>
+          <h2 className="text-base font-medium text-foreground">Change password</h2>
+          <PasswordForm />
+        </section>
+      </div>
+    );
+  }
   const db = await getDb();
   const [rows, translation] = await Promise.all([
     db

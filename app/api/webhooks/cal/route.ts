@@ -31,6 +31,8 @@ const payloadSchema = z.object({
   }),
 });
 
+const BOOKING_EVENTS = new Set(["BOOKING_CREATED", "BOOKING_CANCELLED", "BOOKING_RESCHEDULED"]);
+
 function validSignature(body: string, header: string | null, secret: string): boolean {
   if (!header) return false;
   const expected = createHmac("sha256", secret).update(body).digest("hex");
@@ -48,14 +50,21 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: "Bad signature" }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof payloadSchema>;
+  let json: unknown;
   try {
-    const result = payloadSchema.safeParse(JSON.parse(body));
-    if (!result.success) return NextResponse.json({ error: "Unexpected payload" }, { status: 400 });
-    parsed = result.data;
+    json = JSON.parse(body);
   } catch {
     return NextResponse.json({ error: "Not JSON" }, { status: 400 });
   }
+  // Pings and events we do not store: signed, so safe to acknowledge
+  const trigger = (json as { triggerEvent?: unknown } | null)?.triggerEvent;
+  if (typeof trigger !== "string" || !BOOKING_EVENTS.has(trigger)) {
+    return NextResponse.json({ ok: true, ignored: true });
+  }
+
+  const result = payloadSchema.safeParse(json);
+  if (!result.success) return NextResponse.json({ error: "Unexpected payload" }, { status: 400 });
+  const parsed = result.data;
 
   const { triggerEvent, payload } = parsed;
   const attendee = payload.attendees[0] ?? { name: "", email: "" };

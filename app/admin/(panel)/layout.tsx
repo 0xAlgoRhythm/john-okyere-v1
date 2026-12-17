@@ -48,7 +48,7 @@ export default async function PanelLayout({
             className="hidden md:block truncate text-xs text-muted-foreground"
             title={admin.email}
           >
-            {admin.email}
+            {admin.email} · {admin.role === "owner" ? "Owner" : "Manager"}
           </p>
         </div>
         {maintenance?.enabled && (
@@ -59,7 +59,13 @@ export default async function PanelLayout({
             Maintenance mode is on. Visitors see the back soon page.
           </Link>
         )}
-        <AdminNav items={NAV} />
+        <AdminNav
+          items={
+            admin.role === "owner"
+              ? [...NAV, { href: "/admin/users", label: "Users" }]
+              : NAV
+          }
+        />
         <div className="flex md:flex-col gap-2 pt-2 md:border-t border-border/40">
           <Button asChild variant="outline" size="sm">
             <a href="/" target="_blank" rel="noopener noreferrer">

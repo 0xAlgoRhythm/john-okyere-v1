@@ -27,6 +27,7 @@ import {
   getClientIp,
   markLoginSuccess,
   requireAdmin,
+  requireOwner,
 } from "@/lib/auth/session";
 import {
   collections,
@@ -297,7 +298,7 @@ export async function saveSettings(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requireOwner();
   const parsed = siteSettingsSchema.safeParse({
     name: text(form, "name"),
     title: text(form, "title"),
@@ -554,7 +555,7 @@ export async function saveTranslationSettings(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requireOwner();
   const provider = text(form, "provider") as Provider;
   if (!PROVIDERS.includes(provider))
     return { error: "Choose one of the listed providers." };
@@ -621,7 +622,7 @@ export async function testTranslation(
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requireOwner();
   const config = await getTranslationConfig();
   if (!config.credentials) return { error: "Add a key for the selected provider first." };
   const problem = await testProvider(config.credentials);
@@ -635,7 +636,7 @@ export async function saveMaintenance(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requireOwner();
   const parsed = maintenanceSchema.safeParse({
     enabled: form.get("enabled") === "on",
     message: text(form, "message"),
@@ -672,7 +673,7 @@ export async function saveContactProvider(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
-  await requireAdmin();
+  await requireOwner();
   const provider = text(form, "provider");
   if (provider !== "resend" && provider !== "web3forms")
     return { error: "Choose Resend or Web3Forms." };
@@ -680,4 +681,92 @@ export async function saveContactProvider(
   revalidatePath("/admin/settings");
   await logActivity("settings", `Contact emails now go through ${provider}`);
   return { success: `Contact messages will use ${provider} first.` };
+}
+
+// ---------------------------------------------------------------------------
+// Users: owners add managers (or other owners), change roles, reset passwords
+// ---------------------------------------------------------------------------
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function ownerCount(): Promise<number> {
+  const db = await getDb();
+  const rows = await db.select({ id: admins.id }).from(admins).where(eq(admins.role, "owner"));
+  return rows.length;
+}
+
+/** Users page: create an account with a temporary password the person changes after signing in. */
+export async function createUser(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const email = text(form, "email").trim().toLowerCase();
+  const name = text(form, "name").trim().slice(0, 100);
+  const role = text(form, "role") === "owner" ? "owner" : "manager";
+  const password = text(form, "password");
+  const fieldErrors: Record<string, string> = {};
+  if (!EMAIL_PATTERN.test(email) || email.length > 200) fieldErrors.email = "Enter a valid email address.";
+  const problem = validateNewPassword(password);
+  if (problem) fieldErrors.password = problem;
+  if (Object.keys(fieldErrors).length) return { fieldErrors };
+
+  const db = await getDb();
+  try {
+    await db.insert(admins).values({ email, name, role, passwordHash: await hashPassword(password) });
+  } catch (error) {
+    if (isUniqueViolation(error)) return { fieldErrors: { email: "Someone already uses this email." } };
+    throw error;
+  }
+  await logActivity("settings", `${owner.email} added ${email} as ${role}`);
+  revalidatePath("/admin/users");
+  return { success: `${email} can now sign in at /admin/login with the password you set. Ask them to change it under Settings.` };
+}
+
+/** Users page: change someone's role. The last owner cannot be demoted. */
+export async function changeUserRole(form: FormData): Promise<void> {
+  const owner = await requireOwner();
+  const id = text(form, "id");
+  const role = text(form, "role") === "owner" ? "owner" : "manager";
+  if (!UUID_PATTERN.test(id)) throw new Error("Unknown user.");
+  const db = await getDb();
+  const [target] = await db.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
+  if (!target) throw new Error("Unknown user.");
+  if (target.role === "owner" && role === "manager" && (await ownerCount()) <= 1)
+    throw new Error("Keep at least one owner.");
+  await db.update(admins).set({ role }).where(eq(admins.id, id));
+  await logActivity("settings", `${owner.email} made ${target.email} ${role}`);
+  revalidatePath("/admin/users");
+}
+
+/** Users page: remove an account (signs it out everywhere). Not yourself, not the last owner. */
+export async function removeUser(form: FormData): Promise<void> {
+  const owner = await requireOwner();
+  const id = text(form, "id");
+  if (!UUID_PATTERN.test(id)) throw new Error("Unknown user.");
+  if (id === owner.id) throw new Error("You cannot remove your own account.");
+  const db = await getDb();
+  const [target] = await db.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
+  if (!target) return;
+  if (target.role === "owner" && (await ownerCount()) <= 1) throw new Error("Keep at least one owner.");
+  await db.delete(admins).where(eq(admins.id, id));
+  await logActivity("settings", `${owner.email} removed ${target.email}`);
+  revalidatePath("/admin/users");
+}
+
+/** Users page: set a new temporary password for someone and sign them out. */
+export async function resetUserPassword(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const id = text(form, "id");
+  if (!UUID_PATTERN.test(id)) return { error: "Unknown user." };
+  const password = text(form, "password");
+  const problem = validateNewPassword(password);
+  if (problem) return { fieldErrors: { password: problem } };
+  const db = await getDb();
+  const [target] = await db
+    .update(admins)
+    .set({ passwordHash: await hashPassword(password) })
+    .where(eq(admins.id, id))
+    .returning({ email: admins.email });
+  if (!target) return { error: "Unknown user." };
+  await destroyAllSessions(id);
+  await logActivity("settings", `${owner.email} reset the password for ${target.email}`);
+  return { success: `New password set for ${target.email}. They have been signed out.` };
 }

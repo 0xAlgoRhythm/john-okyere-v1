@@ -6,7 +6,6 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher"
 import { Link } from "@/components/i18n/link"
 import { useI18n } from "@/components/i18n/provider"
 import { usePathname } from "next/navigation"
-import { useEffect, useState } from "react"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
 import { openMenu } from "@/components/sections/menu"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -31,23 +30,11 @@ interface SiteNavProps {
 export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
 	const pathname = stripLocale(usePathname() || "/")
 	const { t } = useI18n()
-	const [scrolled, setScrolled] = useState(false)
 
-	useEffect(() => {
-		const onScroll = (): void => setScrolled(window.scrollY > 8)
-		onScroll()
-		window.addEventListener("scroll", onScroll, { passive: true })
-		return () => window.removeEventListener("scroll", onScroll)
-	}, [])
-
+	// A compact floating bar: sticky to the top, and visibly separate from the page
 	return (
-		<header
-			className={cn(
-				"sticky top-0 z-[100] w-full transition-[background-color,border-color] duration-300",
-				scrolled ? "border-b border-border bg-background/80 backdrop-blur-xl" : "border-b border-transparent",
-			)}
-		>
-			<div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+		<header className="sticky top-0 z-[100] w-full px-3 pt-3 pointer-events-none">
+			<div className="pointer-events-auto mx-auto flex h-12 max-w-4xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/85 pl-4 pr-2 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl">
 				<Link
 					href="/"
 					className="shrink-0 whitespace-nowrap rounded-full text-[0.9375rem] font-medium tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

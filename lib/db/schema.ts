@@ -28,6 +28,9 @@ const timestamps = {
 export const admins = pgTable("admins", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
+  name: text("name").notNull().default(""),
+  /** owner: everything. manager: content, messages and bookings only. */
+  role: text("role").notNull().default("owner"),
   passwordHash: text("password_hash").notNull(),
   ...timestamps,
 });
