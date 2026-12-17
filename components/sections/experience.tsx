@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { AnimatePresence, motion } from "framer-motion"
 import Image from "next/image"
@@ -26,13 +26,13 @@ function CompanyIcon({ company, href }: { company: string; href?: string }) {
 			className="size-4 rounded-sm object-contain"
 		/>
 	) : (
-		<span className="text-[10px] font-mono font-bold text-muted-foreground uppercase">
+		<span className="text-caption font-title font-bold text-foreground">
 			{company.charAt(0)}
 		</span>
 	)
 
 	const containerClass =
-		"size-7 bezel flex items-center justify-center bg-background/50 shrink-0 transition-colors duration-200"
+		"size-9 rounded-md border border-border bg-raised flex items-center justify-center shrink-0 transition-colors duration-200"
 
 	if (href) {
 		return (
@@ -40,7 +40,7 @@ function CompanyIcon({ company, href }: { company: string; href?: string }) {
 				href={href}
 				target="_blank"
 				rel="noopener noreferrer"
-				className={cn(containerClass, "hover:border-cyan-500/50")}
+				className={cn(containerClass, "hover:border-gold/60")}
 				onClick={(e) => e.stopPropagation()}
 			>
 				{content}
@@ -78,16 +78,17 @@ const ExperienceCard = React.memo(function ExperienceCard({
 		<div className={cn("flex gap-4 group/card py-1", isPending && "opacity-80")}>
 			<div className="flex flex-col items-center">
 				<CompanyIcon company={company} href={companyHref} />
-				{!isLast && <div className="w-px bg-border/40 flex-1 min-h-[1.5rem] mt-2" />}
+				{!isLast && <div className="w-px bg-border flex-1 min-h-[1.5rem] mt-2" aria-hidden="true" />}
 			</div>
 
 			<div className="flex-1 flex flex-col min-w-0">
 				<button
 					type="button"
 					disabled={!hasBullets}
+					aria-expanded={hasBullets ? isOpen : undefined}
 					className={cn(
-						"flex flex-col gap-1 text-left w-full transition-opacity pb-2 outline-none", 
-						hasBullets ? "cursor-pointer hover:opacity-80" : "cursor-default"
+						"group/btn -mx-2 -mt-1 mb-1 flex w-[calc(100%+1rem)] flex-col gap-0.5 rounded-md px-2 py-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+						hasBullets ? "cursor-pointer hover:bg-raised" : "cursor-default",
 					)}
 					onClick={(e) => {
 						if (!hasBullets) return
@@ -98,17 +99,21 @@ const ExperienceCard = React.memo(function ExperienceCard({
 						})
 					}}
 				>
-					<div className="flex items-center gap-2 font-mono text-[9px] text-cyan-500 uppercase tracking-[0.2em]">
-						<span className="opacity-70">[ENTRY_POINT]</span>
-						<span>{year}</span>
-					</div>
 					<div className="flex items-baseline justify-between gap-4">
-						<h3 className="text-item-title font-bold text-foreground truncate">
-							{company}
-						</h3>
-						<span className="text-[10px] font-mono text-muted-foreground uppercase shrink-0">
-							{role}
-						</span>
+						<h3 className="text-item-title font-title font-semibold text-foreground">{company}</h3>
+						<span className="font-mono text-small text-muted-foreground shrink-0 tabular-nums">{year}</span>
+					</div>
+					<div className="flex items-center justify-between gap-4">
+						<span className="text-caption font-sans text-muted-foreground">{role}</span>
+						{hasBullets && (
+							<HugeiconsIcon
+								icon={ArrowDown01Icon}
+								size={16}
+								strokeWidth={2}
+								aria-hidden="true"
+								className={cn("shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")}
+							/>
+						)}
 					</div>
 				</button>
 
@@ -121,15 +126,13 @@ const ExperienceCard = React.memo(function ExperienceCard({
 							transition={{ duration: 0.15, ease: [0.33, 1, 0.68, 1] }}
 							className="overflow-hidden"
 						>
-							<ul className="mt-1 mb-4 space-y-1.5 bezel bg-accent/5 p-3">
+							<ul className="mt-1 mb-4 space-y-2 rounded-md border border-border bg-card p-3.5">
 								{bullets?.map((bullet: string, i: number) => (
 									<li
 										key={`${bullet.slice(0, 30)}-${i}`}
-										className="text-caption text-muted-foreground leading-relaxed flex gap-3"
+										className="text-caption font-sans text-muted-foreground flex gap-3"
 									>
-										<span className="text-cyan-500 font-mono text-[10px] mt-0.5 opacity-50">
-											→
-										</span>
+										<span className="mt-[0.55em] size-1 shrink-0 rounded-full bg-gold" aria-hidden="true" />
 										{bullet}
 									</li>
 								))}
@@ -142,23 +145,26 @@ const ExperienceCard = React.memo(function ExperienceCard({
 	)
 })
 
+/** Sort key from the start of a range like "06/2024 - 08/2024" or "2023 - Present". */
+function startKey(range: string): number {
+	const start = range.split(/\s+-\s+/)[0] ?? ""
+	const match = start.match(/(?:(\d{1,2})\/)?(\d{4})/)
+	if (!match) return 0
+	return Number(match[2]) * 100 + Number(match[1] ?? 0)
+}
+
 interface ExperienceProps {
 	experiences: ExperienceEntry[]
 }
 
 export function Experience({ experiences: entries }: ExperienceProps) {
 	const experiences = React.useMemo(() => {
-		return [...entries].sort((a, b) => {
-			const ay = Number(a.year.split(" - ")[0])
-			const by = Number(b.year.split(" - ")[0])
-			if (Number.isFinite(ay) && Number.isFinite(by)) return by - ay
-			return b.year.localeCompare(a.year)
-		})
+		return [...entries].sort((a, b) => startKey(b.year) - startKey(a.year))
 	}, [entries])
 
 	return (
 		<SectionGrid>
-			<SectionTitle>Experience_Chronology</SectionTitle>
+			<SectionTitle>Experience</SectionTitle>
 			<SectionContent>
 				<div className="flex flex-col">
 					{experiences.map((experience, index: number) => (

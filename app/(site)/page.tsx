@@ -28,7 +28,7 @@ export default async function Home() {
 	])
 
 	return (
-		<div className="px-6 md:px-10 space-y-4 md:space-y-6">
+		<div className="px-4 sm:px-6 md:px-10 space-y-8 md:space-y-12">
 			<Header name={siteConfig.name} title={siteConfig.title} isActive={true} links={siteConfig.links} />
 			<About
 				email={siteConfig.links.email}

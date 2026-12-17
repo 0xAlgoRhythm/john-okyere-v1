@@ -58,7 +58,7 @@ export const defaultSiteSettings: SiteSettings = {
   links: { ...siteConfig.links },
   about: {
     bio: "I design and build **AI-powered** and **on-chain systems** that solve real-world problems, with a focus on performance and scalability.",
-    highlightLabel: "PREVIOUS_ENGAGEMENT: CREDAXIS",
+    highlightLabel: "Previously at CredAxis",
     highlightQuote:
       "Built and shipped cloud and blockchain solutions across multiple domains.",
   },

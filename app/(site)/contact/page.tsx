@@ -21,16 +21,16 @@ export default async function ContactPage() {
   const { links } = await getSiteSettings();
   const socials: ContactSocial[] = (
     [
-      ["GITHUB", links.github],
-      ["X_TWITTER", links.twitter],
-      ["LINKEDIN", links.linkedin],
+      ["GitHub", links.github],
+      ["X", links.twitter],
+      ["LinkedIn", links.linkedin],
     ] as const
   )
     .filter(([, href]) => Boolean(href))
     .map(([label, href]) => ({
       label,
       href,
-      value: label === "X_TWITTER" ? `@${handleFrom(href)}` : handleFrom(href),
+      value: label === "X" ? `@${handleFrom(href)}` : handleFrom(href),
     }));
   return <ContactConsole socials={socials} />;
 }

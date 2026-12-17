@@ -3,6 +3,7 @@ import { Calendar03Icon, Mail01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type React from "react"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
+import { Button } from "@/components/ui/button"
 import { SectionContent, SectionGrid } from "@/components/ui/section-grid"
 
 interface AboutProps {
@@ -33,68 +34,42 @@ export function About({ email, calUrl, name, bio, highlightLabel, highlightQuote
 		<SectionGrid className="pt-0 pb-2">
 			<SectionContent className="space-y-6">
 				<div className="flex flex-col gap-6">
-					<div className="text-[15px] text-muted-foreground text-pretty space-y-4 max-w-2xl leading-relaxed">
+					<div className="text-body text-muted-foreground text-pretty space-y-4 max-w-[62ch]">
 						<p>{renderBio(bio)}</p>
 
-						<div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2">
-							{/* Cal.com booking modal — opens inline calendar picker on click */}
+						<div className="flex flex-wrap items-center gap-3 pt-2">
+							{/* Cal.com booking modal: opens an inline calendar picker */}
 							<CalBookingModal
 								calUrl={calUrl}
 								name={name}
 								trigger={
-									<button
-										type="button"
-										id="book-call-trigger"
-										className="group flex items-center gap-2 text-[11px] font-mono font-bold text-foreground hover:text-cyan-500 transition-all duration-300 cursor-pointer"
-									>
-										<div className="size-5 bezel flex items-center justify-center bg-accent/5 group-hover:bg-cyan-500/10 group-hover:border-cyan-500/50 transition-all">
-											<HugeiconsIcon
-												icon={Calendar03Icon}
-												size={12}
-												strokeWidth={2}
-												className="text-muted-foreground group-hover:text-cyan-500"
-												aria-hidden="true"
-											/>
-										</div>
-										<span className="border-b border-border group-hover:border-cyan-500/50 uppercase tracking-widest">
-											Book_Call
-										</span>
-									</button>
+									<Button type="button" size="lg" id="book-call-trigger">
+										<HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={2} aria-hidden="true" />
+										Book a call
+									</Button>
 								}
 							/>
-
-							<a
-								href={email}
-								className="group flex items-center gap-2 text-[11px] font-mono font-bold text-foreground hover:text-emerald-500 transition-all duration-300"
-							>
-								<div className="size-5 bezel flex items-center justify-center bg-accent/5 group-hover:bg-emerald-500/10 group-hover:border-emerald-500/50 transition-all">
-									<HugeiconsIcon
-										icon={Mail01Icon}
-										size={12}
-										strokeWidth={2}
-										className="text-muted-foreground group-hover:text-emerald-500"
-										aria-hidden="true"
-									/>
-								</div>
-								<span className="border-b border-border group-hover:border-emerald-500/50 uppercase tracking-widest">
-									Send_Email
-								</span>
-							</a>
+							<Button asChild variant="outline" size="lg">
+								<a href={email}>
+									<HugeiconsIcon icon={Mail01Icon} size={18} strokeWidth={2} aria-hidden="true" />
+									Email me
+								</a>
+							</Button>
 						</div>
 					</div>
 
 					{highlightLabel && (
-						<div className="bezel bg-accent/5 p-3 max-w-xl">
-							<div className="flex items-center gap-2 mb-1.5 font-mono text-[9px] text-cyan-500">
-								<span className="animate-pulse">●</span>
+						<figure className="relative max-w-xl rounded-lg border border-border bg-card/80 py-3.5 pl-5 pr-4 before:absolute before:inset-y-3 before:left-0 before:w-[3px] before:rounded-full before:bg-gold">
+							<figcaption className="flex items-center gap-2 mb-1 text-caption text-sea">
+								<span className="size-1.5 rounded-full bg-sea" aria-hidden="true" />
 								<span>{highlightLabel}</span>
-							</div>
+							</figcaption>
 							{highlightQuote && (
-								<p className="text-[12px] leading-relaxed italic text-muted-foreground">
+								<blockquote className="text-body text-foreground/85 text-pretty">
 									&ldquo;{highlightQuote}&rdquo;
-								</p>
+								</blockquote>
 							)}
-						</div>
+						</figure>
 					)}
 				</div>
 			</SectionContent>

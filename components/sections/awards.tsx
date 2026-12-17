@@ -1,4 +1,3 @@
-import React from "react"
 import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Award } from "@/lib/content/queries"
@@ -18,67 +17,51 @@ export function Awards({ awards }: AwardsProps) {
 
 	return (
 		<SectionGrid>
-			<SectionTitle>Recognition_Archive</SectionTitle>
+			<SectionTitle>Awards</SectionTitle>
 			<SectionContent>
-				<div className="flex flex-col bezel bg-cyan-500/[0.02] divide-y divide-border/40">
+				<ul className="overflow-hidden rounded-lg border border-border bg-card divide-y divide-border">
 					{sortedAwards.map((award) => {
-						const isFirst = award.sort === 1
+						const isTop = award.sort === 1
+						const title = (
+							<h3 className="text-item-title font-title font-medium text-foreground text-pretty">{award.title}</h3>
+						)
 						return (
-							<div
+							<li
 								key={`${award.year}-${award.title}`}
-								className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 transition-colors ${
-									isFirst
-										? "hover:bg-amber-500/[0.04] animate-gold-pulse"
-										: "hover:bg-cyan-500/[0.03]"
-								}`}
+								className={`flex flex-col gap-1 p-4 transition-colors hover:bg-raised ${isTop ? "bg-gold/[0.06]" : ""}`}
 							>
-								<div className="flex flex-col gap-1">
-									<div className={`flex items-center gap-2 font-mono text-[9px] uppercase tracking-widest ${isFirst ? "text-amber-400" : "text-cyan-500"}`}>
-										{isFirst ? (
-											<>
-												<span className="opacity-60">[GOLD]</span>
-												<span className="size-1.5 rounded-full bg-amber-400 animate-pulse" />
-											</>
-										) : (
-											<span className="opacity-50">[AWARD]</span>
-										)}
-										<span>{award.year}</span>
-									</div>
-									{award.href ? (
-										<a
-											href={award.href}
-											target="_blank"
-											rel="noopener noreferrer"
-											className="group flex items-center gap-2"
-										>
-											<h3 className={`text-item-title font-bold transition-colors ${
-												isFirst
-													? "text-amber-300 group-hover:text-amber-200"
-													: "text-foreground group-hover:text-cyan-500"
-											}`}>
-												{award.title}
-											</h3>
-											<HugeiconsIcon
-												icon={ArrowUpRight03Icon}
-												size={12}
-												className={`transition-transform group-hover:-translate-y-0.5 ${
-													isFirst ? "text-amber-400/60 group-hover:text-amber-300" : "text-muted-foreground group-hover:text-cyan-500"
-												}`}
-											/>
-										</a>
-									) : (
-										<h3 className={`text-item-title font-bold ${isFirst ? "text-amber-300" : "text-foreground"}`}>
-											{award.title}
-										</h3>
+								<div className="flex items-center gap-2 text-small text-muted-foreground">
+									<span>{award.year}</span>
+									{isTop && (
+										<span className="rounded-full bg-gold px-2 py-0.5 font-semibold text-primary-foreground">Winner</span>
 									)}
 								</div>
-								<p className={`text-caption italic text-[11px] font-mono ${isFirst ? "text-amber-400/70" : "text-muted-foreground"}`}>
-									{award.description}
-								</p>
-							</div>
+								{award.href ? (
+									<a
+										href={award.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="group inline-flex items-center gap-2 self-start rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									>
+										{title}
+										<HugeiconsIcon
+											icon={ArrowUpRight03Icon}
+											size={16}
+											strokeWidth={2}
+											aria-hidden="true"
+											className="shrink-0 text-muted-foreground transition-[color,transform] group-hover:text-gold group-hover:-translate-y-0.5"
+										/>
+									</a>
+								) : (
+									title
+								)}
+								{award.description && (
+									<p className="text-caption font-sans text-muted-foreground">{award.description}</p>
+								)}
+							</li>
 						)
 					})}
-				</div>
+				</ul>
 			</SectionContent>
 		</SectionGrid>
 	);

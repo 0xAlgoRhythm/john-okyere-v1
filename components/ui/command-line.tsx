@@ -57,30 +57,22 @@ export function CommandLine() {
 
 	return (
 		<div className="relative">
-			<div 
-				className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground/60 transition-all duration-300"
-				onClick={() => inputRef.current?.focus()}
-			>
-				<span className="text-cyan-500 font-bold shrink-0 animate-pulse">$</span>
-				<div className="relative flex items-center">
-					<input
-						ref={inputRef}
-						type="text"
-						onKeyDown={handleKeyDown}
-						onFocus={() => setIsFocused(true)}
-						onBlur={() => setIsFocused(false)}
-						placeholder={isFocused ? "" : "type_command..."}
-						className="bg-transparent border-none outline-none text-foreground w-32 sm:w-48 placeholder:text-muted-foreground/20 placeholder:italic"
-						spellCheck={false}
-						autoComplete="off"
-					/>
-					{isFocused && (
-						<span className="absolute left-0 w-1.5 h-3.5 bg-cyan-500/50 animate-caret-blink pointer-events-none opacity-0 group-focus-within:opacity-100" 
-							style={{ display: inputRef.current?.value ? 'none' : 'block' }}
-						/>
-					)}
-				</div>
-			</div>
+			<label className="flex h-10 items-center gap-2 rounded-md border border-border bg-card/70 px-3 font-mono text-sm text-muted-foreground transition-colors focus-within:border-gold/60 focus-within:bg-card">
+				<span className="text-gold font-bold shrink-0" aria-hidden="true">$</span>
+				<span className="sr-only">Terminal command</span>
+				<input
+					ref={inputRef}
+					type="text"
+					onKeyDown={handleKeyDown}
+					onFocus={() => setIsFocused(true)}
+					onBlur={() => setIsFocused(false)}
+					placeholder={isFocused ? "" : "try help, ls or cd work"}
+					className="min-w-0 flex-1 bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground/60"
+					spellCheck={false}
+					autoComplete="off"
+				/>
+				<kbd className="hidden sm:inline text-small text-muted-foreground/70">enter</kbd>
+			</label>
 
 			<AnimatePresence>
 				{result && (
@@ -89,9 +81,9 @@ export function CommandLine() {
 						animate={{ opacity: 1, y: 0 }}
 						exit={{ opacity: 0, y: 5 }}
 						className={cn(
-							"absolute top-full left-0 mt-2 p-2 bezel border text-[9px] font-mono z-[200] max-w-[min(240px,80vw)] break-words",
+							"absolute top-full left-0 mt-2 rounded-md border px-3 py-2 text-small z-[200] max-w-[min(320px,85vw)] break-words",
 							result.type === "success" && "bg-emerald-500/10 border-emerald-500/30 text-emerald-500",
-							result.type === "error" && "bg-red-500/10 border-red-500/30 text-red-500",
+							result.type === "error" && "bg-destructive/10 border-destructive/30 text-destructive",
 							result.type === "info" && "bg-cyan-500/10 border-cyan-500/30 text-cyan-500"
 						)}
 					>

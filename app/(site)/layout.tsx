@@ -58,13 +58,11 @@ export default async function SiteLayout({
 				}}
 			/>
 			<SystemLoader />
-			<div className="scanline-effect" />
-			<div className="vignette" />
 			<MouseGlow />
 			<ClientDither />
 			<Menu links={siteConfig.links} />
 			<ShellProvider />
-			<div className="max-w-[52rem] mx-auto min-h-screen border-x border-border/40 bg-background/50 relative shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] dark:shadow-[0_0_50px_-12px_rgba(0,0,0,0.5)]">
+			<div className="relative mx-auto min-h-screen max-w-[52rem] border-x border-border bg-background/[0.94] shadow-[0_0_80px_-20px_rgb(0_0_0/0.45)]">
 				<SystemBar />
 				<main className="w-full flex-1 pt-4 pb-4 sm:pt-6 sm:pb-6">{children}</main>
 				<Footer links={siteConfig.links} />

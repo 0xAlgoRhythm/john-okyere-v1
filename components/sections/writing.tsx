@@ -5,7 +5,7 @@ import { ArrowUpRight03Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { Writing as WritingEntry } from "@/lib/content/queries"
 import Link from "next/link"
-import { SectionGrid, SectionTitle, SectionContent } from "@/components/ui/section-grid"
+import { SectionContent, SectionGrid, SectionLink, SectionTitle } from "@/components/ui/section-grid"
 
 function formatDate(date: Date): string {
 	return Intl.DateTimeFormat("en-US", {
@@ -30,52 +30,30 @@ export function Writing({ posts }: WritingProps) {
 
 	return (
 		<SectionGrid>
-			<SectionTitle
-				action={
-					<Link
-						href="/writing"
-						className="text-[10px] font-mono text-muted-foreground hover:text-emerald-500 uppercase tracking-widest transition-colors flex items-center gap-1.5 group font-normal"
-					>
-						<span>Full_Database</span>
-						<HugeiconsIcon icon={ArrowUpRight03Icon} size={12} className="group-hover:-translate-y-0.5 transition-transform" />
-					</Link>
-				}
-			>
-				Transmission_Buffer
-			</SectionTitle>
+			<SectionTitle action={<SectionLink href="/writing">All posts</SectionLink>}>Writing</SectionTitle>
 			<SectionContent>
-				<div className="flex flex-col bezel bg-emerald-500/[0.02] divide-y divide-border/40">
+				<ul className="overflow-hidden rounded-lg border border-border bg-card divide-y divide-border">
 					{recentPosts.map((post) => (
-						<Link
-							key={post.slug}
-							href={`/writing/${post.slug}`}
-							className="group flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 hover:bg-emerald-500/[0.04] hover:translate-x-0.5 transition-all duration-200"
-						>
-							<div className="flex items-center gap-4">
-								<span className="hidden sm:block font-mono text-[10px] text-muted-foreground opacity-30">
-									FILE_ID: {post.slug.slice(0, 4).toUpperCase()}
-								</span>
-								<h3 className="text-item-title font-bold text-foreground group-hover:text-emerald-500 transition-colors">
-									{post.title}
-								</h3>
-							</div>
-							<div className="flex items-center gap-4">
-								<div className="flex-1 sm:hidden border-b border-dashed border-border/30" />
-								{/* Date as a boxed pill */}
-								<div className="flex items-center gap-1 font-mono text-[9px] text-muted-foreground bezel px-1.5 py-0.5 bg-background/50">
-									<span className="opacity-40">[</span>
+						<li key={post.slug}>
+							<Link
+								href={`/writing/${post.slug}`}
+								className="group flex items-baseline justify-between gap-4 px-4 py-3 transition-colors hover:bg-raised focus-visible:outline-none focus-visible:bg-raised"
+							>
+								<h3 className="text-item-title font-title font-medium text-foreground">{post.title}</h3>
+								<span className="flex shrink-0 items-center gap-2 font-mono text-small text-muted-foreground tabular-nums">
 									<time dateTime={post.date}>{formatDate(new Date(post.date))}</time>
-									<span className="opacity-40">]</span>
-								</div>
-								<HugeiconsIcon
-									icon={ArrowUpRight03Icon}
-									size={12}
-									className="text-muted-foreground group-hover:text-emerald-500 transition-transform group-hover:-translate-y-0.5 shrink-0"
-								/>
-							</div>
-						</Link>
+									<HugeiconsIcon
+										icon={ArrowUpRight03Icon}
+										size={14}
+										strokeWidth={2}
+										aria-hidden="true"
+										className="transition-[color,transform] group-hover:text-gold group-hover:-translate-y-0.5"
+									/>
+								</span>
+							</Link>
+						</li>
 					))}
-				</div>
+				</ul>
 			</SectionContent>
 		</SectionGrid>
 	)

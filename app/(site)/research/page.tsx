@@ -23,12 +23,12 @@ export default async function ResearchPage() {
 		<div className="px-6 md:px-10 py-6 md:py-8">
 			<section className="pb-10 border-b border-border/40 mb-10">
 				<div className="flex items-center justify-between mb-8">
-					<SubPageNav path={[{ label: "RESEARCH" }]} />
+					<SubPageNav path={[{ label: "Research" }]} />
 				</div>
 				
 				<div className="space-y-3">
 					<h1 className="text-heading md:text-[42px] font-bold tracking-tight text-foreground">
-						Research_Archive
+						Research
 					</h1>
 					<p className="text-body text-muted-foreground max-w-xl font-mono">
 						&gt; Publications, preprints, and reviews on cryptographic frameworks, zero-knowledge proofs, and digital identity structures.
@@ -37,14 +37,14 @@ export default async function ResearchPage() {
 			</section>
 
 			<div className="space-y-4 pb-16">
-				<div className="bezel bg-accent/5 divide-y divide-border/20">
+				<div className="rounded-md border border-border bg-accent/5 divide-y divide-border/20">
 					{sortedResearch.map((paper, index: number) => (
 						<div
 							key={paper.slug}
 							className="group flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 hover:bg-cyan-500/[0.04] transition-all duration-300"
 						>
 							<div className="flex-1 flex items-start gap-4 md:gap-6 min-w-0">
-								<span className="font-mono text-[10px] text-muted-foreground opacity-30 pt-1">
+								<span className="font-mono text-small text-muted-foreground opacity-30 pt-1">
 									#{index.toString().padStart(3, "0")}
 								</span>
 								<div className="space-y-2 min-w-0">
@@ -57,12 +57,12 @@ export default async function ResearchPage() {
 										{paper.summary}
 									</p>
 									<div className="flex flex-wrap items-center gap-2 pt-1">
-										<div className="flex items-center gap-2 font-mono text-[9px] text-muted-foreground bg-background/50 px-1.5 py-0.5 bezel">
+										<div className="flex items-center gap-2 font-mono text-small text-muted-foreground bg-background/50 px-1.5 py-0.5 rounded-md border border-border">
 											<span className="opacity-40">TIMESTAMP:</span>
 											<time dateTime={paper.date}>{formatDate(new Date(paper.date))}</time>
 										</div>
 										{paper.tags && paper.tags.map((tag: string) => (
-											<span key={tag} className="px-1.5 py-0.5 bezel bg-accent/5 text-[9px] font-mono text-cyan-500">
+											<span key={tag} className="px-1.5 py-0.5 rounded-md border border-border bg-accent/5 text-small font-mono text-cyan-500">
 												#{tag.toUpperCase()}
 											</span>
 										))}
@@ -76,7 +76,7 @@ export default async function ResearchPage() {
 										href={paper.pdf}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="bezel px-3 py-1.5 bg-background/50 text-[10px] font-mono font-bold text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all flex items-center gap-1.5"
+										className="rounded-md border border-border px-3 py-1.5 bg-background/50 text-small font-mono font-bold text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all flex items-center gap-1.5"
 									>
 										<HugeiconsIcon icon={FileDownloadIcon} size={12} />
 										<span>PDF</span>
@@ -87,7 +87,7 @@ export default async function ResearchPage() {
 										href={paper.scholarUrl}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="bezel px-3 py-1.5 bg-background/50 text-[10px] font-mono font-bold text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all flex items-center gap-1.5"
+										className="rounded-md border border-border px-3 py-1.5 bg-background/50 text-small font-mono font-bold text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all flex items-center gap-1.5"
 									>
 										<span>SCHOLAR</span>
 									</a>
@@ -97,7 +97,7 @@ export default async function ResearchPage() {
 										href={paper.url}
 										target="_blank"
 										rel="noopener noreferrer"
-										className="bezel px-3 py-1.5 bg-background/50 text-[10px] font-mono font-bold text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all flex items-center gap-1.5"
+										className="rounded-md border border-border px-3 py-1.5 bg-background/50 text-small font-mono font-bold text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all flex items-center gap-1.5"
 									>
 										<HugeiconsIcon icon={Link01Icon} size={12} />
 										<span>SSRN</span>
@@ -105,7 +105,7 @@ export default async function ResearchPage() {
 								)}
 								<Link
 									href={`/research/${paper.slug}`}
-									className="bezel p-1.5 bg-background/50 text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all"
+									className="rounded-md border border-border p-1.5 bg-background/50 text-muted-foreground hover:text-cyan-500 hover:border-cyan-500/50 transition-all"
 									title="View paper details and review"
 								>
 									<HugeiconsIcon icon={ArrowUpRight03Icon} size={12} className="group-hover:-translate-y-0.5 transition-transform" />
@@ -116,8 +116,8 @@ export default async function ResearchPage() {
 				</div>
 
 				{sortedResearch.length === 0 && (
-					<div className="bezel p-12 text-center text-muted-foreground font-mono">
-						<p>QUERY_EMPTY: No research papers or preprints found in database.</p>
+					<div className="rounded-md border border-border p-12 text-center text-muted-foreground font-mono">
+						<p>No research published yet.</p>
 					</div>
 				)}
 			</div>
