@@ -76,11 +76,14 @@ interface ArticleInput {
 	date?: string | null
 	image?: string | null
 	tags?: string[] | null
+	/** Language the text is shown in; its URL gets the matching prefix. */
+	lang?: Locale
 }
 
-/** Articles, papers and projects are written in English, so they always point at the English URL. */
+/** An article, paper or project, in the language it is shown in. */
 export function articleSchema(site: SiteSettings, input: ArticleInput): Json {
-	const url = absoluteUrl(site, input.path)
+	const lang = input.lang ?? "en"
+	const url = absoluteUrl(site, localizePath(lang, input.path))
 	const date = input.date && !Number.isNaN(new Date(input.date).getTime()) ? input.date : undefined
 	return {
 		"@context": "https://schema.org",
@@ -89,7 +92,7 @@ export function articleSchema(site: SiteSettings, input: ArticleInput): Json {
 		description: input.description || undefined,
 		url,
 		mainEntityOfPage: url,
-		inLanguage: "en",
+		inLanguage: LOCALE_INFO[lang].htmlLang,
 		datePublished: date,
 		image: input.image ? absoluteUrl(site, input.image) : undefined,
 		keywords: input.tags?.length ? input.tags.join(", ") : undefined,

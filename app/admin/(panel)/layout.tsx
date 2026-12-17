@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/session";
 import { collectionKeys, collections } from "@/lib/content/collections";
 
+// Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
+export const maxDuration = 300;
+
 // Admin pages always read fresh data and depend on the session cookie
 export const dynamic = "force-dynamic";
 

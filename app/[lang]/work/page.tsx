@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function WorkPage(): Promise<React.JSX.Element> {
 	const { t, locale } = await getI18n()
-	const [site, works] = await Promise.all([getSiteSettings(locale), getWorks()])
+	const [site, works] = await Promise.all([getSiteSettings(locale), getWorks(locale)])
 	const projects = [...works].filter((p) => p.featured).sort((a, b) => a.sort - b.sort)
 
 	return (

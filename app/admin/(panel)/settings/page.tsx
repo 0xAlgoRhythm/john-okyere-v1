@@ -12,6 +12,9 @@ import {
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 
+// Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {

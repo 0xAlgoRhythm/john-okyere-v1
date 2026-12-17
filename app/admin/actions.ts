@@ -51,6 +51,14 @@ import {
 import { tables } from "@/lib/content/tables";
 import { isLocale } from "@/lib/i18n/config";
 import { indexNowUrls, submitToIndexNow } from "@/lib/seo/indexnow";
+import {
+  deleteEntryTranslations,
+  translateAboutPage,
+  translateEntry,
+  translateQuietly,
+  translatePending,
+  translateSiteText,
+} from "@/lib/translate/service";
 import { getDb } from "@/lib/db";
 import { admins, media, settings } from "@/lib/db/schema";
 
@@ -63,15 +71,22 @@ function revalidateSite(): void {
 const SHARED_PAGES = ["/", "/about", "/work", "/writing", "/research", "/contact"];
 
 /**
- * After the response is sent, tells IndexNow search engines which pages changed
- * (production only; see lib/seo/indexnow.ts).
+ * After the response is sent: first runs `translate` (automatic Portuguese and
+ * Spanish, see lib/translate/service.ts), then tells IndexNow search engines
+ * which pages changed (production only; see lib/seo/indexnow.ts).
  */
-function announceChanges(paths: string[], englishOnly: string[] = []): void {
+function announceChanges(
+  paths: string[],
+  englishOnly: string[] = [],
+  translate?: () => Promise<void>,
+): void {
   after(async () => {
+    if (translate) await translateQuietly(translate);
     const site = await getSiteSettings();
     await submitToIndexNow(site.url, [
       ...indexNowUrls(site.url, paths),
-      ...indexNowUrls(site.url, englishOnly, false),
+      // Translated detail pages exist in every language once the translation is stored
+      ...indexNowUrls(site.url, englishOnly, Boolean(translate)),
     ]);
   });
 }
@@ -228,9 +243,11 @@ export async function saveEntry(
   const slugValue = typeof data.slug === "string" ? data.slug : "";
   const detail = slugValue && def.publicPath ? def.publicPath(slugValue) : null;
   const listing = detail ? detail.slice(0, detail.lastIndexOf("/")) || "/" : null;
+  const entryId = savedId;
   announceChanges(
     listing ? ["/", listing] : ["/"],
     detail && data.draft !== true ? [detail] : [],
+    entryId ? () => translateEntry(collection, entryId) : undefined,
   );
   redirect(`/admin/${collection}/${savedId}?saved=1`);
 }
@@ -245,6 +262,7 @@ export async function deleteEntry(
   const db = await getDb();
   const table = tables[collection];
   await db.delete(table).where(eq(table.id, id));
+  await deleteEntryTranslations(collection, id);
   revalidateSite();
   redirect(`/admin/${collection}?deleted=1`);
 }
@@ -298,7 +316,10 @@ export async function saveSettings(
       set: { value: parsed.data, updatedAt: new Date() },
     });
   revalidateSite();
-  announceChanges(SHARED_PAGES);
+  announceChanges(SHARED_PAGES, [], async () => {
+    await translateSiteText("pt");
+    await translateSiteText("es");
+  });
   return { success: "Settings saved." };
 }
 
@@ -369,7 +390,16 @@ export async function saveAboutPage(
       set: { value: parsed.data, updatedAt: new Date() },
     });
   revalidateSite();
-  announceChanges(["/about"]);
+  announceChanges(
+    ["/about"],
+    [],
+    lang === "en"
+      ? async () => {
+          await translateAboutPage("pt");
+          await translateAboutPage("es");
+        }
+      : undefined,
+  );
   return { success: "About page saved." };
 }
 
@@ -456,4 +486,28 @@ export async function deleteMedia(id: string): Promise<void> {
   }
   await db.delete(media).where(eq(media.id, id));
   revalidatePath("/admin/media");
+}
+
+/**
+ * "Translate now" on /admin/translations: works through everything not yet
+ * translated (or changed since) for up to about four minutes per click.
+ */
+export async function runTranslations(
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const result = await translatePending(Date.now() + 240_000);
+  revalidatePath("/admin/translations");
+  if (result.error && result.translated === 0)
+    return { error: `Nothing was translated: ${result.error}` };
+  const done = `Translated ${result.translated} item${result.translated === 1 ? "" : "s"}.`;
+  if (result.error)
+    return { error: `${done} Stopped early: ${result.error}. Click again in a minute to continue.` };
+  return {
+    success:
+      result.remaining > 0
+        ? `${done} ${result.remaining} left: click again to continue.`
+        : `${done} Everything is translated.`,
+  };
 }

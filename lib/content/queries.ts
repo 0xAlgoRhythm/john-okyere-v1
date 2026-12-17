@@ -2,8 +2,16 @@ import "server-only";
 import { type AboutPage, aboutPageKey, resolveAboutPage } from "@/lib/content/about-page";
 import { defaultAboutPageTranslations } from "@/lib/content/about-page-translations";
 import { applySiteText, resolveSiteText, siteTextKey } from "@/lib/content/site-text";
-import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/config";
-import { asc, eq } from "drizzle-orm";
+import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/config";
+import type { CollectionKey } from "@/lib/content/collections";
+import {
+  applyEntryTranslation,
+  flattenEntry,
+  isComplete,
+  parseStoredTranslation,
+  type StoredTranslation,
+} from "@/lib/translate/core";
+import { asc, eq, like } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import {
   resolveSiteSettings,
@@ -31,6 +39,9 @@ export const CONTENT_TAG = "content";
 
 type Public<T> = Omit<T, "createdAt" | "updatedAt" | "draft">;
 
+/** An entry in the language it is shown in: `lang` is the requested language when a full translation exists, else "en". */
+export type Localized<T> = T & { lang: Locale };
+
 export type Work = Public<typeof works.$inferSelect>;
 export type Writing = Public<typeof writings.$inferSelect>;
 export type Research = Public<typeof research.$inferSelect>;
@@ -55,24 +66,24 @@ function byDateDesc<T extends { date: string }>(a: T, b: T): number {
   return new Date(b.date).getTime() - new Date(a.date).getTime();
 }
 
-export const getWorks = cached("works", async (): Promise<Work[]> => {
+const rawWorks = cached("works", async (): Promise<Work[]> => {
   const db = await getDb();
   return strip(
     await db.select().from(works).orderBy(asc(works.sort), asc(works.title)),
   );
 });
 
-export const getWritings = cached("writings", async (): Promise<Writing[]> => {
+const rawWritings = cached("writings", async (): Promise<Writing[]> => {
   const db = await getDb();
   return strip(await db.select().from(writings)).sort(byDateDesc);
 });
 
-export const getResearch = cached("research", async (): Promise<Research[]> => {
+const rawResearch = cached("research", async (): Promise<Research[]> => {
   const db = await getDb();
   return strip(await db.select().from(research)).sort(byDateDesc);
 });
 
-export const getExperiences = cached(
+const rawExperiences = cached(
   "experiences",
   async (): Promise<Experience[]> => {
     const db = await getDb();
@@ -80,12 +91,12 @@ export const getExperiences = cached(
   },
 );
 
-export const getAwards = cached("awards", async (): Promise<Award[]> => {
+const rawAwards = cached("awards", async (): Promise<Award[]> => {
   const db = await getDb();
   return strip(await db.select().from(awards).orderBy(asc(awards.sort)));
 });
 
-export const getHighlights = cached(
+const rawHighlights = cached(
   "highlights",
   async (): Promise<Highlight[]> => {
     const db = await getDb();
@@ -116,18 +127,94 @@ export async function getSiteSettings(locale: Locale = DEFAULT_LOCALE): Promise<
   return applySiteText(base, resolveSiteText(locale, await getStoredSetting(siteTextKey(locale))));
 }
 
-export async function getWork(slug: string): Promise<Work | undefined> {
-  return (await getWorks()).find((w) => w.slug === slug);
+/**
+ * Stored translations of one collection in one language, keyed by entry id.
+ * Rows are named tr:<collection>:<id>:<lang> (see lib/translate/service.ts).
+ */
+const getEntryTranslations = unstable_cache(
+  async (collection: CollectionKey, locale: Locale): Promise<Record<string, StoredTranslation>> => {
+    const db = await getDb();
+    const rows = await db
+      .select()
+      .from(settings)
+      .where(like(settings.key, `tr:${collection}:%:${locale}`));
+    const out: Record<string, StoredTranslation> = {};
+    for (const row of rows) {
+      const id = row.key.split(":")[2];
+      if (id) out[id] = parseStoredTranslation(row.value);
+    }
+    return out;
+  },
+  ["content", "entry-translations"],
+  { tags: [CONTENT_TAG] },
+);
+
+/** Puts in the translation of each entry that is fully translated; others stay English. */
+async function localize<T extends { id: string }>(
+  collection: CollectionKey,
+  rows: T[],
+  locale: Locale,
+): Promise<Localized<T>[]> {
+  if (locale === "en") return rows.map((row) => ({ ...row, lang: "en" as Locale }));
+  const translations = await getEntryTranslations(collection, locale);
+  return rows.map((row) => {
+    const stored = translations[row.id];
+    const source = flattenEntry(collection, row as Record<string, unknown>);
+    if (!stored || Object.keys(source).length === 0 || !isComplete(source, stored)) {
+      return { ...row, lang: "en" as Locale };
+    }
+    return { ...applyEntryTranslation(collection, row, stored.fields), lang: locale };
+  });
 }
 
-export async function getWriting(slug: string): Promise<Writing | undefined> {
-  return (await getWritings()).find((w) => w.slug === slug);
+/** The languages one entry can be read in (English plus every complete translation). */
+export async function entryLocales(
+  collection: CollectionKey,
+  entry: { id: string },
+): Promise<Locale[]> {
+  const source = flattenEntry(collection, entry as Record<string, unknown>);
+  const out: Locale[] = ["en"];
+  if (Object.keys(source).length === 0) return out;
+  for (const locale of LOCALES) {
+    if (locale === "en") continue;
+    const stored = (await getEntryTranslations(collection, locale))[entry.id];
+    if (stored && isComplete(source, stored)) out.push(locale);
+  }
+  return out;
+}
+
+export async function getWorks(locale: Locale = DEFAULT_LOCALE): Promise<Localized<Work>[]> {
+  return localize("works", await rawWorks(), locale);
+}
+export async function getWritings(locale: Locale = DEFAULT_LOCALE): Promise<Localized<Writing>[]> {
+  return localize("writings", await rawWritings(), locale);
+}
+export async function getResearch(locale: Locale = DEFAULT_LOCALE): Promise<Localized<Research>[]> {
+  return localize("research", await rawResearch(), locale);
+}
+export async function getExperiences(locale: Locale = DEFAULT_LOCALE): Promise<Localized<Experience>[]> {
+  return localize("experiences", await rawExperiences(), locale);
+}
+export async function getAwards(locale: Locale = DEFAULT_LOCALE): Promise<Localized<Award>[]> {
+  return localize("awards", await rawAwards(), locale);
+}
+export async function getHighlights(locale: Locale = DEFAULT_LOCALE): Promise<Localized<Highlight>[]> {
+  return localize("highlights", await rawHighlights(), locale);
+}
+
+export async function getWork(slug: string, locale: Locale = DEFAULT_LOCALE): Promise<Localized<Work> | undefined> {
+  return (await getWorks(locale)).find((w) => w.slug === slug);
+}
+
+export async function getWriting(slug: string, locale: Locale = DEFAULT_LOCALE): Promise<Localized<Writing> | undefined> {
+  return (await getWritings(locale)).find((w) => w.slug === slug);
 }
 
 export async function getResearchPaper(
   slug: string,
-): Promise<Research | undefined> {
-  return (await getResearch()).find((r) => r.slug === slug);
+  locale: Locale = DEFAULT_LOCALE,
+): Promise<Localized<Research> | undefined> {
+  return (await getResearch(locale)).find((r) => r.slug === slug);
 }
 
 /** /about page content in the requested language, with defaults filled in. */

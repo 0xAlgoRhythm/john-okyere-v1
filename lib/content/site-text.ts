@@ -101,3 +101,17 @@ export function applySiteText(settings: SiteSettings, text: SiteText): SiteSetti
 		},
 	}
 }
+
+/** The English words from the main settings row, in the same shape as a translation. */
+export function englishSiteText(site: SiteSettings): SiteText {
+	return {
+		title: site.title,
+		description: site.description,
+		location: site.about.location,
+		headline: site.about.headline,
+		availability: site.about.availability,
+		portraitCaption: site.about.portraitCaption,
+		bio: site.about.bio,
+		services: site.about.services,
+	}
+}
