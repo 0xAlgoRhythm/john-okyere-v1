@@ -10,6 +10,7 @@ const PAGES: { path: string; changeFrequency: "weekly" | "monthly"; priority: nu
 	{ path: "/work", changeFrequency: "weekly", priority: 0.9 },
 	{ path: "/writing", changeFrequency: "weekly", priority: 0.8 },
 	{ path: "/research", changeFrequency: "monthly", priority: 0.7 },
+	{ path: "/gallery", changeFrequency: "monthly", priority: 0.6 },
 	{ path: "/contact", changeFrequency: "monthly", priority: 0.7 },
 ]
 

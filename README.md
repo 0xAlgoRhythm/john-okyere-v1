@@ -43,6 +43,53 @@ without `BLOB_READ_WRITE_TOKEN` uploads go to `public/uploads/` (gitignored).
 Re-run `pnpm db:migrate` whenever `drizzle/` gains a new migration
 (`pnpm db:generate` creates one after editing `lib/db/schema.ts`).
 
+### Languages (English, Português, Español)
+
+- English lives at `/`; Portuguese at `/pt`, Spanish at `/es`. The visitor's
+  language choice (cookie) wins, otherwise their browser language decides.
+- Interface words: `lib/i18n/dictionaries/{en,pt,es}.ts`. Add a key to `en.ts` first;
+  the other two must match its shape or the build fails.
+- Admin content is written in English. On save, an AI provider translates it into
+  Portuguese and Spanish in the background. Choose the provider in
+  **Settings → Translation** (Gemini, ChatGPT or Claude) and paste its API key there.
+  Keys are write-only in the admin; only the last four characters are shown.
+  Environment variables `GEMINI_API_KEY`, `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`
+  take priority over keys saved in admin.
+- A page or entry shows a translation only when every field of it is translated.
+  Corrections made by hand are kept until the English text changes.
+- **Translate now** on `/admin/translations` catches up anything waiting.
+
+### Maintenance mode
+
+**Settings → Maintenance mode** puts every public page behind a "back soon" page
+(HTTP 503 with `Retry-After`, so search engines keep the pages indexed). The admin
+still shows the real site when you are signed in. It takes effect within about 10
+seconds on every server. It is off by default.
+
+### Contact messages and bookings
+
+- The contact form saves each message (**Messages** in admin) and emails it to
+  `hello@johnokyere.xyz` through **Resend** (`RESEND_API_KEY`). Replies go to the
+  sender. **Web3Forms** is kept as a backup; choose the sender in **Settings → Contact
+  messages**. The Resend domain must be verified (DNS records at your registrar).
+- Cal.com bookings arrive through a webhook at `/api/webhooks/cal` and appear under
+  **Bookings**. In Cal.com add a webhook for booking created, canceled and rescheduled,
+  pointing at `https://johnokyere.xyz/api/webhooks/cal`, and use the same secret as
+  `CAL_WEBHOOK_SECRET`. Requests without a valid signature are rejected.
+
+### Metrics and activity
+
+The **Overview** shows page views (7 and 30 days, per day, top pages, language),
+unread messages, upcoming calls and a log of recent saves, messages and bookings.
+Views are counted on the server without cookies, and bots are not counted.
+
+### Gallery
+
+`/gallery` shows event photos grouped by event. The photos live in `public/gallery/`
+(resized copies, about 3 MB in total) and the event list is `lib/gallery/events.ts`.
+To add an event: copy resized photos (about 1600 px wide) into `public/gallery/`, add
+an entry to `GALLERY_EVENTS`, then push. The first event is the featured one.
+
 ### Security notes
 
 - One admin account; password hashed with scrypt; sessions are random tokens stored

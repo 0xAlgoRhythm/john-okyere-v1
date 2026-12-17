@@ -44,6 +44,8 @@ app/
   [lang]/work|writing|research/   Listings + [slug] detail pages: translated when a complete
                           translation exists, else English with a note and an English canonical
   [lang]/contact/         ContactSection (also at the end of the home page)
+  [lang]/gallery/         Event photos (events from lib/gallery/events.ts, files in public/gallery)
+  api/webhooks/cal/       Cal.com booking webhook (HMAC-checked, stores rows in bookings)
   global-not-found.tsx    404 for URLs outside any language
   admin/layout.tsx        Separate root layout for the dashboard (English, noindex)
   admin/(panel)/          overview, [collection], about (?lang= tabs), translations, media, settings
@@ -88,6 +90,15 @@ tests/                    node:test suites (pnpm test)
   (+ `tr-src:` fingerprints). Getters in `queries.ts` take a locale and add `lang` to each row; an
   entry is shown translated only when every field is. Hand edits survive until the English changes.
 - Adding a translatable field: list it in `TRANSLATABLE` in `lib/translate/core.ts`.
+- AI providers: `lib/translate/providers.ts` (Gemini, OpenAI, Anthropic via plain fetch),
+  `lib/translate/ai.ts` (the one entry point), keys in settings row `translation-keys`.
+
+### Contact, bookings, metrics
+- `lib/contact/` (send.ts: Resend template and Web3Forms backup; config.ts: chosen sender),
+  `app/actions/contact.ts` (saves the message, then sends). Tables: `contact_messages`, `bookings`,
+  `page_views` (daily counts, written from the proxy with waitUntil), `activity` (log for Overview).
+- Migration `drizzle/0001_large_toro.sql` adds those four tables (additive). Apply it with
+  `pnpm db:migrate` against the target database before the code that uses them is deployed.
 
 ### Maintenance mode
 - Settings row `maintenance` ({ enabled, message }), switched in /admin/settings. `lib/maintenance.ts`
@@ -306,7 +317,7 @@ Media wrappers (image, video) must integrate with the global viewer pattern:
 - No `dangerouslySetInnerHTML` — MDX content is compiled at build time through a controlled pipeline
 - No `eval` or `new Function` — Three.js shaders are the only dynamic code and are already sandboxed
 - No hardcoded secrets or API keys. Env vars: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`, optional `GEMINI_API_KEY` / `GEMINI_MODEL` (see `.env.example`); locally use `.env.local`
-- The Gemini key saved in admin is write-only in the UI (only its last 4 characters are shown) and never read through `unstable_cache`
+- AI keys saved in admin are write-only in the UI (only the last 4 characters are shown) and never read through `unstable_cache`. Optional env vars: `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM`, `CAL_WEBHOOK_SECRET`.
 - External links: always `target="_blank" rel="noopener noreferrer"`
 - Input surfaces: `/admin` (auth, DB rate-limited login) and the contact form (Web3Forms). Validate all admin input with the Zod schemas in `lib/content/`
 - The `noUnknownAtRules: "off"` Biome rule is intentional for Tailwind v4 `@theme` / `@custom-variant` syntax — do not restore it

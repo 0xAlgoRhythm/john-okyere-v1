@@ -8,6 +8,7 @@ export const pt: Dictionary = {
 		work: "Projetos",
 		writing: "Artigos",
 		research: "Pesquisa",
+		gallery: "Galeria",
 		contact: "Contato",
 		main: "Principal",
 		search: "Buscar",
@@ -163,6 +164,15 @@ export const pt: Dictionary = {
 		empty: "Nenhum artigo publicado ainda.",
 		article: "Artigo",
 		readTime: "{minutes} min de leitura",
+	},
+	gallery: {
+		metaDescription: "Fotos dos eventos de que participei: fóruns, oficinas e encontros da comunidade.",
+		title: "Galeria",
+		intro: "Eventos de que participei: fóruns, oficinas e encontros da comunidade. A história principal é o Fórum Russo-Africano de Jovens Cientistas.",
+		empty: "Nenhum evento publicado ainda.",
+		note: "Os detalhes dos eventos estão em inglês.",
+		photos: "{count} fotos",
+		featured: "Destaque",
 	},
 	research: {
 		metaDescription: "Artigos, preprints e revisões sobre criptografia, provas de conhecimento zero e identidade digital.",
