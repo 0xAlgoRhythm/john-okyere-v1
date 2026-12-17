@@ -73,7 +73,9 @@ export const TRAVEL_PLACES: readonly TravelPlace[] = [
 		lat: -26.2041,
 		lon: 28.0473,
 		when: "2025",
-		what: ["Spoke on a panel at the Africa Blockchain Summit."],
+		what: ["Spoke on a panel at the Africa Blockchain Summit.", "Attended the Africa stablecoin conference."],
+		photos: ["community-3.jpg", "community-9.jpg"],
+		moment: "africa-stablecoin-johannesburg",
 	},
 	{
 		id: "buenos-aires",
