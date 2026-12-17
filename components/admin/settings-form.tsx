@@ -96,6 +96,16 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
           />
           {err("ogImage") && <p className={errorClass}>{err("ogImage")}</p>}
         </div>
+        {field(
+          "seo.googleVerification",
+          "Google Search Console verification code (the content=\"…\" value of the HTML tag method)",
+          settings.seo.googleVerification,
+        )}
+        {field(
+          "seo.bingVerification",
+          "Bing Webmaster Tools verification code (msvalidate.01 content value)",
+          settings.seo.bingVerification,
+        )}
       </section>
       <section className={`${cardClass} space-y-5`}>
         <h2 className="text-base font-medium text-foreground">
@@ -113,6 +123,7 @@ export function SettingsForm({ settings, blobEnabled }: SettingsFormProps) {
           {err("about.portrait") && <p className={errorClass}>{err("about.portrait")}</p>}
         </div>
         {field("about.portraitCaption", "Portrait caption", settings.about.portraitCaption)}
+        {field("about.location", "Where you are based (shown under your name)", settings.about.location)}
         {field("about.availability", "Availability (next to the green dot; leave empty to hide)", settings.about.availability)}
         {field("about.bio", "Bio", settings.about.bio, "textarea")}
         {field("about.services", "What I do (one per line: Title | description)", settings.about.services, "textarea")}

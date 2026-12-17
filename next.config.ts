@@ -10,6 +10,16 @@ const nextConfig: NextConfig = {
 	outputFileTracingRoot: projectRoot,
 	// PGlite (local dev database) ships WASM and must not be bundled
 	serverExternalPackages: ["@electric-sql/pglite"],
+	experimental: {
+		// 404 page for addresses outside every root layout (site and admin each have their own)
+		globalNotFound: true,
+	},
+	async redirects() {
+		return [
+			// Old résumé address, still used by the default settings and older links
+			{ source: "/resume.pdf", destination: "/resume/resume.pdf", permanent: true },
+		]
+	},
 	images: {
 		remotePatterns: [
 			{

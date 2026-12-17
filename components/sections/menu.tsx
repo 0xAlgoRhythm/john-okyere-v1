@@ -23,8 +23,12 @@ import {
   TelegramIcon,
   Book02Icon,
   UserIcon,
+  GlobalIcon,
 } from "@hugeicons/core-free-icons";
 import { ThemeToggleIcon } from "@/components/icons";
+import { rememberLocale, useAlternatePath } from "@/components/i18n/language-switcher";
+import { useI18n } from "@/components/i18n/provider";
+import { LOCALE_INFO, LOCALES } from "@/lib/i18n/config";
 import type { SiteSettings } from "@/lib/content/site-settings";
 import {
   DialogTitle,
@@ -41,6 +45,8 @@ export function Menu({ links }: MenuProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const { t, locale, href: localHref } = useI18n();
+  const pathFor = useAlternatePath();
 
   useEffect(() => {
     setMounted(true);
@@ -54,10 +60,10 @@ export function Menu({ links }: MenuProps) {
       window.location.href = href;
     } else if (href.includes("//")) {
       window.open(href, "_blank", "noopener,noreferrer");
-    } else if (href === pathname) {
-      router.replace(href);
     } else {
-      router.push(href);
+      const target = localHref(href);
+      if (target === pathname) router.replace(target);
+      else router.push(target);
     }
 
     setLoading(false);
@@ -80,11 +86,9 @@ export function Menu({ links }: MenuProps) {
     if (!mounted) return;
 
     // Prefetch routes
-    router.prefetch("/about");
-    router.prefetch("/writing");
-    router.prefetch("/research");
-    router.prefetch("/work");
-    router.prefetch("/contact");
+    for (const path of ["/about", "/writing", "/research", "/work", "/contact"]) {
+      router.prefetch(localHref(path));
+    }
 
     // Toggle the menu when ⌘K or Ctrl+K is pressed
     const down = (e: KeyboardEvent) => {
@@ -98,7 +102,7 @@ export function Menu({ links }: MenuProps) {
     return () => {
       document.removeEventListener("keydown", down);
     };
-  }, [mounted, router]);
+  }, [mounted, router, localHref]);
 
   if (!mounted) {
     return null;
@@ -106,9 +110,9 @@ export function Menu({ links }: MenuProps) {
 
   return (
     <>
-      <Command.Dialog open={open} onOpenChange={setOpen} label="Search the site">
-        <DialogTitle className="sr-only">Search the site</DialogTitle>
-        <Command.Input placeholder="Search pages and links…" />
+      <Command.Dialog open={open} onOpenChange={setOpen} label={t.nav.searchLabel}>
+        <DialogTitle className="sr-only">{t.nav.searchLabel}</DialogTitle>
+        <Command.Input placeholder={t.menu.placeholder} />
         <Command.List className="scrollbar-hide">
           {loading && (
             <Command.Loading>
@@ -124,66 +128,85 @@ export function Menu({ links }: MenuProps) {
           )}
 
           <Command.Empty className="py-12 text-center text-sm text-muted-foreground">
-            Nothing matches that. Try “work” or “contact”.
+            {t.menu.empty}
           </Command.Empty>
 
-          <Command.Group heading="Pages">
+          <Command.Group heading={t.menu.pages}>
             <Command.Item onSelect={() => navigate("/")}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={Home01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Home</span>
+                <span>{t.nav.home}</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/about")}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={UserIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>About</span>
+                <span>{t.nav.about}</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/work")}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={Folder01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Work</span>
+                <span>{t.nav.work}</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/writing")}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={File01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Writing</span>
+                <span>{t.nav.writing}</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/research")}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={Book02Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Research</span>
+                <span>{t.nav.research}</span>
               </div>
             </Command.Item>
             <Command.Item onSelect={() => navigate("/contact")}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Contact</span>
+                <span>{t.nav.contact}</span>
               </div>
             </Command.Item>
           </Command.Group>
 
-          <Command.Group heading="Actions">
+          <Command.Group heading={t.menu.actions}>
             {links.resume && (
             <Command.Item onSelect={() => navigate(links.resume)}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={FileDownloadIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Download résumé</span>
+                <span>{t.menu.downloadResume}</span>
               </div>
             </Command.Item>
             )}
             <Command.Item onSelect={toggleTheme}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <ThemeToggleIcon className="size-4" />
-                <span>Switch to {theme === "dark" ? "light" : "dark"} mode</span>
+                <span>{theme === "dark" ? t.menu.switchToLight : t.menu.switchToDark}</span>
               </div>
             </Command.Item>
           </Command.Group>
 
-          <Command.Group heading="Elsewhere">
+          <Command.Group heading={t.menu.languages}>
+            {LOCALES.filter((code) => code !== locale).map((code) => (
+              <Command.Item
+                key={code}
+                value={`${LOCALE_INFO[code].name} language idioma`}
+                onSelect={() => {
+                  rememberLocale(code);
+                  setOpen(false);
+                  router.push(pathFor(code));
+                }}
+              >
+                <div className="flex w-full items-center gap-3 text-sm text-foreground" lang={LOCALE_INFO[code].htmlLang}>
+                  <HugeiconsIcon icon={GlobalIcon} size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{LOCALE_INFO[code].name}</span>
+                </div>
+              </Command.Item>
+            ))}
+          </Command.Group>
+
+          <Command.Group heading={t.menu.elsewhere}>
             {links.github && (
             <Command.Item onSelect={() => navigate(links.github)}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
@@ -220,7 +243,7 @@ export function Menu({ links }: MenuProps) {
             <Command.Item onSelect={() => navigate(links.email)}>
               <div className="flex w-full items-center gap-3 text-sm text-foreground">
                 <HugeiconsIcon icon={Mail01Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-                <span>Email</span>
+                <span>{t.menu.email}</span>
               </div>
             </Command.Item>
             )}

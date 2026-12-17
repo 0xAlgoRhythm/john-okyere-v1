@@ -1,7 +1,7 @@
 import { ArrowRight01Icon, Download04Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Image from "next/image"
-import Link from "next/link"
+import { Link } from "@/components/i18n/link"
 import type React from "react"
 import { CalBookingModal } from "@/components/sections/cal-booking-modal"
 import { SocialLinks } from "@/components/sections/social-links"
@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button"
 import { HighlightedText } from "@/components/ui/highlighted-text"
 import { LocalTime } from "@/components/ui/local-time"
 import type { SiteSettings } from "@/lib/content/site-settings"
+import { fill } from "@/lib/i18n/config"
+import { getI18n } from "@/lib/i18n/server"
 
 interface HeroProps {
 	name: string
@@ -18,11 +20,12 @@ interface HeroProps {
 	calUrl: string
 	links: SiteSettings["links"]
 	availability: string
+	location: string
 	portrait: string
 	portraitCaption: string
 }
 
-export function Hero({
+export async function Hero({
 	name,
 	title,
 	headline,
@@ -30,9 +33,11 @@ export function Hero({
 	calUrl,
 	links,
 	availability,
+	location,
 	portrait,
 	portraitCaption,
-}: HeroProps): React.JSX.Element {
+}: HeroProps): Promise<React.JSX.Element> {
+	const { t } = await getI18n()
 	return (
 		<section className="grid items-center gap-10 pt-10 pb-16 sm:pt-16 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-24">
 			<div className={portrait ? "lg:col-span-7" : "lg:col-span-10"}>
@@ -47,7 +52,8 @@ export function Hero({
 						</span>
 					)}
 					<span className="text-muted-foreground">
-						{title} · Accra, Ghana <LocalTime />
+						{title}
+						{location && ` · ${location}`} <LocalTime />
 					</span>
 				</div>
 				<h1
@@ -60,7 +66,7 @@ export function Hero({
 					className="rise mt-7 max-w-[36rem] text-lead text-muted-foreground text-pretty"
 					style={{ "--i": 2 } as React.CSSProperties}
 				>
-					<span className="text-foreground">I&rsquo;m {name}.</span> <HighlightedText text={bio} />
+					<span className="text-foreground">{fill(t.hero.intro, { name })}</span> <HighlightedText text={bio} />
 				</p>
 				<div className="rise mt-9 flex flex-wrap gap-3" style={{ "--i": 3 } as React.CSSProperties}>
 					<CalBookingModal
@@ -68,7 +74,7 @@ export function Hero({
 						name={name}
 						trigger={
 							<Button type="button" size="lg">
-								Book a call
+								{t.nav.bookCall}
 								<HugeiconsIcon
 									icon={ArrowRight01Icon}
 									size={18}
@@ -80,7 +86,7 @@ export function Hero({
 						}
 					/>
 					<Button asChild variant="outline" size="lg">
-						<Link href="/work">See my work</Link>
+						<Link href="/work">{t.hero.seeWork}</Link>
 					</Button>
 				</div>
 				<div className="rise mt-8 flex flex-wrap items-center gap-x-5 gap-y-4" style={{ "--i": 4 } as React.CSSProperties}>
@@ -93,7 +99,7 @@ export function Hero({
 							className="inline-flex items-center gap-1.5 rounded-full text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 						>
 							<HugeiconsIcon icon={Download04Icon} size={16} strokeWidth={1.8} aria-hidden="true" />
-							Download résumé
+							{t.hero.downloadResume}
 						</a>
 					)}
 				</div>
@@ -104,7 +110,7 @@ export function Hero({
 					<div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-raised">
 						<Image
 							src={portrait}
-							alt={`${name}${portraitCaption ? `, ${portraitCaption.charAt(0).toLowerCase()}${portraitCaption.slice(1)}` : ""}`}
+							alt={portraitCaption ? fill(t.hero.portraitAlt, { name, caption: portraitCaption }) : name}
 							fill
 							priority
 							sizes="(max-width: 1024px) 100vw, 36vw"

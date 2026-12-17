@@ -1,11 +1,13 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { useI18n } from "@/components/i18n/provider";
 import { ThemeToggleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
   const { theme, resolvedTheme, setTheme } = useTheme();
+  const { t } = useI18n();
 
   const toggleTheme = () => {
     const currentTheme = theme === "system" ? resolvedTheme : theme;
@@ -18,8 +20,8 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       onClick={toggleTheme}
-      aria-label="Toggle theme"
-      title="Toggle theme"
+      aria-label={t.nav.toggleTheme}
+      title={t.nav.toggleTheme}
     >
       <ThemeToggleIcon />
     </Button>

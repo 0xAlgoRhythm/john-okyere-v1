@@ -3,6 +3,8 @@
 import Image from "next/image"
 import type React from "react"
 import type { Highlight } from "@/lib/content/queries"
+import { useI18n } from "@/components/i18n/provider"
+import { fill } from "@/lib/i18n/config"
 import { useImageStore } from "@/lib/store/use-image"
 
 interface PhotoWallProps {
@@ -13,6 +15,7 @@ interface PhotoWallProps {
 export function PhotoWall({ photos }: PhotoWallProps): React.JSX.Element {
 	const setSelectedImage = useImageStore((s) => s.setSelectedImage)
 	const setDialogOpen = useImageStore((s) => s.setDialogOpen)
+	const { t } = useI18n()
 
 	return (
 		<ul className="columns-2 gap-4 md:columns-3 lg:columns-4 [&>li]:mb-4">
@@ -24,7 +27,7 @@ export function PhotoWall({ photos }: PhotoWallProps): React.JSX.Element {
 							setSelectedImage(photo.image, photo.title)
 							setDialogOpen(true)
 						}}
-						aria-label={`View photo: ${photo.title}`}
+						aria-label={fill(t.home.viewPhoto, { title: photo.title })}
 						className="group block w-full overflow-hidden rounded-2xl bg-raised text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
 					>
 						<Image
