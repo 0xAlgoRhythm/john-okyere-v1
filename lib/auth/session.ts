@@ -6,12 +6,10 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb } from "@/lib/db";
 import { admins, loginAttempts, sessions } from "@/lib/db/schema";
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
 const IS_PROD = process.env.NODE_ENV === "production";
-// __Host- prefix: cookie is only accepted over HTTPS, for this exact host, path "/"
-export const SESSION_COOKIE = IS_PROD
-  ? "__Host-admin_session"
-  : "admin_session";
+export { SESSION_COOKIE } from "@/lib/auth/cookie";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;

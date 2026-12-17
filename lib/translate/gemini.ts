@@ -1,6 +1,7 @@
 import "server-only"
 import { z } from "zod"
 import type { Flat } from "@/lib/translate/core"
+import { type GeminiConfig, getGeminiConfig } from "@/lib/translate/settings"
 
 /**
  * Google Gemini (free tier) through the REST generateContent endpoint.
@@ -9,8 +10,6 @@ import type { Flat } from "@/lib/translate/core"
  */
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models"
-/** Stable and free; override with GEMINI_MODEL (e.g. gemini-3.8-flash). */
-const DEFAULT_MODEL = "gemini-3.5-flash-lite"
 const RETRY_DELAYS_MS = [4_000, 12_000, 30_000]
 
 export type TargetLanguage = "pt" | "es"
@@ -22,13 +21,9 @@ const LANGUAGE_NAMES: Record<TargetLanguage, string> = {
 
 export class TranslationError extends Error {}
 
-export function isTranslationConfigured(): boolean {
-	return Boolean(process.env.GEMINI_API_KEY)
-}
-
-function geminiModel(): string {
-	const model = process.env.GEMINI_MODEL?.trim()
-	return model && /^[\w.-]+$/.test(model) ? model : DEFAULT_MODEL
+/** True when a Gemini API key is saved in admin or set as GEMINI_API_KEY. */
+export async function isTranslationConfigured(): Promise<boolean> {
+	return Boolean((await getGeminiConfig()).apiKey)
 }
 
 function instructions(language: TargetLanguage, markdown: boolean): string {
@@ -61,20 +56,22 @@ function retryDelayFrom(body: GeminiResponse, attempt: number): number {
 
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function callGemini(body: unknown): Promise<GeminiResponse> {
-	const key = process.env.GEMINI_API_KEY
-	if (!key) throw new TranslationError("GEMINI_API_KEY is not set")
+type Credentials = Pick<GeminiConfig, "apiKey" | "model">
+
+async function callGemini(body: unknown, credentials: Credentials, retries = RETRY_DELAYS_MS.length): Promise<GeminiResponse> {
+	const { apiKey, model } = credentials
+	if (!apiKey) throw new TranslationError("No Gemini API key: add one in Settings")
 	for (let attempt = 0; ; attempt++) {
-		const response = await fetch(`${ENDPOINT}/${geminiModel()}:generateContent`, {
+		const response = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
 			method: "POST",
-			headers: { "content-type": "application/json", "x-goog-api-key": key },
+			headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
 			body: JSON.stringify(body),
 			signal: AbortSignal.timeout(120_000),
 		})
 		const json = (await response.json().catch(() => ({}))) as GeminiResponse
 		if (response.ok) return json
 		const retryable = response.status === 429 || response.status >= 500
-		if (!retryable || attempt >= RETRY_DELAYS_MS.length) {
+		if (!retryable || attempt >= retries) {
 			throw new TranslationError(`Gemini answered ${response.status}: ${json.error?.message ?? "no details"}`)
 		}
 		await sleep(retryDelayFrom(json, attempt))
@@ -85,10 +82,11 @@ async function callGemini(body: unknown): Promise<GeminiResponse> {
 export async function translateStrings(
 	strings: Flat,
 	language: TargetLanguage,
-	{ markdown = false }: { markdown?: boolean } = {},
+	{ markdown = false, credentials, retries }: { markdown?: boolean; credentials?: Credentials; retries?: number } = {},
 ): Promise<Flat> {
 	const keys = Object.keys(strings)
 	if (keys.length === 0) return {}
+	const config = credentials ?? (await getGeminiConfig())
 	const schema = {
 		type: "object",
 		properties: Object.fromEntries(keys.map((k) => [k, { type: "string" }])),
@@ -99,7 +97,7 @@ export async function translateStrings(
 		systemInstruction: { parts: [{ text: instructions(language, markdown) }] },
 		contents: [{ role: "user", parts: [{ text: JSON.stringify(strings) }] }],
 		generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema },
-	})
+	}, config, retries)
 	if (response.promptFeedback?.blockReason) {
 		throw new TranslationError(`Gemini blocked the request (${response.promptFeedback.blockReason})`)
 	}
@@ -122,4 +120,19 @@ export async function translateStrings(
 	const out: Flat = {}
 	for (const key of keys) if (typeof result.data[key] === "string") out[key] = result.data[key]
 	return out
+}
+
+/**
+ * Checks a key and model with one tiny translation. Resolves to null when it
+ * works, else to a message for the admin (never containing the key).
+ */
+export async function testGeminiKey(credentials: Credentials): Promise<string | null> {
+	try {
+		const out = await translateStrings({ greeting: "Hello" }, "pt", { credentials, retries: 0 })
+		return out.greeting ? null : "Gemini answered, but without a translation."
+	} catch (error) {
+		if (error instanceof TranslationError) return error.message
+		if (error instanceof Error && error.name === "TimeoutError") return "Gemini did not answer in time."
+		return "Could not reach Gemini."
+	}
 }

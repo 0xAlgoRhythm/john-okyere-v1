@@ -5,6 +5,7 @@ import { AdminNav } from "@/components/admin/admin-nav";
 import { Button } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/auth/session";
 import { collectionKeys, collections } from "@/lib/content/collections";
+import { readMaintenance } from "@/lib/maintenance";
 
 // Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
 export const maxDuration = 300;
@@ -27,7 +28,10 @@ const NAV = [
 export default async function PanelLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const admin = await requireAdmin();
+  const [admin, maintenance] = await Promise.all([
+    requireAdmin(),
+    readMaintenance(),
+  ]);
   return (
     <div className="mx-auto max-w-6xl md:flex min-h-screen">
       <aside className="md:w-56 shrink-0 border-b md:border-b-0 md:border-r border-border/40 p-4 space-y-4 md:sticky md:top-0 md:h-screen md:overflow-y-auto">
@@ -45,6 +49,14 @@ export default async function PanelLayout({
             {admin.email}
           </p>
         </div>
+        {maintenance?.enabled && (
+          <Link
+            href="/admin/settings#maintenance"
+            className="block rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            Maintenance mode is on. Visitors see the back soon page.
+          </Link>
+        )}
         <AdminNav items={NAV} />
         <div className="flex md:flex-col gap-2 pt-2 md:border-t border-border/40">
           <Button asChild variant="outline" size="sm">

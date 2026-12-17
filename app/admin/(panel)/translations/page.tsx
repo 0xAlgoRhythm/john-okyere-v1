@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { inArray } from "drizzle-orm";
 import type { Metadata } from "next";
 import { LanguageTabs } from "@/components/admin/language-tabs";
@@ -71,8 +72,11 @@ export default async function TranslationsPage({
         </div>
         {!status.configured && (
           <p className="text-sm text-destructive">
-            Translation is off: add a GEMINI_API_KEY environment variable in Vercel (Settings, Environment Variables),
-            then redeploy.
+            Translation is off: add your Gemini API key in{" "}
+            <Link href="/admin/settings#translation" className="border-b border-dashed border-current">
+              Settings
+            </Link>
+            .
           </p>
         )}
         <p className="text-sm text-foreground">

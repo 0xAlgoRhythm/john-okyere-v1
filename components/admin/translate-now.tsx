@@ -12,7 +12,7 @@ export function TranslateNow({ disabled }: { disabled: boolean }) {
     <form onSubmit={onSubmit} className="space-y-3">
       <FormMessage state={state} />
       <SubmitButton pending={pending} pendingLabel="Translating… (this can take a few minutes)">
-        {disabled ? "Add GEMINI_API_KEY first" : "Translate now"}
+        {disabled ? "Add a Gemini API key in Settings first" : "Translate now"}
       </SubmitButton>
     </form>
   );

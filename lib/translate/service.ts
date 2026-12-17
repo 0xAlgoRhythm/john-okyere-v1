@@ -31,6 +31,7 @@ import {
 	type StoredTranslation,
 } from "@/lib/translate/core"
 import { isTranslationConfigured, TranslationError, translateStrings } from "@/lib/translate/gemini"
+import { getGeminiConfig } from "@/lib/translate/settings"
 
 /**
  * Automatic Portuguese and Spanish translation of everything written in /admin.
@@ -283,7 +284,7 @@ export async function getTranslationStatus(): Promise<TranslationStatus> {
 		total += rows.length
 	}
 	return {
-		configured: isTranslationConfigured(),
+		configured: await isTranslationConfigured(),
 		upToDate: Math.max(0, total - pending.length),
 		pending: pending.map((p) => ({
 			key: p.job.kind === "entry" ? `${p.job.collection}:${p.job.id}` : p.job.kind,
@@ -301,7 +302,9 @@ export interface RunResult {
 
 /** Works through pending translations until `deadline` (ms since epoch), oldest gaps first. */
 export async function translatePending(deadline: number): Promise<RunResult> {
-	if (!isTranslationConfigured()) return { translated: 0, remaining: 0, error: "GEMINI_API_KEY is not set" }
+	if (!(await isTranslationConfigured())) {
+		return { translated: 0, remaining: 0, error: "no Gemini API key yet (add one in Settings)" }
+	}
 	const pending = await findPending()
 	let translated = 0
 	let error: string | undefined
@@ -327,7 +330,8 @@ export async function translatePending(deadline: number): Promise<RunResult> {
 
 /** For save hooks: never throws, logs instead (the page keeps showing English). */
 export async function translateQuietly(task: () => Promise<void>): Promise<void> {
-	if (!isTranslationConfigured()) return
+	const config = await getGeminiConfig()
+	if (!config.apiKey || !config.auto) return
 	try {
 		await task()
 		refreshSite()

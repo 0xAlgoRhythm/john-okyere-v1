@@ -60,6 +60,19 @@ import {
   translateSiteText,
 } from "@/lib/translate/service";
 import { getDb } from "@/lib/db";
+import {
+  forgetMaintenance,
+  MAINTENANCE_KEY,
+  maintenanceSchema,
+} from "@/lib/maintenance";
+import { testGeminiKey } from "@/lib/translate/gemini";
+import {
+  geminiKeyPattern,
+  getGeminiConfig,
+  readTranslationSettings,
+  TRANSLATION_SETTINGS_KEY,
+  translationSettingsSchema,
+} from "@/lib/translate/settings";
 import { admins, media, settings } from "@/lib/db/schema";
 
 function revalidateSite(): void {
@@ -509,5 +522,97 @@ export async function runTranslations(
       result.remaining > 0
         ? `${done} ${result.remaining} left: click again to continue.`
         : `${done} Everything is translated.`,
+  };
+}
+
+async function storeSetting(key: string, value: unknown): Promise<void> {
+  const db = await getDb();
+  await db
+    .insert(settings)
+    .values({ key, value })
+    .onConflictDoUpdate({
+      target: settings.key,
+      set: { value, updatedAt: new Date() },
+    });
+}
+
+/**
+ * Settings → Translation. The key field is write-only: left empty it keeps the
+ * saved key. A new key is tried with Gemini before it is saved.
+ */
+export async function saveTranslationSettings(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const current = await readTranslationSettings();
+  const newKey = text(form, "apiKey").trim();
+  if (newKey && !geminiKeyPattern.test(newKey))
+    return {
+      fieldErrors: {
+        apiKey:
+          "That does not look like a Gemini API key. Copy it again from AI Studio.",
+      },
+    };
+  const parsed = translationSettingsSchema.safeParse({
+    apiKey: form.get("removeKey") === "on" ? "" : newKey || current.apiKey,
+    model: text(form, "model"),
+    auto: form.get("auto") === "on",
+  });
+  if (!parsed.success)
+    return { error: "Choose one of the listed models and try again." };
+  if (newKey) {
+    const problem = await testGeminiKey({
+      apiKey: newKey,
+      model: parsed.data.model,
+    });
+    if (problem)
+      return {
+        fieldErrors: { apiKey: `Not saved. Gemini said: ${problem}` },
+      };
+  }
+  await storeSetting(TRANSLATION_SETTINGS_KEY, parsed.data);
+  revalidatePath("/admin/settings");
+  revalidatePath("/admin/translations");
+  return {
+    success: newKey
+      ? "Key checked with Gemini and saved."
+      : "Translation settings saved.",
+  };
+}
+
+/** Settings → Translation → "Test connection": one tiny request with the key in use. */
+export async function testTranslation(
+  _prev: FormState,
+  _form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const config = await getGeminiConfig();
+  if (!config.apiKey) return { error: "Add a Gemini API key first." };
+  const problem = await testGeminiKey(config);
+  return problem
+    ? { error: `Gemini said: ${problem}` }
+    : { success: `Connected: ${config.model} translated a test word.` };
+}
+
+/** Settings → Maintenance mode. Takes effect within about 10 seconds on every server. */
+export async function saveMaintenance(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const parsed = maintenanceSchema.safeParse({
+    enabled: form.get("enabled") === "on",
+    message: text(form, "message"),
+  });
+  if (!parsed.success)
+    return { fieldErrors: { message: "Keep the note under 300 characters." } };
+  await storeSetting(MAINTENANCE_KEY, parsed.data);
+  forgetMaintenance();
+  revalidatePath("/admin", "layout");
+  return {
+    success: parsed.data.enabled
+      ? "Maintenance mode is on. Visitors now see the “back soon” page; you still see the site while signed in."
+      : "Maintenance mode is off. The site is live again.",
   };
 }
