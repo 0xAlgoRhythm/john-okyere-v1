@@ -8,7 +8,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 import { saveAboutPage } from "@/app/admin/actions";
-import { FormMessage } from "@/components/admin/form-message";
+import { FormFooter } from "@/components/admin/form-footer";
 import { MediaInput } from "@/components/admin/media-input";
 import {
   cardClass,
@@ -19,6 +19,7 @@ import {
 } from "@/components/admin/styles";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { useFormAction } from "@/components/admin/use-form-action";
+import { MAX_EDUCATION, MAX_STORY_CHAPTERS } from "@/lib/content/about-page";
 import { Button } from "@/components/ui/button";
 import type {
   AboutPage,
@@ -110,6 +111,8 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
   const [story, setStory] = useState(() => withKeys(about.story));
   const [education, setEducation] = useState(() => withKeys(about.education));
   const err = (k: string) => state.fieldErrors?.[k];
+  // Portuguese and Spanish follow the English structure: only the wording is edited here
+  const textOnly = lang !== "en";
 
   function input(
     name: string,
@@ -149,7 +152,12 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <input type="hidden" name="lang" value={lang} />
-      <FormMessage state={state} />
+      {textOnly && (
+        <p className={`${cardClass} text-sm text-muted-foreground`}>
+          Photos, chapter order, schools and the photo wall follow the English page. Here you correct the
+          wording only; your corrections are kept until the English text they translate changes.
+        </p>
+      )}
 
       <section className={`${cardClass} space-y-5`}>
         <h2 className="text-sm font-medium text-foreground">Opening</h2>
@@ -158,16 +166,18 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
         <p className={`-mt-3 ${helpClass}`}>
           Wrap words in **double asterisks** to highlight them.
         </p>
-        <div className="space-y-2">
-          <span className={labelClass}>Portrait photo</span>
-          <MediaInput
-            name="portrait"
-            defaultValue={about.portrait}
-            blobEnabled={blobEnabled}
-            invalid={Boolean(err("portrait"))}
-          />
-          {err("portrait") && <p className={errorClass}>{err("portrait")}</p>}
-        </div>
+        {!textOnly && (
+          <div className="space-y-2">
+            <span className={labelClass}>Portrait photo</span>
+            <MediaInput
+              name="portrait"
+              defaultValue={about.portrait}
+              blobEnabled={blobEnabled}
+              invalid={Boolean(err("portrait"))}
+            />
+            {err("portrait") && <p className={errorClass}>{err("portrait")}</p>}
+          </div>
+        )}
       </section>
 
       <section className={`${cardClass} space-y-5`}>
@@ -177,18 +187,20 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
               Story chapters
             </h2>
             <p className={helpClass}>
-              Shown in order as an animated timeline. Up to 12.
+              Shown in order as an animated timeline. Up to {MAX_STORY_CHAPTERS}.
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={story.length >= 12}
-            onClick={() => setStory((s) => [...s, ...withKeys([EMPTY_CHAPTER])])}
-          >
-            Add chapter
-          </Button>
+          {!textOnly && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={story.length >= MAX_STORY_CHAPTERS}
+              onClick={() => setStory((s) => [...s, ...withKeys([EMPTY_CHAPTER])])}
+            >
+              Add chapter
+            </Button>
+          )}
         </div>
         {story.length === 0 && (
           <p className={helpClass}>No chapters yet. Add one to start the story.</p>
@@ -203,31 +215,35 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
                 <span className="text-sm text-muted-foreground">
                   Chapter {i + 1}
                 </span>
-                <RowTools
-                  index={i}
-                  count={story.length}
-                  label={`chapter ${i + 1}`}
-                  onMove={(to) => setStory((s) => move(s, i, to))}
-                  onRemove={() => setStory((s) => s.filter((_, j) => j !== i))}
-                />
+                {!textOnly && (
+                  <RowTools
+                    index={i}
+                    count={story.length}
+                    label={`chapter ${i + 1}`}
+                    onMove={(to) => setStory((s) => move(s, i, to))}
+                    onRemove={() => setStory((s) => s.filter((_, j) => j !== i))}
+                  />
+                )}
               </div>
               <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
                 {input(`story.${i}.period`, "When", c.period)}
                 {input(`story.${i}.title`, "Title", c.title)}
               </div>
               {input(`story.${i}.text`, "Story", c.text, "textarea")}
-              <div className="space-y-2">
-                <span className={labelClass}>Photo</span>
-                <MediaInput
-                  name={`story.${i}.image`}
-                  defaultValue={c.image}
-                  blobEnabled={blobEnabled}
-                  invalid={Boolean(err(`story.${i}.image`))}
-                />
-                {err(`story.${i}.image`) && (
-                  <p className={errorClass}>{err(`story.${i}.image`)}</p>
-                )}
-              </div>
+              {!textOnly && (
+                <div className="space-y-2">
+                  <span className={labelClass}>Photo</span>
+                  <MediaInput
+                    name={`story.${i}.image`}
+                    defaultValue={c.image}
+                    blobEnabled={blobEnabled}
+                    invalid={Boolean(err(`story.${i}.image`))}
+                  />
+                  {err(`story.${i}.image`) && (
+                    <p className={errorClass}>{err(`story.${i}.image`)}</p>
+                  )}
+                </div>
+              )}
               {input(`story.${i}.caption`, "Photo caption", c.caption)}
             </li>
           ))}
@@ -246,7 +262,8 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
             type="button"
             variant="outline"
             size="sm"
-            disabled={education.length >= 12}
+            hidden={textOnly}
+            disabled={education.length >= MAX_EDUCATION}
             onClick={() =>
               setEducation((s) => [...s, ...withKeys([EMPTY_EDUCATION])])
             }
@@ -264,18 +281,28 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
                 <span className="text-sm text-muted-foreground">
                   Entry {i + 1}
                 </span>
-                <RowTools
-                  index={i}
-                  count={education.length}
-                  label={`entry ${i + 1}`}
-                  onMove={(to) => setEducation((s) => move(s, i, to))}
-                  onRemove={() =>
-                    setEducation((s) => s.filter((_, j) => j !== i))
-                  }
-                />
+                {!textOnly && (
+                  <RowTools
+                    index={i}
+                    count={education.length}
+                    label={`entry ${i + 1}`}
+                    onMove={(to) => setEducation((s) => move(s, i, to))}
+                    onRemove={() =>
+                      setEducation((s) => s.filter((_, j) => j !== i))
+                    }
+                  />
+                )}
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                {input(`education.${i}.school`, "School or programme", e.school)}
+                {textOnly ? (
+                  <div className="space-y-2">
+                    <span className={labelClass}>School or programme</span>
+                    <p className="py-2.5 text-sm text-foreground">{e.school}</p>
+                    <input type="hidden" name={`education.${i}.school`} value={e.school} />
+                  </div>
+                ) : (
+                  input(`education.${i}.school`, "School or programme", e.school)
+                )}
                 {input(
                   `education.${i}.credential`,
                   "Degree or title",
@@ -291,19 +318,23 @@ export function AboutPageForm({ about, blobEnabled, lang }: AboutPageFormProps) 
         </ol>
       </section>
 
-      <section className={`${cardClass} space-y-3`}>
-        <label className="flex items-center gap-3 text-sm text-foreground">
-          <input
-            type="checkbox"
-            name="showGallery"
-            defaultChecked={about.showGallery}
-            className="size-4 accent-current"
-          />
-          Show the photo wall (photos come from Highlights)
-        </label>
-      </section>
+      {!textOnly && (
+        <section className={`${cardClass} space-y-3`}>
+          <label className="flex items-center gap-3 text-sm text-foreground">
+            <input
+              type="checkbox"
+              name="showGallery"
+              defaultChecked={about.showGallery}
+              className="size-4 accent-current"
+            />
+            Show the photo wall (photos come from Highlights)
+          </label>
+        </section>
+      )}
 
-      <SubmitButton pending={pending}>Save about page</SubmitButton>
+      <FormFooter state={state}>
+        <SubmitButton pending={pending}>Save about page</SubmitButton>
+      </FormFooter>
     </form>
   );
 }

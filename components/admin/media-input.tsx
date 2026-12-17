@@ -48,7 +48,8 @@ export function MediaInput({
   }
 
   return (
-    <div className="space-y-2">
+    // data-uploading lets the form refuse to save until the new file's address is in place
+    <div className="space-y-2" data-uploading={busy ? "true" : undefined}>
       <div className="flex gap-2">
         <input
           id={id}

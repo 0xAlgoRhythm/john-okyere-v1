@@ -40,6 +40,7 @@ export async function sendContactMessage(
     name: field(form, "name"),
     email: field(form, "email"),
     message: field(form, "message"),
+    company: field(form, "company"),
     website: field(form, "website"),
   });
   if (!parsed.success) {
@@ -57,7 +58,10 @@ export async function sendContactMessage(
   const lang = (LOCALES as readonly string[]).includes(langValue) ? langValue : "en";
   const site = await getSiteSettings();
   const config = await getContactConfig();
-  const input = parsed.data;
+  // The company is kept with the message (there is no separate column for it)
+  const input = parsed.data.company
+    ? { ...parsed.data, message: `Company or project: ${parsed.data.company}\n\n${parsed.data.message}` }
+    : parsed.data;
 
   const db = await getDb();
   const [saved] = await db
@@ -99,9 +103,8 @@ export async function sendContactMessage(
   await logActivity("contact", `${input.name} sent a message (${lang.toUpperCase()})`);
   revalidatePath("/admin/messages");
 
-  if (!delivered) {
-    // The message is saved in admin even when the email failed
-    return { ok: false, error: "send-failed" };
-  }
+  // Once saved, the message has been received: it is in admin → Messages even if
+  // no email went out (delivered stays false there, marked "not emailed")
+  if (!saved) return { ok: false, error: "send-failed" };
   return { ok: true };
 }

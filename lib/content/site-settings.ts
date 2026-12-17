@@ -27,16 +27,19 @@ const url = z
   .max(2_000)
   .refine(isSafeUrl, "Must be an http(s)/mailto URL or a path starting with /");
 
+const optionalUrl = z.union([z.literal(""), url]);
+
 export const siteSettingsSchema = z.object({
   name: z.string().trim().min(1).max(100),
   title: z.string().trim().min(1).max(200),
   description: z.string().trim().min(1).max(1_000),
   url: z.url({ protocol: /^https?$/ }).max(200),
   ogImage: url,
+  // Any link may be left empty to hide it
   links: z.object(
-    Object.fromEntries(LINK_KEYS.map((k) => [k, url])) as Record<
+    Object.fromEntries(LINK_KEYS.map((k) => [k, optionalUrl])) as Record<
       LinkKey,
-      typeof url
+      typeof optionalUrl
     >,
   ),
   about: z.object({

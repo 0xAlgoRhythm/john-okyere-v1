@@ -165,3 +165,39 @@ export function matchEmphasis(source: string, translated: string): string {
 	if (source.includes("**") || !translated.includes("**")) return translated
 	return translated.replace(/\*\*/g, "")
 }
+
+/**
+ * The Portuguese or Spanish About page that matches the current English page:
+ * English structure, order and photos, with translated wording only where it
+ * still translates the current English text (its fingerprint matches). Anything
+ * else shows the English until it is translated again.
+ */
+export function alignAbout(english: AboutPage, translated: AboutPage | null, sources: Record<string, string>): AboutPage {
+	if (!translated) return english
+	const source = flattenAbout(english)
+	const kept: Flat = {}
+	for (const [path, text] of Object.entries(flattenAbout(translated))) {
+		const en = source[path]
+		if (en !== undefined && sources[path] === fingerprint(en)) kept[path] = text
+	}
+	return applyAboutTranslation(english, kept)
+}
+
+/**
+ * A hand-edited About translation saved from the admin: only the wording, laid
+ * over the English structure, plus fingerprints of the English each field
+ * translates. Fields left identical to the English are not recorded, so the AI
+ * can still translate them later.
+ */
+export function handEditedAbout(english: AboutPage, edited: AboutPage): { about: AboutPage; sources: Record<string, string> } {
+	const source = flattenAbout(english)
+	const kept: Flat = {}
+	const sources: Record<string, string> = {}
+	for (const [path, text] of Object.entries(flattenAbout(edited))) {
+		const en = source[path]
+		if (en === undefined || text === en) continue
+		kept[path] = text
+		sources[path] = fingerprint(en)
+	}
+	return { about: applyAboutTranslation(english, kept), sources }
+}

@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
 		return [
 			// Old résumé address, still used by the default settings and older links
 			{ source: "/resume.pdf", destination: "/resume/resume.pdf", permanent: true },
+			// Browsers ask for /favicon.ico on every page; the site icon is icon.svg
+			{ source: "/favicon.ico", destination: "/icon.svg", permanent: true },
 			// The gallery moved into the About page ("Moments")
 			{ source: "/gallery", destination: "/about#moments", permanent: true },
 			{ source: "/:lang(pt|es)/gallery", destination: "/:lang/about#moments", permanent: true },

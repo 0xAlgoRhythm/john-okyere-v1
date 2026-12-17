@@ -15,12 +15,16 @@ const image = z
 	.max(2_000)
 	.refine((v) => v === "" || isSafeUrl(v), "Must be an http(s) URL or a path starting with /")
 
+export const MAX_STORY_CHAPTERS = 24
+export const MAX_EDUCATION = 20
+export const MAX_CHAPTER_TEXT = 2_000
+
 export const storyChapterSchema = z.object({
 	period: z.string().trim().max(40),
 	title: z.string().trim().min(1, "Give the chapter a title").max(120),
-	text: z.string().trim().min(1, "Write a few sentences").max(1_200),
+	text: z.string().trim().min(1, "Write a few sentences").max(MAX_CHAPTER_TEXT, `Keep it under ${MAX_CHAPTER_TEXT} characters`),
 	image,
-	caption: z.string().trim().max(160),
+	caption: z.string().trim().max(200, "Keep the caption under 200 characters"),
 })
 
 export const educationSchema = z.object({
@@ -35,8 +39,8 @@ export const aboutPageSchema = z.object({
 	/** Wrap words in **double asterisks** to highlight them */
 	intro: z.string().trim().min(1).max(2_000),
 	portrait: image,
-	story: z.array(storyChapterSchema).max(12),
-	education: z.array(educationSchema).max(12),
+	story: z.array(storyChapterSchema).max(MAX_STORY_CHAPTERS, `Up to ${MAX_STORY_CHAPTERS} chapters`),
+	education: z.array(educationSchema).max(MAX_EDUCATION, `Up to ${MAX_EDUCATION} entries`),
 	/** Shows the event photo wall from Highlights at the end of the page */
 	showGallery: z.boolean(),
 })

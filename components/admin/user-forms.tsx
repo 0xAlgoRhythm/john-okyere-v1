@@ -1,6 +1,6 @@
 "use client";
 
-import { createUser, resetUserPassword } from "@/app/admin/actions";
+import { changeUserRole, createUser, removeUser, resetUserPassword } from "@/app/admin/actions";
 import { FormMessage } from "@/components/admin/form-message";
 import { errorClass, helpClass, inputClass, labelClass } from "@/components/admin/styles";
 import { SubmitButton } from "@/components/admin/submit-button";
@@ -61,6 +61,59 @@ export function ResetPasswordForm({ id }: { id: string }) {
         {state.error && <p className={errorClass}>{state.error}</p>}
       </div>
       <SubmitButton pending={pending} pendingLabel="Saving…" variant="outline">Reset password</SubmitButton>
+    </form>
+  );
+}
+
+function RowMessage({ state }: { state: { error?: string; success?: string } }) {
+  if (!state.error && !state.success) return null;
+  return (
+    <p role={state.error ? "alert" : "status"} className={state.error ? errorClass : helpClass}>
+      {state.error ?? state.success}
+    </p>
+  );
+}
+
+/** Users → one row: change the role, with the result shown beside the button. */
+export function ChangeRoleForm({ id, email, role }: { id: string; email: string; role: string }) {
+  const { state, pending, onSubmit } = useFormAction(changeUserRole);
+  return (
+    <form onSubmit={onSubmit} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="id" value={id} />
+      <label htmlFor={`role-${id}`} className="sr-only">
+        Role for {email}
+      </label>
+      <select id={`role-${id}`} name="role" defaultValue={role} className={`${inputClass} w-auto py-2`}>
+        <option value="manager">Manager</option>
+        <option value="owner">Owner</option>
+      </select>
+      <SubmitButton pending={pending} pendingLabel="Saving…" variant="outline">
+        Change role
+      </SubmitButton>
+      <RowMessage state={state} />
+    </form>
+  );
+}
+
+/** Users → one row: remove the account, after a confirmation. */
+export function RemoveUserButton({ id, email }: { id: string; email: string }) {
+  const { state, pending, onSubmit } = useFormAction(removeUser);
+  return (
+    <form
+      onSubmit={(e) => {
+        if (!window.confirm(`Remove ${email}? They will be signed out and lose access.`)) {
+          e.preventDefault();
+          return;
+        }
+        onSubmit(e);
+      }}
+      className="flex flex-wrap items-center gap-2"
+    >
+      <input type="hidden" name="id" value={id} />
+      <SubmitButton pending={pending} variant="destructive" pendingLabel="Removing…">
+        Remove
+      </SubmitButton>
+      <RowMessage state={state} />
     </form>
   );
 }

@@ -194,7 +194,7 @@ export async function translateAboutPage(locale: TranslatedLocale): Promise<void
 		fields: current ? flattenAbout(resolveAboutPage(current, english)) : {},
 		sources: parseStoredSources(stored.get(sourcesKey(key))),
 	}
-	if (isUpToDate(source, existing)) return
+	// Even when no wording changed, photos, order or chapter count may have: rebuild and compare
 	const next = await translateFlat(source, existing, locale)
 	const fields = { ...next.fields }
 	// A translation longer than a field allows falls back to the English for that field
@@ -205,6 +205,10 @@ export async function translateAboutPage(locale: TranslatedLocale): Promise<void
 	}
 	const about = applyAboutTranslation(english, fields)
 	const sources = Object.fromEntries(Object.entries(next.sources).filter(([path]) => path in fields))
+	const unchanged =
+		JSON.stringify(about) === JSON.stringify(current) &&
+		JSON.stringify(sources) === JSON.stringify(stored.get(sourcesKey(key)))
+	if (unchanged) return
 	await writeSetting(key, about)
 	await writeSetting(sourcesKey(key), sources)
 }
@@ -325,7 +329,7 @@ export async function translatePending(deadline: number): Promise<RunResult> {
 			break
 		}
 	}
-	if (translated > 0) refreshSite()
+	if (translated > 0 || error) refreshSite()
 	return { translated, remaining: pending.length - translated, error }
 }
 
@@ -335,8 +339,10 @@ export async function translateQuietly(task: () => Promise<void>): Promise<void>
 	if (!config.credentials || !config.auto) return
 	try {
 		await task()
-		refreshSite()
 	} catch (e) {
 		console.warn("Automatic translation skipped:", e instanceof Error ? e.message : e)
+	} finally {
+		// Part of the task may have written (e.g. Portuguese before Spanish failed)
+		refreshSite()
 	}
 }
