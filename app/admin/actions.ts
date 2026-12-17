@@ -65,14 +65,19 @@ import {
   MAINTENANCE_KEY,
   maintenanceSchema,
 } from "@/lib/maintenance";
-import { testGeminiKey } from "@/lib/translate/gemini";
+import { testProvider } from "@/lib/translate/ai";
 import {
-  geminiKeyPattern,
-  getGeminiConfig,
-  readTranslationSettings,
+  getTranslationConfig,
+  readStoredKeys,
+  TRANSLATION_KEYS_KEY,
   TRANSLATION_SETTINGS_KEY,
   translationSettingsSchema,
 } from "@/lib/translate/settings";
+import {
+  PROVIDER_INFO,
+  PROVIDERS,
+  type Provider,
+} from "@/lib/translate/providers";
 import { admins, media, settings } from "@/lib/db/schema";
 
 function revalidateSite(): void {
@@ -537,62 +542,87 @@ async function storeSetting(key: string, value: unknown): Promise<void> {
 }
 
 /**
- * Settings → Translation. The key field is write-only: left empty it keeps the
- * saved key. A new key is tried with Gemini before it is saved.
+ * Settings → Translation: provider, model per provider, automatic translation and
+ * one key per provider (write-only). A key typed in is tested with its provider
+ * before it is saved; leaving the box empty keeps the saved key.
  */
 export async function saveTranslationSettings(
   _prev: FormState,
   form: FormData,
 ): Promise<FormState> {
   await requireAdmin();
-  const current = await readTranslationSettings();
-  const newKey = text(form, "apiKey").trim();
-  if (newKey && !geminiKeyPattern.test(newKey))
-    return {
-      fieldErrors: {
-        apiKey:
-          "That does not look like a Gemini API key. Copy it again from AI Studio.",
-      },
-    };
+  const provider = text(form, "provider") as Provider;
+  if (!PROVIDERS.includes(provider))
+    return { error: "Choose one of the listed providers." };
+  const keys = await readStoredKeys();
+  const typed: Partial<Record<Provider, string>> = {};
+  const fieldErrors: Record<string, string> = {};
+  for (const p of PROVIDERS) {
+    const value = text(form, `key.${p}`).trim();
+    if (!value) continue;
+    if (!PROVIDER_INFO[p].keyPattern.test(value))
+      fieldErrors[`key.${p}`] = `That is not a ${PROVIDER_INFO[p].label} key. ${PROVIDER_INFO[p].keyHint}.`;
+    else typed[p] = value;
+  }
+  if (Object.keys(fieldErrors).length) return { fieldErrors };
+
+  const models = Object.fromEntries(
+    PROVIDERS.map((p) => [p, text(form, `model.${p}`) || PROVIDER_INFO[p].models[0]?.id]),
+  );
   const parsed = translationSettingsSchema.safeParse({
-    apiKey: form.get("removeKey") === "on" ? "" : newKey || current.apiKey,
-    model: text(form, "model"),
+    provider,
+    models,
     auto: form.get("auto") === "on",
   });
   if (!parsed.success)
     return { error: "Choose one of the listed models and try again." };
-  if (newKey) {
-    const problem = await testGeminiKey({
-      apiKey: newKey,
-      model: parsed.data.model,
+
+  // Keys: removed, replaced or kept
+  const nextKeys: Record<string, string> = { ...keys };
+  for (const p of PROVIDERS) {
+    if (form.get(`remove.${p}`) === "on") delete nextKeys[p];
+  }
+  // Test each typed key with its own provider before saving it
+  for (const p of PROVIDERS) {
+    const key = typed[p];
+    if (!key) continue;
+    const problem = await testProvider({
+      provider: p,
+      apiKey: key,
+      model: parsed.data.models[p],
     });
     if (problem)
       return {
-        fieldErrors: { apiKey: `Not saved. Gemini said: ${problem}` },
+        fieldErrors: {
+          [`key.${p}`]: `Not saved. ${PROVIDER_INFO[p].label} said: ${problem}.`,
+        },
       };
+    nextKeys[p] = key;
   }
+
   await storeSetting(TRANSLATION_SETTINGS_KEY, parsed.data);
+  await storeSetting(TRANSLATION_KEYS_KEY, nextKeys);
   revalidatePath("/admin/settings");
   revalidatePath("/admin/translations");
   return {
-    success: newKey
-      ? "Key checked with Gemini and saved."
+    success: Object.keys(typed).length
+      ? "Key checked and saved. Translation settings saved."
       : "Translation settings saved.",
   };
 }
 
-/** Settings → Translation → "Test connection": one tiny request with the key in use. */
+/** Settings → Translation → "Test connection": one word through the selected provider. */
 export async function testTranslation(
   _prev: FormState,
   _form: FormData,
 ): Promise<FormState> {
   await requireAdmin();
-  const config = await getGeminiConfig();
-  if (!config.apiKey) return { error: "Add a Gemini API key first." };
-  const problem = await testGeminiKey(config);
+  const config = await getTranslationConfig();
+  if (!config.credentials) return { error: "Add a key for the selected provider first." };
+  const problem = await testProvider(config.credentials);
   return problem
-    ? { error: `Gemini said: ${problem}` }
-    : { success: `Connected: ${config.model} translated a test word.` };
+    ? { error: `${PROVIDER_INFO[config.provider].label} said: ${problem}.` }
+    : { success: `Connected: ${PROVIDER_INFO[config.provider].label} (${config.credentials.model}) translated a test word.` };
 }
 
 /** Settings → Maintenance mode. Takes effect within about 10 seconds on every server. */

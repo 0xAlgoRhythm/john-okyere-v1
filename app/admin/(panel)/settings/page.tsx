@@ -14,11 +14,8 @@ import {
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { MAINTENANCE_KEY, resolveMaintenance } from "@/lib/maintenance";
-import {
-  GEMINI_MODELS,
-  getGeminiConfig,
-  maskKey,
-} from "@/lib/translate/settings";
+import { PROVIDER_INFO, PROVIDERS, type Provider } from "@/lib/translate/providers";
+import { getTranslationConfig } from "@/lib/translate/settings";
 
 // Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
 export const maxDuration = 300;
@@ -29,12 +26,12 @@ export default async function SettingsPage() {
   // Layouts are skipped on client navigation; every page checks the session itself
   await requireAdmin();
   const db = await getDb();
-  const [rows, gemini] = await Promise.all([
+  const [rows, translation] = await Promise.all([
     db
       .select()
       .from(settings)
       .where(inArray(settings.key, [SITE_SETTINGS_KEY, MAINTENANCE_KEY])),
-    getGeminiConfig(),
+    getTranslationConfig(),
   ]);
   const byKey = new Map(rows.map((r) => [r.key, r.value]));
   const maintenance = resolveMaintenance(byKey.get(MAINTENANCE_KEY));
@@ -64,18 +61,28 @@ export default async function SettingsPage() {
         <div className="space-y-1">
           <h2 className="text-base font-medium text-foreground">Translation</h2>
           <p className={helpClass}>
-            Google Gemini translates what you write here into Portuguese and Spanish. The free tier is
-            enough for this site; Google may use free-tier text to improve its models, which is fine for
-            public pages.
+            An AI provider (Gemini, ChatGPT or Claude) translates what you write here into Portuguese and
+            Spanish. Gemini and Claude Haiku are the cheapest choices. Free-tier text may be used by the provider to
+            improve its models, which is fine for public pages.
           </p>
         </div>
         <TranslationSettingsForm
-          maskedKey={maskKey(gemini.apiKey)}
-          keySource={gemini.keySource}
-          model={gemini.model}
-          modelFromEnv={Boolean(process.env.GEMINI_MODEL?.trim())}
-          auto={gemini.auto}
-          models={GEMINI_MODELS}
+          provider={translation.provider}
+          auto={translation.auto}
+          order={PROVIDERS}
+          providers={Object.fromEntries(
+            PROVIDERS.map((p: Provider) => [
+              p,
+              {
+                label: PROVIDER_INFO[p].label,
+                keyHint: PROVIDER_INFO[p].keyHint,
+                models: PROVIDER_INFO[p].models,
+                masked: translation.keys[p].masked,
+                source: translation.keys[p].source,
+                model: translation.models[p],
+              },
+            ]),
+          ) as Record<Provider, { label: string; keyHint: string; models: readonly { id: string; label: string }[]; masked: string | null; source: "env" | "admin" | null; model: string }>}
         />
       </section>
       <SettingsForm

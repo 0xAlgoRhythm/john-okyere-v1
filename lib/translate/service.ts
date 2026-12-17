@@ -30,8 +30,8 @@ import {
 	planTranslation,
 	type StoredTranslation,
 } from "@/lib/translate/core"
-import { isTranslationConfigured, TranslationError, translateStrings } from "@/lib/translate/gemini"
-import { getGeminiConfig } from "@/lib/translate/settings"
+import { isTranslationConfigured, TranslationError, translateStrings } from "@/lib/translate/ai"
+import { getTranslationConfig } from "@/lib/translate/settings"
 
 /**
  * Automatic Portuguese and Spanish translation of everything written in /admin.
@@ -330,8 +330,8 @@ export async function translatePending(deadline: number): Promise<RunResult> {
 
 /** For save hooks: never throws, logs instead (the page keeps showing English). */
 export async function translateQuietly(task: () => Promise<void>): Promise<void> {
-	const config = await getGeminiConfig()
-	if (!config.apiKey || !config.auto) return
+	const config = await getTranslationConfig()
+	if (!config.credentials || !config.auto) return
 	try {
 		await task()
 		refreshSite()
