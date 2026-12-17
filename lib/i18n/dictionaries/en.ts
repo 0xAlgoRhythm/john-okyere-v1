@@ -35,6 +35,7 @@ export const en = {
 		awards: "Awards and placements",
 		talks: "Talks and events",
 		tools: "Tools and technologies",
+		workedWith: "Organisations I have worked with",
 	},
 	home: {
 		servicesTitle: "What I do.",
