@@ -13,6 +13,13 @@ updates:
         update-types: ["version-update:semver-major"]
       # Biome is pinned: a new version brings new rules and formatting, so bump it with its own reformat.
       - dependency-name: "@biomejs/biome"
+      # React, React DOM and Next are pinned to exact versions that were tested together. Move them as a set, on purpose.
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "next"
+      # three.js is 0.x: every minor can break the API.
+      - dependency-name: "three"
+      - dependency-name: "@types/three"
       # Tailwind 4.3 needs Node 22.12+ (its ESM-only magic-string breaks require() on 22.11). Hold at 4.2.x until the Node baseline moves.
       - dependency-name: "tailwindcss"
         update-types: ["version-update:semver-minor"]
