@@ -44,7 +44,9 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-light tracking-tight">{title}</h1>
+          <h1 className="font-display text-4xl font-light tracking-tight">
+            {title}
+          </h1>
           {row.draft && (
             <p className="text-sm text-amber-500">
               Draft: hidden from the public site.

@@ -1,13 +1,17 @@
-import { en } from "@/lib/i18n/dictionaries/en"
-import { es } from "@/lib/i18n/dictionaries/es"
-import { pt } from "@/lib/i18n/dictionaries/pt"
-import { LOCALE_INFO, type Locale } from "@/lib/i18n/config"
-import type { MaintenanceState } from "@/lib/maintenance"
+import { LOCALE_INFO, type Locale } from "@/lib/i18n/config";
+import { en } from "@/lib/i18n/dictionaries/en";
+import { es } from "@/lib/i18n/dictionaries/es";
+import { pt } from "@/lib/i18n/dictionaries/pt";
+import type { MaintenanceState } from "@/lib/maintenance";
 
-const WORDS: Record<Locale, (typeof en)["maintenance"]> = { en: en.maintenance, pt: pt.maintenance, es: es.maintenance }
+const WORDS: Record<Locale, (typeof en)["maintenance"]> = {
+  en: en.maintenance,
+  pt: pt.maintenance,
+  es: es.maintenance,
+};
 
 function escapeHtml(text: string): string {
-	return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 /**
@@ -15,14 +19,19 @@ function escapeHtml(text: string): string {
  * so search engines keep the indexed pages and come back later).
  * Self-contained: no scripts, no fonts to load, colours from the site palette.
  */
-export function maintenanceHtml(locale: Locale, state: MaintenanceState): string {
-	const t = WORDS[locale]
-	const name = escapeHtml(state.name)
-	const note = state.message ? `<p class="note">${escapeHtml(state.message)}</p>` : ""
-	const email = state.email
-		? `<p class="contact">${escapeHtml(t.contact)} <a href="mailto:${escapeHtml(state.email)}">${escapeHtml(state.email)}</a></p>`
-		: ""
-	return `<!DOCTYPE html>
+export function maintenanceHtml(
+  locale: Locale,
+  state: MaintenanceState,
+): string {
+  const t = WORDS[locale];
+  const name = escapeHtml(state.name);
+  const note = state.message
+    ? `<p class="note">${escapeHtml(state.message)}</p>`
+    : "";
+  const email = state.email
+    ? `<p class="contact">${escapeHtml(t.contact)} <a href="mailto:${escapeHtml(state.email)}">${escapeHtml(state.email)}</a></p>`
+    : "";
+  return `<!DOCTYPE html>
 <html lang="${LOCALE_INFO[locale].htmlLang}">
 <head>
 <meta charset="utf-8">
@@ -54,5 +63,5 @@ ${note}
 ${email}
 </main>
 </body>
-</html>`
+</html>`;
 }

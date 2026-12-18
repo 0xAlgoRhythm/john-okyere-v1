@@ -13,20 +13,28 @@ interface ContactSettingsFormProps {
 }
 
 /** Settings → Contact messages: which email sender goes first. The other one is the backup. */
-export function ContactSettingsForm({ provider, resendReady, web3formsReady }: ContactSettingsFormProps) {
+export function ContactSettingsForm({
+  provider,
+  resendReady,
+  web3formsReady,
+}: ContactSettingsFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveContactProvider);
   const options = [
     {
       value: "resend",
       label: "Resend (custom email template)",
       ready: resendReady,
-      hint: resendReady ? "Key set in Vercel (RESEND_API_KEY)." : "Needs RESEND_API_KEY in Vercel and your domain verified at resend.com.",
+      hint: resendReady
+        ? "Key set in Vercel (RESEND_API_KEY)."
+        : "Needs RESEND_API_KEY in Vercel and your domain verified at resend.com.",
     },
     {
       value: "web3forms",
       label: "Web3Forms (previous service, backup)",
       ready: web3formsReady,
-      hint: web3formsReady ? "Access key set." : "Needs NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY in Vercel.",
+      hint: web3formsReady
+        ? "Access key set."
+        : "Needs NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY in Vercel.",
     },
   ] as const;
   return (
@@ -35,8 +43,17 @@ export function ContactSettingsForm({ provider, resendReady, web3formsReady }: C
       <fieldset className="space-y-3">
         <legend className="sr-only">Email sender</legend>
         {options.map((o) => (
-          <label key={o.value} className="flex items-start gap-3 text-sm text-foreground">
-            <input type="radio" name="provider" value={o.value} defaultChecked={provider === o.value} className="mt-1 accent-current" />
+          <label
+            key={o.value}
+            className="flex items-start gap-3 text-sm text-foreground"
+          >
+            <input
+              type="radio"
+              name="provider"
+              value={o.value}
+              defaultChecked={provider === o.value}
+              className="mt-1 accent-current"
+            />
             <span>
               {o.label}
               <span className={`block ${helpClass}`}>{o.hint}</span>

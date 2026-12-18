@@ -31,7 +31,9 @@ export default async function NewEntryPage({ params }: Props) {
       >
         ← {def.label}
       </Link>
-      <h1 className="font-display text-4xl font-light tracking-tight">New {def.singular}</h1>
+      <h1 className="font-display text-4xl font-light tracking-tight">
+        New {def.singular}
+      </h1>
       <div className={cardClass}>
         <EntryForm
           fields={def.fields}

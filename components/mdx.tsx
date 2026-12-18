@@ -1,18 +1,22 @@
+import { toJsxRuntime } from "hast-util-to-jsx-runtime";
+import type React from "react";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import {
   ImageCarousel,
-  ImageCarouselProps,
+  type ImageCarouselProps,
 } from "@/components/shells/image-carousel";
-import { cn } from "@/lib/utils";
-import { toJsxRuntime } from "hast-util-to-jsx-runtime";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { mdxToHast } from "@/lib/content/mdx-pipeline";
-import React from "react";
-import { ImageShell, ImageShellProps } from "./shells/image-shell";
-import { VideoViewer, VideoViewerProps } from "./shells/video-viewer";
+import { cn } from "@/lib/utils";
+import { ImageShell, type ImageShellProps } from "./shells/image-shell";
+import { VideoViewer, type VideoViewerProps } from "./shells/video-viewer";
 
 const components = {
   // Props arrive as strings from the safe pipeline; arrays are JSON-encoded
-  ImageCarousel: ({ imageUrls }: { imageUrls?: string | ImageCarouselProps["imageUrls"] }) => {
+  ImageCarousel: ({
+    imageUrls,
+  }: {
+    imageUrls?: string | ImageCarouselProps["imageUrls"];
+  }) => {
     return <ImageCarousel imageUrls={parseStringList(imageUrls)} />;
   },
   ImageShell: ({ imageUrl }: ImageShellProps) => {
@@ -106,12 +110,16 @@ const components = {
 };
 
 function parseStringList(value: unknown): string[] {
-  if (Array.isArray(value)) return value.filter((v): v is string => typeof v === "string");
+  if (Array.isArray(value))
+    return value.filter((v): v is string => typeof v === "string");
   if (typeof value !== "string") return [];
   try {
     return parseStringList(JSON.parse(value));
   } catch {
-    return value.split(",").map((v) => v.trim()).filter(Boolean);
+    return value
+      .split(",")
+      .map((v) => v.trim())
+      .filter(Boolean);
   }
 }
 

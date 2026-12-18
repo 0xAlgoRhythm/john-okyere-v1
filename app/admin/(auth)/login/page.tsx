@@ -14,10 +14,10 @@ export default async function LoginPage() {
       <AdminThemeToggle className="absolute right-4 top-4" />
       <div className={`${cardClass} w-full max-w-sm space-y-6`}>
         <div className="space-y-1">
-          <p className="text-sm text-muted-foreground">
-            John Okyere
-          </p>
-          <h1 className="font-display text-3xl font-light tracking-tight">Sign in to admin</h1>
+          <p className="text-sm text-muted-foreground">John Okyere</p>
+          <h1 className="font-display text-3xl font-light tracking-tight">
+            Sign in to admin
+          </h1>
         </div>
         <LoginForm />
       </div>

@@ -33,9 +33,10 @@ export function MaintenanceForm({ enabled, message }: MaintenanceFormProps) {
         <span>
           Put the site in maintenance mode
           <span className={`block ${helpClass}`}>
-            Every public page shows a short “back soon” page in the visitor’s language, with your email.
-            Search engines are told it is temporary (HTTP 503), so your pages stay indexed. While you are
-            signed in here you still see the normal site.
+            Every public page shows a short “back soon” page in the visitor’s
+            language, with your email. Search engines are told it is temporary
+            (HTTP 503), so your pages stay indexed. While you are signed in here
+            you still see the normal site.
           </span>
         </span>
       </label>

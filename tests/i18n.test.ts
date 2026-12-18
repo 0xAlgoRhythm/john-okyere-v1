@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { resolveSiteText, siteTextSchema } from "@/lib/content/site-text";
+import {
+  fill,
+  localeFromPath,
+  localizePath,
+  negotiateLocale,
+  stripLocale,
+} from "@/lib/i18n/config";
 import { en } from "@/lib/i18n/dictionaries/en";
 import { es } from "@/lib/i18n/dictionaries/es";
 import { pt } from "@/lib/i18n/dictionaries/pt";
-import { fill, localeFromPath, localizePath, negotiateLocale, stripLocale } from "@/lib/i18n/config";
 import { indexNowUrls } from "@/lib/seo/indexnow";
 
 describe("negotiateLocale", () => {
@@ -33,7 +39,10 @@ describe("paths", () => {
   it("leaves admin, API, external and anchor links alone", () => {
     assert.equal(localizePath("pt", "/admin"), "/admin");
     assert.equal(localizePath("pt", "/api/x"), "/api/x");
-    assert.equal(localizePath("pt", "https://example.com"), "https://example.com");
+    assert.equal(
+      localizePath("pt", "https://example.com"),
+      "https://example.com",
+    );
     assert.equal(localizePath("pt", "mailto:a@b.co"), "mailto:a@b.co");
   });
   it("strips and reads the language prefix", () => {
@@ -49,14 +58,19 @@ describe("paths", () => {
 describe("dictionaries", () => {
   function keys(value: unknown, prefix = ""): string[] {
     if (typeof value !== "object" || value === null) return [prefix];
-    return Object.entries(value).flatMap(([k, v]) => keys(v, prefix ? `${prefix}.${k}` : k));
+    return Object.entries(value).flatMap(([k, v]) =>
+      keys(v, prefix ? `${prefix}.${k}` : k),
+    );
   }
   it("have the same keys in every language", () => {
     assert.deepEqual(keys(pt).sort(), keys(en).sort());
     assert.deepEqual(keys(es).sort(), keys(en).sort());
   });
   it("fill placeholders", () => {
-    assert.equal(fill("Hi {name}, {n} min", { name: "Ana", n: 3 }), "Hi Ana, 3 min");
+    assert.equal(
+      fill("Hi {name}, {n} min", { name: "Ana", n: 3 }),
+      "Hi Ana, 3 min",
+    );
   });
 });
 
@@ -74,7 +88,13 @@ describe("resolveSiteText", () => {
     assert.doesNotThrow(() => resolveSiteText("pt", "garbage"));
   });
   it("rejects over-long input in the save schema", () => {
-    assert.equal(siteTextSchema.safeParse({ ...resolveSiteText("pt", null), headline: "x".repeat(500) }).success, false);
+    assert.equal(
+      siteTextSchema.safeParse({
+        ...resolveSiteText("pt", null),
+        headline: "x".repeat(500),
+      }).success,
+      false,
+    );
   });
 });
 
@@ -90,6 +110,8 @@ describe("indexNowUrls", () => {
     ]);
   });
   it("lists English-only pages once", () => {
-    assert.deepEqual(indexNowUrls("https://site.test", ["/writing/a"], false), ["https://site.test/writing/a"]);
+    assert.deepEqual(indexNowUrls("https://site.test", ["/writing/a"], false), [
+      "https://site.test/writing/a",
+    ]);
   });
 });

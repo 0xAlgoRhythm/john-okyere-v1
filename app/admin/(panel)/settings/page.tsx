@@ -1,14 +1,14 @@
 import { inArray } from "drizzle-orm";
 import type { Metadata } from "next";
+import { ContactSettingsForm } from "@/components/admin/contact-settings-form";
 import { MaintenanceForm } from "@/components/admin/maintenance-form";
 import { PasswordForm } from "@/components/admin/password-form";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { cardClass, helpClass } from "@/components/admin/styles";
 import { TranslationSettingsForm } from "@/components/admin/translation-settings-form";
-import { ContactSettingsForm } from "@/components/admin/contact-settings-form";
-import { getContactConfig } from "@/lib/contact/config";
 import { isBlobEnabled } from "@/lib/admin/entries";
 import { requireAdmin } from "@/lib/auth/session";
+import { getContactConfig } from "@/lib/contact/config";
 import {
   resolveSiteSettings,
   SITE_SETTINGS_KEY,
@@ -16,7 +16,11 @@ import {
 import { getDb } from "@/lib/db";
 import { settings } from "@/lib/db/schema";
 import { MAINTENANCE_KEY, resolveMaintenance } from "@/lib/maintenance";
-import { PROVIDER_INFO, PROVIDERS, type Provider } from "@/lib/translate/providers";
+import {
+  PROVIDER_INFO,
+  PROVIDERS,
+  type Provider,
+} from "@/lib/translate/providers";
 import { getTranslationConfig } from "@/lib/translate/settings";
 
 // Saves translate into Portuguese and Spanish in the background (after()); give that time to finish
@@ -31,13 +35,18 @@ export default async function SettingsPage() {
     return (
       <div className="space-y-10 max-w-3xl">
         <header className="space-y-1">
-          <h1 className="font-display text-4xl font-light tracking-tight">Settings</h1>
+          <h1 className="font-display text-4xl font-light tracking-tight">
+            Settings
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Site settings, API keys and maintenance mode are managed by the owner. You can change your password here.
+            Site settings, API keys and maintenance mode are managed by the
+            owner. You can change your password here.
           </p>
         </header>
         <section className={`${cardClass} space-y-5`}>
-          <h2 className="text-base font-medium text-foreground">Change password</h2>
+          <h2 className="text-base font-medium text-foreground">
+            Change password
+          </h2>
           <PasswordForm />
         </section>
       </div>
@@ -57,7 +66,9 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-10 max-w-3xl">
       <header className="space-y-1">
-        <h1 className="font-display text-4xl font-light tracking-tight">Settings</h1>
+        <h1 className="font-display text-4xl font-light tracking-tight">
+          Settings
+        </h1>
         <p className="text-sm text-muted-foreground">
           Site identity, SEO and links shown across the site.
         </p>
@@ -69,19 +80,35 @@ export default async function SettingsPage() {
         <div className="space-y-1">
           <h2 className="text-base font-medium text-foreground">
             Maintenance mode{" "}
-            <span className={maintenance.enabled ? "text-destructive" : "text-muted-foreground"}>
-              ({maintenance.enabled ? "on: visitors see the back soon page" : "off"})
+            <span
+              className={
+                maintenance.enabled
+                  ? "text-destructive"
+                  : "text-muted-foreground"
+              }
+            >
+              (
+              {maintenance.enabled
+                ? "on: visitors see the back soon page"
+                : "off"}
+              )
             </span>
           </h2>
         </div>
-        <MaintenanceForm enabled={maintenance.enabled} message={maintenance.message} />
+        <MaintenanceForm
+          enabled={maintenance.enabled}
+          message={maintenance.message}
+        />
       </section>
       <section id="contact" className={`${cardClass} space-y-5`}>
         <div className="space-y-1">
-          <h2 className="text-base font-medium text-foreground">Contact messages</h2>
+          <h2 className="text-base font-medium text-foreground">
+            Contact messages
+          </h2>
           <p className={helpClass}>
-            Each message is saved under Messages and emailed to hello@johnokyere.xyz. If the first sender fails,
-            the other one is used.
+            Each message is saved under Messages and emailed to
+            hello@johnokyere.xyz. If the first sender fails, the other one is
+            used.
           </p>
         </div>
         <ContactSettingsForm
@@ -94,8 +121,9 @@ export default async function SettingsPage() {
         <div className="space-y-1">
           <h2 className="text-base font-medium text-foreground">Translation</h2>
           <p className={helpClass}>
-            An AI provider (Gemini, ChatGPT or Claude) translates what you write here into Portuguese and
-            Spanish. Gemini and Claude Haiku are the cheapest choices. Free-tier text may be used by the provider to
+            An AI provider (Gemini, ChatGPT or Claude) translates what you write
+            here into Portuguese and Spanish. Gemini and Claude Haiku are the
+            cheapest choices. Free-tier text may be used by the provider to
             improve its models, which is fine for public pages.
           </p>
         </div>
@@ -103,24 +131,40 @@ export default async function SettingsPage() {
           provider={translation.provider}
           auto={translation.auto}
           order={PROVIDERS}
-          providers={Object.fromEntries(
-            PROVIDERS.map((p: Provider) => [
-              p,
+          providers={
+            Object.fromEntries(
+              PROVIDERS.map((p: Provider) => [
+                p,
+                {
+                  label: PROVIDER_INFO[p].label,
+                  keyHint: PROVIDER_INFO[p].keyHint,
+                  models: PROVIDER_INFO[p].models,
+                  masked: translation.keys[p].masked,
+                  source: translation.keys[p].source,
+                  model: translation.models[p],
+                },
+              ]),
+            ) as Record<
+              Provider,
               {
-                label: PROVIDER_INFO[p].label,
-                keyHint: PROVIDER_INFO[p].keyHint,
-                models: PROVIDER_INFO[p].models,
-                masked: translation.keys[p].masked,
-                source: translation.keys[p].source,
-                model: translation.models[p],
-              },
-            ]),
-          ) as Record<Provider, { label: string; keyHint: string; models: readonly { id: string; label: string }[]; masked: string | null; source: "env" | "admin" | null; model: string }>}
+                label: string;
+                keyHint: string;
+                models: readonly { id: string; label: string }[];
+                masked: string | null;
+                source: "env" | "admin" | null;
+                model: string;
+              }
+            >
+          }
         />
       </section>
       <SettingsForm
         settings={resolveSiteSettings(byKey.get(SITE_SETTINGS_KEY))}
-        version={rows.find((r) => r.key === SITE_SETTINGS_KEY)?.updatedAt.toISOString() ?? ""}
+        version={
+          rows
+            .find((r) => r.key === SITE_SETTINGS_KEY)
+            ?.updatedAt.toISOString() ?? ""
+        }
         blobEnabled={isBlobEnabled()}
       />
       <section className={`${cardClass} space-y-5`}>

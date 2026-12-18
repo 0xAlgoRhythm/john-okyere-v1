@@ -42,7 +42,10 @@ export const techIcons: Record<string, TechIcon> = {
     invertInDarkMode: true,
   },
   Zod: { logoUrl: "https://cdn.simpleicons.org/zod" },
-  "AI SDK": { logoUrl: "https://cdn.simpleicons.org/vercel", invertInDarkMode: true },
+  "AI SDK": {
+    logoUrl: "https://cdn.simpleicons.org/vercel",
+    invertInDarkMode: true,
+  },
   "wagmi/viem": { logoUrl: "https://cdn.simpleicons.org/wagmi" },
 };
 
@@ -192,4 +195,3 @@ export function ThemeToggleIcon(props: IconProps) {
     </svg>
   );
 }
-

@@ -4,12 +4,14 @@ import { and, count, eq, gt, lt, type SQL } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
 import { getDb } from "@/lib/db";
 import { admins, loginAttempts, sessions } from "@/lib/db/schema";
-import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
 const IS_PROD = process.env.NODE_ENV === "production";
+
 export { SESSION_COOKIE } from "@/lib/auth/cookie";
+
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -55,7 +57,12 @@ export const getCurrentAdmin = cache(async (): Promise<AdminUser | null> => {
   if (!token) return null;
   const db = await getDb();
   const [row] = await db
-    .select({ id: admins.id, email: admins.email, name: admins.name, role: admins.role })
+    .select({
+      id: admins.id,
+      email: admins.email,
+      name: admins.name,
+      role: admins.role,
+    })
     .from(sessions)
     .innerJoin(admins, eq(sessions.adminId, admins.id))
     .where(

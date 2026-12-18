@@ -105,7 +105,10 @@ export function MediaLibrary({ items, blobEnabled }: MediaLibraryProps) {
       ) : (
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {items.map((item) => (
-            <li key={item.id} className="rounded-xl border border-border bg-accent/5 p-2 space-y-2">
+            <li
+              key={item.id}
+              className="rounded-xl border border-border bg-accent/5 p-2 space-y-2"
+            >
               <div className="aspect-video bg-background flex items-center justify-center overflow-hidden">
                 {item.contentType?.startsWith("image/") ? (
                   // biome-ignore lint/performance/noImgElement: thumbnails of uploaded files in the admin only

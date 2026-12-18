@@ -1,13 +1,19 @@
 "use client";
 
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { useImageStore } from "@/lib/store/use-image";
 import Image from "next/image";
 import React from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useImageStore } from "@/lib/store/use-image";
 
 export function ImageViewer() {
   const [isImageLoading, setImageLoading] = React.useState(true);
-  const { setDialogOpen, isDialogOpen, selectedImage, selectedImageAlt } = useImageStore();
+  const { setDialogOpen, isDialogOpen, selectedImage, selectedImageAlt } =
+    useImageStore();
 
   // Reset loading state when image changes
   React.useEffect(() => {

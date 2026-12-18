@@ -19,13 +19,13 @@ import {
 } from "@/components/admin/styles";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { useFormAction } from "@/components/admin/use-form-action";
-import { MAX_EDUCATION, MAX_STORY_CHAPTERS } from "@/lib/content/about-page";
 import { Button } from "@/components/ui/button";
 import type {
   AboutPage,
   EducationItem,
   StoryChapter,
 } from "@/lib/content/about-page";
+import { MAX_EDUCATION, MAX_STORY_CHAPTERS } from "@/lib/content/about-page";
 
 interface AboutPageFormProps {
   about: AboutPage;
@@ -108,7 +108,12 @@ function RowTools({ index, count, label, onMove, onRemove }: RowToolsProps) {
   );
 }
 
-export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFormProps) {
+export function AboutPageForm({
+  about,
+  blobEnabled,
+  lang,
+  version,
+}: AboutPageFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveAboutPage);
   const [story, setStory] = useState(() => withKeys(about.story));
   const [education, setEducation] = useState(() => withKeys(about.education));
@@ -157,8 +162,9 @@ export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFo
       <input type="hidden" name="version" value={state.version ?? version} />
       {textOnly && (
         <p className={`${cardClass} text-sm text-muted-foreground`}>
-          Photos, chapter order, schools and the photo wall follow the English page. Here you correct the
-          wording only; your corrections are kept until the English text they translate changes.
+          Photos, chapter order, schools and the photo wall follow the English
+          page. Here you correct the wording only; your corrections are kept
+          until the English text they translate changes.
         </p>
       )}
 
@@ -190,7 +196,8 @@ export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFo
               Story chapters
             </h2>
             <p className={helpClass}>
-              Shown in order as an animated timeline. Up to {MAX_STORY_CHAPTERS}.
+              Shown in order as an animated timeline. Up to {MAX_STORY_CHAPTERS}
+              .
             </p>
           </div>
           {!textOnly && (
@@ -199,14 +206,18 @@ export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFo
               variant="outline"
               size="sm"
               disabled={story.length >= MAX_STORY_CHAPTERS}
-              onClick={() => setStory((s) => [...s, ...withKeys([EMPTY_CHAPTER])])}
+              onClick={() =>
+                setStory((s) => [...s, ...withKeys([EMPTY_CHAPTER])])
+              }
             >
               Add chapter
             </Button>
           )}
         </div>
         {story.length === 0 && (
-          <p className={helpClass}>No chapters yet. Add one to start the story.</p>
+          <p className={helpClass}>
+            No chapters yet. Add one to start the story.
+          </p>
         )}
         <ol className="space-y-4">
           {story.map((c, i) => (
@@ -224,7 +235,9 @@ export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFo
                     count={story.length}
                     label={`chapter ${i + 1}`}
                     onMove={(to) => setStory((s) => move(s, i, to))}
-                    onRemove={() => setStory((s) => s.filter((_, j) => j !== i))}
+                    onRemove={() =>
+                      setStory((s) => s.filter((_, j) => j !== i))
+                    }
                   />
                 )}
               </div>
@@ -301,10 +314,18 @@ export function AboutPageForm({ about, blobEnabled, lang, version }: AboutPageFo
                   <div className="space-y-2">
                     <span className={labelClass}>School or programme</span>
                     <p className="py-2.5 text-sm text-foreground">{e.school}</p>
-                    <input type="hidden" name={`education.${i}.school`} value={e.school} />
+                    <input
+                      type="hidden"
+                      name={`education.${i}.school`}
+                      value={e.school}
+                    />
                   </div>
                 ) : (
-                  input(`education.${i}.school`, "School or programme", e.school)
+                  input(
+                    `education.${i}.school`,
+                    "School or programme",
+                    e.school,
+                  )
                 )}
                 {input(
                   `education.${i}.credential`,

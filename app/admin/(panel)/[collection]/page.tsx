@@ -41,7 +41,9 @@ export default async function CollectionPage({ params, searchParams }: Props) {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-light tracking-tight">{def.label}</h1>
+          <h1 className="font-display text-4xl font-light tracking-tight">
+            {def.label}
+          </h1>
           <p className="text-sm text-muted-foreground">{rows.length} entries</p>
         </div>
         <Button asChild>
