@@ -76,6 +76,8 @@ Held back and why:
 | --- | --- | --- |
 | `tailwindcss`, `@tailwindcss/postcss` | 4.2.x | 4.3 pulls an ESM-only `magic-string`, which breaks the build on Node 22.11. Lift the hold when local and Vercel Node are 22.12 or newer. |
 | `@biomejs/biome` | 2.4.10 | 2.6 deprecates config keys and adds rules (141 new errors). Upgrade together with a reformat. |
+| `react`, `react-dom`, `next` | exact pins | Tested together. Upgrade them as a set in their own pull request. |
+| `three`, `@types/three` | 0.183 | 0.x minors can break the API. |
 | TypeScript 7, framer-motion 15, hugeicons 4, @types/node 26 | current major | Majors: do each in its own pull request and read the changelog. |
 
 ## Principles in practice
