@@ -23,6 +23,8 @@ const EXPERIENCE_MARKS: readonly {
   dark?: boolean;
   /** Too wide for the square tile: shown as a wordmark line on the card instead */
   wide?: boolean;
+  /** The image has its own background and fills the whole tile */
+  fill?: boolean;
   width: number;
   height: number;
 }[] = [
@@ -58,6 +60,26 @@ const EXPERIENCE_MARKS: readonly {
     width: 222,
     height: 117,
   },
+  // Schools and programmes (Education section)
+  { match: "winneba", file: "uew.png", width: 204, height: 200 },
+  {
+    match: "university of the people",
+    file: "uopeople-mark.webp",
+    width: 300,
+    height: 300,
+  },
+  { match: "teaching council", file: "ntc.webp", width: 512, height: 512 },
+  { match: "cisco", file: "cisco.svg", width: 128, height: 64 },
+  {
+    match: "amazon web services",
+    file: "aws.png",
+    fill: true,
+    width: 160,
+    height: 160,
+  },
+  { match: "aws", file: "aws.png", fill: true, width: 160, height: 160 },
+  { match: "mastercard", file: "mastercard.svg", width: 128, height: 80 },
+  { match: "ethereum foundation", file: "ethereum.svg", width: 64, height: 64 },
 ];
 
 export interface ExperienceMark {
@@ -65,6 +87,7 @@ export interface ExperienceMark {
   /** The mark is white only, so it needs a dark tile */
   dark: boolean;
   wide: boolean;
+  fill: boolean;
   width: number;
   height: number;
 }
@@ -78,6 +101,7 @@ export function experienceMark(company: string): ExperienceMark | null {
         src: `/logos/${hit.file}`,
         dark: Boolean(hit.dark),
         wide: Boolean(hit.wide),
+        fill: Boolean(hit.fill),
         width: hit.width,
         height: hit.height,
       }

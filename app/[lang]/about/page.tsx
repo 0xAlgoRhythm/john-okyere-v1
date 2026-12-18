@@ -5,6 +5,7 @@ import Image from "next/image";
 import type React from "react";
 import { Link } from "@/components/i18n/link";
 import { CalBookingModal } from "@/components/sections/cal-booking-modal";
+import { Education } from "@/components/sections/education";
 import { Moments } from "@/components/sections/moments";
 import { PhotoWall } from "@/components/sections/photo-wall";
 import { SocialLinks } from "@/components/sections/social-links";
@@ -243,43 +244,7 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
       </section>
 
       {about.education.length > 0 && (
-        <section
-          aria-labelledby="edu-title"
-          className="reveal mt-28 grid gap-10 border-t border-border pt-16 lg:grid-cols-12"
-        >
-          <div className="lg:col-span-4">
-            <h2 id="edu-title" className="font-display text-h2 text-foreground">
-              {t.about.educationTitle}
-            </h2>
-          </div>
-          <ul className="divide-y divide-border lg:col-span-8">
-            {about.education.map((item) => (
-              <li
-                key={`${item.school}-${item.credential}`}
-                className="grid gap-1 py-6 first:pt-0 sm:grid-cols-[1fr_auto] sm:gap-6"
-              >
-                <div>
-                  <p className="text-lg text-foreground">
-                    {item.credential || item.school}
-                  </p>
-                  {item.credential && (
-                    <p className="text-muted-foreground">{item.school}</p>
-                  )}
-                  {item.detail && (
-                    <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-                      {item.detail}
-                    </p>
-                  )}
-                </div>
-                {item.period && (
-                  <p className="text-sm text-muted-foreground tabular-nums sm:text-right">
-                    {item.period}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Education title={t.about.educationTitle} items={about.education} />
       )}
 
       {/* Photo wall */}

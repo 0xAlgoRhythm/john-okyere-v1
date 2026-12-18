@@ -157,6 +157,14 @@ describe("logos", () => {
       "ICP Hubs Ghana",
       "DevConnect Argentina",
       "Devcon 8 (Ethereum Foundation)",
+      "University of Education, Winneba",
+      "University of the People",
+      "Ghana National Teaching Council",
+      "Cisco Networking Academy, GI-KACE",
+      "Amazon Web Services",
+      "AWS re/Start",
+      "Mastercard",
+      "Ethereum Foundation, African Onchain Collective",
       "Russian-African Forum-Contest of Young Scientists (UNESCO-auspiced)",
     ]) {
       const mark = experienceMark(company);
