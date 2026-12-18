@@ -156,6 +156,8 @@ describe("logos", () => {
       "Dev3Pack",
       "ICP Hubs Ghana",
       "DevConnect Argentina",
+      "Devcon 8 (Ethereum Foundation)",
+      "Russian-African Forum-Contest of Young Scientists (UNESCO-auspiced)",
     ]) {
       const mark = experienceMark(company);
       assert.ok(mark, `no experience mark for ${company}`);
