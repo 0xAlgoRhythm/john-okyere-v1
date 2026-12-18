@@ -156,14 +156,19 @@ export function OverviewMetrics({ data }: { data: Overview }) {
               <li className={helpClass}>Nothing yet.</li>
             )}
             {data.recent.map((a) => (
-              <li key={a.id} className="flex gap-3">
-                <span className="w-20 shrink-0 text-xs uppercase tracking-wide text-muted-foreground">
-                  {KIND_LABEL[a.kind] ?? a.kind}
-                </span>
-                <span className="flex-1 text-foreground">{a.summary}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {WHEN.format(a.at)}
-                </span>
+              <li
+                key={a.id}
+                className="rounded-lg px-2 py-2 transition-colors hover:bg-raised"
+              >
+                <p className="text-foreground">{a.summary}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                  <span className="rounded-full bg-raised px-2 py-0.5 uppercase tracking-wide">
+                    {KIND_LABEL[a.kind] ?? a.kind}
+                  </span>
+                  <time dateTime={new Date(a.at).toISOString()}>
+                    {WHEN.format(a.at)}
+                  </time>
+                </p>
               </li>
             ))}
           </ul>
