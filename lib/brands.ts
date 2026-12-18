@@ -35,6 +35,13 @@ const EXPERIENCE_MARKS: readonly {
   { match: "trestle", file: "trestle-academy.png", width: 144, height: 144 },
   { match: "dev3pack", file: "dev3pack.png", width: 135, height: 160 },
   { match: "icp", file: "icp-mark.png", width: 96, height: 96 },
+  { match: "devcon 8", file: "devcon8-mark.png", width: 94, height: 169 },
+  {
+    match: "russian-african",
+    file: "russian-african-forum.svg",
+    width: 71,
+    height: 60,
+  },
   {
     match: "devconnect",
     file: "devconnect.png",
@@ -91,6 +98,13 @@ export const BRANDS: readonly Brand[] = [
     whiteMark: true,
     width: 222,
     height: 117,
+  },
+  { name: "Devcon 8", logo: "devcon8-mark.png", width: 94, height: 169 },
+  {
+    name: "Russian-African Forum",
+    logo: "russian-african-forum.svg",
+    width: 71,
+    height: 60,
   },
   { name: "CredAxis" },
   { name: "ETH Enugu" },
