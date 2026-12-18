@@ -66,6 +66,18 @@ Biome checks the site's source folders (pp, components, lib, 	ests, scripts, co
 oExplicitAny, 
 oSvgWithoutTitle, useSemanticElements, useExhaustiveDependencies and similar) are set to warn because fixing them changes behaviour or markup and deserves its own review. To fix formatting locally run `pnpm exec biome check --write`. Generated and data files (drizzle/, public/, content/, .claude/) are not checked.
 
+## Dependency updates
+
+Dependabot opens grouped minor and patch updates weekly. Major versions, Biome and Tailwind 4.3 are ignored on purpose (reasons are in `.github/dependabot.yml`). Dependabot's lockfile edits can fail `pnpm install --frozen-lockfile` here because `package.json` has pnpm `overrides`. If a Dependabot PR fails at install, do the update locally with `pnpm update`, run the checks, and close the bot PR.
+
+Held back and why:
+
+| Package | Held at | Reason |
+| --- | --- | --- |
+| `tailwindcss`, `@tailwindcss/postcss` | 4.2.x | 4.3 pulls an ESM-only `magic-string`, which breaks the build on Node 22.11. Lift the hold when local and Vercel Node are 22.12 or newer. |
+| `@biomejs/biome` | 2.4.10 | 2.6 deprecates config keys and adds rules (141 new errors). Upgrade together with a reformat. |
+| TypeScript 7, framer-motion 15, hugeicons 4, @types/node 26 | current major | Majors: do each in its own pull request and read the changelog. |
+
 ## Principles in practice
 
 - **Culture:** small pull requests, a template that asks "how did you check it" and "how do I undo it", and fix-forward or revert instead of blame.

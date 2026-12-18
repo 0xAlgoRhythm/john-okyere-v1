@@ -7,6 +7,17 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    ignore:
+      # Major versions change APIs. Upgrade them on purpose, one at a time, not from a bot.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Biome is pinned: a new version brings new rules and formatting, so bump it with its own reformat.
+      - dependency-name: "@biomejs/biome"
+      # Tailwind 4.3 needs Node 22.12+ (its ESM-only magic-string breaks require() on 22.11). Hold at 4.2.x until the Node baseline moves.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-minor"]
+      - dependency-name: "@tailwindcss/postcss"
+        update-types: ["version-update:semver-minor"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
