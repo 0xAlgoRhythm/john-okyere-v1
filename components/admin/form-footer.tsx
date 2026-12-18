@@ -31,7 +31,10 @@ export function FormFooter({ state, children, className }: FormFooterProps) {
       {message && (
         <p
           role={state.error ? "alert" : "status"}
-          className={cn("text-sm", state.error ? "text-destructive" : "text-foreground")}
+          className={cn(
+            "text-sm",
+            state.error ? "text-destructive" : "text-foreground",
+          )}
         >
           {message}
         </p>

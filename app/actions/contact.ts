@@ -6,14 +6,14 @@ import { logActivity } from "@/lib/activity";
 import { getContactConfig } from "@/lib/contact/config";
 import {
   type ContactInput,
+  type ContactProvider,
   contactInputSchema,
   sendViaResend,
   sendViaWeb3Forms,
-  type ContactProvider,
 } from "@/lib/contact/send";
+import { getSiteSettings } from "@/lib/content/queries";
 import { getDb } from "@/lib/db";
 import { contactMessages } from "@/lib/db/schema";
-import { getSiteSettings } from "@/lib/content/queries";
 import { LOCALES } from "@/lib/i18n/config";
 
 export interface ContactResult {
@@ -55,12 +55,17 @@ export async function sendContactMessage(
   if (parsed.data.website) return { ok: true };
 
   const langValue = field(form, "lang");
-  const lang = (LOCALES as readonly string[]).includes(langValue) ? langValue : "en";
+  const lang = (LOCALES as readonly string[]).includes(langValue)
+    ? langValue
+    : "en";
   const site = await getSiteSettings();
   const config = await getContactConfig();
   // The company is kept with the message (there is no separate column for it)
   const input = parsed.data.company
-    ? { ...parsed.data, message: `Company or project: ${parsed.data.company}\n\n${parsed.data.message}` }
+    ? {
+        ...parsed.data,
+        message: `Company or project: ${parsed.data.company}\n\n${parsed.data.message}`,
+      }
     : parsed.data;
 
   const db = await getDb();
@@ -79,10 +84,16 @@ export async function sendContactMessage(
     try {
       if (provider === "resend") {
         return config.resendKey
-          ? await sendViaResend({ ...input, lang, siteUrl: site.url }, config.resendKey, config.resendFrom)
+          ? await sendViaResend(
+              { ...input, lang, siteUrl: site.url },
+              config.resendKey,
+              config.resendFrom,
+            )
           : false;
       }
-      return config.web3formsKey ? await sendViaWeb3Forms({ ...input, lang }, config.web3formsKey) : false;
+      return config.web3formsKey
+        ? await sendViaWeb3Forms({ ...input, lang }, config.web3formsKey)
+        : false;
     } catch {
       return false;
     }
@@ -100,7 +111,10 @@ export async function sendContactMessage(
       .set({ delivered, via })
       .where(eq(contactMessages.id, saved.id));
   }
-  await logActivity("contact", `${input.name} sent a message (${lang.toUpperCase()})`);
+  await logActivity(
+    "contact",
+    `${input.name} sent a message (${lang.toUpperCase()})`,
+  );
   revalidatePath("/admin/messages");
 
   // Once saved, the message has been received: it is in admin → Messages even if

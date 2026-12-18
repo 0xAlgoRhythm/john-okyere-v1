@@ -33,7 +33,11 @@ const LINK_LABELS: Record<(typeof LINK_KEYS)[number], string> = {
   projects: "Projects",
 };
 
-export function SettingsForm({ settings, blobEnabled, version }: SettingsFormProps) {
+export function SettingsForm({
+  settings,
+  blobEnabled,
+  version,
+}: SettingsFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveSettings);
   const err = (k: string) => state.fieldErrors?.[k];
 
@@ -100,7 +104,7 @@ export function SettingsForm({ settings, blobEnabled, version }: SettingsFormPro
         </div>
         {field(
           "seo.googleVerification",
-          "Google Search Console verification code (the content=\"…\" value of the HTML tag method)",
+          'Google Search Console verification code (the content="…" value of the HTML tag method)',
           settings.seo.googleVerification,
         )}
         {field(
@@ -113,22 +117,47 @@ export function SettingsForm({ settings, blobEnabled, version }: SettingsFormPro
         <h2 className="text-base font-medium text-foreground">
           About section (home page)
         </h2>
-        {field("about.headline", "Headline (large text at the top of the home page)", settings.about.headline)}
+        {field(
+          "about.headline",
+          "Headline (large text at the top of the home page)",
+          settings.about.headline,
+        )}
         <div className="space-y-2">
-          <span className={labelClass}>Portrait (hero photo, portrait orientation works best)</span>
+          <span className={labelClass}>
+            Portrait (hero photo, portrait orientation works best)
+          </span>
           <MediaInput
             name="about.portrait"
             defaultValue={settings.about.portrait}
             blobEnabled={blobEnabled}
             invalid={Boolean(err("about.portrait"))}
           />
-          {err("about.portrait") && <p className={errorClass}>{err("about.portrait")}</p>}
+          {err("about.portrait") && (
+            <p className={errorClass}>{err("about.portrait")}</p>
+          )}
         </div>
-        {field("about.portraitCaption", "Portrait caption", settings.about.portraitCaption)}
-        {field("about.location", "Where you are based (shown under your name)", settings.about.location)}
-        {field("about.availability", "Availability (next to the green dot; leave empty to hide)", settings.about.availability)}
+        {field(
+          "about.portraitCaption",
+          "Portrait caption",
+          settings.about.portraitCaption,
+        )}
+        {field(
+          "about.location",
+          "Where you are based (shown under your name)",
+          settings.about.location,
+        )}
+        {field(
+          "about.availability",
+          "Availability (next to the green dot; leave empty to hide)",
+          settings.about.availability,
+        )}
         {field("about.bio", "Bio", settings.about.bio, "textarea")}
-        {field("about.services", "What I do (one per line: Title | description)", settings.about.services, "textarea")}
+        {field(
+          "about.services",
+          "What I do (one per line: Title | description)",
+          settings.about.services,
+          "textarea",
+        )}
         <p className="-mt-3 text-xs text-zinc-500">
           Wrap words in **double asterisks** to highlight them.
         </p>
@@ -144,9 +173,7 @@ export function SettingsForm({ settings, blobEnabled, version }: SettingsFormPro
         )}
       </section>
       <section className={`${cardClass} space-y-5`}>
-        <h2 className="text-base font-medium text-foreground">
-          Links
-        </h2>
+        <h2 className="text-base font-medium text-foreground">Links</h2>
         {LINK_KEYS.map((k) =>
           k === "resume" ? (
             <div key={k} className="space-y-2">

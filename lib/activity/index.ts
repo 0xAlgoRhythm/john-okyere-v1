@@ -1,21 +1,29 @@
-import "server-only"
-import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm"
-import { getDb } from "@/lib/db"
-import { activity, bookings, contactMessages, pageViews } from "@/lib/db/schema"
+import "server-only";
+import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import {
+  activity,
+  bookings,
+  contactMessages,
+  pageViews,
+} from "@/lib/db/schema";
 
 /**
  * Metrics and the activity log shown on /admin. Writes never break the page
  * they belong to: failures are logged and ignored.
  */
 
-const LOCALES = ["en", "pt", "es"] as const
+const LOCALES = ["en", "pt", "es"] as const;
 
 function dayString(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
 /** Counts one public page view (called from the proxy, after the response). */
-export async function recordPageView(path: string, lang: string): Promise<void> {
+export async function recordPageView(
+  path: string,
+  lang: string,
+): Promise<void> {
   if (!(LOCALES as readonly string[]).includes(lang)) return;
   try {
     const db = await getDb();
@@ -28,16 +36,25 @@ export async function recordPageView(path: string, lang: string): Promise<void> 
         set: { count: sql`${pageViews.count} + 1` },
       });
   } catch (error) {
-    console.warn("Page view not recorded:", error instanceof Error ? error.message : error);
+    console.warn(
+      "Page view not recorded:",
+      error instanceof Error ? error.message : error,
+    );
   }
 }
 
-export async function logActivity(kind: string, summary: string): Promise<void> {
+export async function logActivity(
+  kind: string,
+  summary: string,
+): Promise<void> {
   try {
     const db = await getDb();
     await db.insert(activity).values({ kind, summary: summary.slice(0, 300) });
   } catch (error) {
-    console.warn("Activity not recorded:", error instanceof Error ? error.message : error);
+    console.warn(
+      "Activity not recorded:",
+      error instanceof Error ? error.message : error,
+    );
   }
 }
 
@@ -49,7 +66,12 @@ export interface Overview {
   daily: { day: string; views: number }[];
   unread: number;
   messages30: number;
-  upcoming: { uid: string; title: string; startAt: Date; attendeeName: string }[];
+  upcoming: {
+    uid: string;
+    title: string;
+    startAt: Date;
+    attendeeName: string;
+  }[];
   bookings30: number;
   recent: { id: number; kind: string; summary: string; at: Date }[];
 }
@@ -62,11 +84,17 @@ export async function getOverview(): Promise<Overview> {
   const since30Date = new Date(now.getTime() - 30 * 86_400_000);
 
   const views = await db
-    .select({ day: pageViews.day, path: pageViews.path, lang: pageViews.lang, count: pageViews.count })
+    .select({
+      day: pageViews.day,
+      path: pageViews.path,
+      lang: pageViews.lang,
+      count: pageViews.count,
+    })
     .from(pageViews)
     .where(gte(pageViews.day, since30));
 
-  const sumViews = (rows: typeof views): number => rows.reduce((total, r) => total + r.count, 0);
+  const sumViews = (rows: typeof views): number =>
+    rows.reduce((total, r) => total + r.count, 0);
   const byLangMap = new Map<string, number>();
   const byPathMap = new Map<string, number>();
   const byDayMap = new Map<string, number>();
@@ -92,7 +120,9 @@ export async function getOverview(): Promise<Overview> {
   const [bookings30] = await db
     .select({ n: count() })
     .from(bookings)
-    .where(and(gte(bookings.startAt, since30Date), eq(bookings.status, "accepted")));
+    .where(
+      and(gte(bookings.startAt, since30Date), eq(bookings.status, "accepted")),
+    );
   const upcoming = await db
     .select({
       uid: bookings.uid,
@@ -105,7 +135,12 @@ export async function getOverview(): Promise<Overview> {
     .orderBy(bookings.startAt)
     .limit(5);
   const recent = await db
-    .select({ id: activity.id, kind: activity.kind, summary: activity.summary, at: activity.at })
+    .select({
+      id: activity.id,
+      kind: activity.kind,
+      summary: activity.summary,
+      at: activity.at,
+    })
     .from(activity)
     .orderBy(desc(activity.at))
     .limit(20);
@@ -113,7 +148,9 @@ export async function getOverview(): Promise<Overview> {
   return {
     views7: sumViews(views.filter((r) => r.day >= since7)),
     views30: sumViews(views),
-    byLang: [...byLangMap].map(([lang, n]) => ({ lang, views: n })).sort((a, b) => b.views - a.views),
+    byLang: [...byLangMap]
+      .map(([lang, n]) => ({ lang, views: n }))
+      .sort((a, b) => b.views - a.views),
     topPages: [...byPathMap]
       .map(([path, n]) => ({ path, views: n }))
       .sort((a, b) => b.views - a.views)
@@ -130,5 +167,9 @@ export async function getOverview(): Promise<Overview> {
 /** Deletes page views older than a year, so the table stays small. */
 export async function pruneOldViews(): Promise<void> {
   const db = await getDb();
-  await db.delete(pageViews).where(lt(pageViews.day, dayString(new Date(Date.now() - 365 * 86_400_000))));
+  await db
+    .delete(pageViews)
+    .where(
+      lt(pageViews.day, dayString(new Date(Date.now() - 365 * 86_400_000))),
+    );
 }

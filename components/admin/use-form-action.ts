@@ -1,6 +1,13 @@
 "use client";
 
-import { type FormEvent, useActionState, useEffect, useRef, useState, useTransition } from "react";
+import {
+  type FormEvent,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { type FormState, initialFormState } from "@/lib/admin/form-state";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
@@ -26,9 +33,12 @@ export function useFormAction(action: Action): {
 
   // After a rejected save, bring the first problem field into view and focus it
   useEffect(() => {
-    if (!state.fieldErrors || Object.keys(state.fieldErrors).length === 0) return;
+    if (!state.fieldErrors || Object.keys(state.fieldErrors).length === 0)
+      return;
     const id = requestAnimationFrame(() => {
-      const invalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      const invalid = formRef.current?.querySelector<HTMLElement>(
+        '[aria-invalid="true"]',
+      );
       if (!invalid) return;
       invalid.scrollIntoView({ block: "center", behavior: "smooth" });
       invalid.focus({ preventScroll: true });
@@ -43,7 +53,9 @@ export function useFormAction(action: Action): {
       event.preventDefault();
       formRef.current = event.currentTarget;
       if (event.currentTarget.querySelector('[data-uploading="true"]')) {
-        setBlocked({ error: "A file is still uploading. Wait for it to finish, then save." });
+        setBlocked({
+          error: "A file is still uploading. Wait for it to finish, then save.",
+        });
         return;
       }
       setBlocked(null);

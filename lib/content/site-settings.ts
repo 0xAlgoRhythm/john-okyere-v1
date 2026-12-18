@@ -61,8 +61,16 @@ export const siteSettingsSchema = z.object({
   }),
   /** Ownership codes from Google Search Console and Bing Webmaster Tools (the content="..." value only) */
   seo: z.object({
-    googleVerification: z.string().trim().max(200).regex(/^[\w-]*$/, "Paste only the code, not the whole tag"),
-    bingVerification: z.string().trim().max(200).regex(/^[\w-]*$/, "Paste only the code, not the whole tag"),
+    googleVerification: z
+      .string()
+      .trim()
+      .max(200)
+      .regex(/^[\w-]*$/, "Paste only the code, not the whole tag"),
+    bingVerification: z
+      .string()
+      .trim()
+      .max(200)
+      .regex(/^[\w-]*$/, "Paste only the code, not the whole tag"),
   }),
 });
 

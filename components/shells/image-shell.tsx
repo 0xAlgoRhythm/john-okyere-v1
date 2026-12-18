@@ -1,8 +1,8 @@
 "use client";
 
-import { useImageStore } from "@/lib/store/use-image";
 import Image from "next/image";
 import React from "react";
+import { useImageStore } from "@/lib/store/use-image";
 
 export interface ImageShellProps {
   imageUrl: string;

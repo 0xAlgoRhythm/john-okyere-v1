@@ -1,5 +1,5 @@
-import "server-only"
-import { z } from "zod"
+import "server-only";
+import { z } from "zod";
 
 /**
  * Contact messages. Every message is saved (admin → Messages) and emailed to
@@ -29,7 +29,9 @@ function escapeHtml(text: string): string {
 }
 
 /** The email you receive. Plain, readable, with a button to reply. */
-export function contactEmail(input: ContactInput & { lang: string; siteUrl: string }): {
+export function contactEmail(
+  input: ContactInput & { lang: string; siteUrl: string },
+): {
   subject: string;
   html: string;
   text: string;
@@ -69,7 +71,10 @@ export async function sendViaResend(
   const mail = contactEmail(input);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      "content-type": "application/json",
+    },
     body: JSON.stringify({
       from,
       to: [CONTACT_TO],
@@ -100,6 +105,8 @@ export async function sendViaWeb3Forms(
     }),
     signal: AbortSignal.timeout(15_000),
   });
-  const data = (await response.json().catch(() => ({}))) as { success?: boolean };
+  const data = (await response.json().catch(() => ({}))) as {
+    success?: boolean;
+  };
   return Boolean(data.success);
 }

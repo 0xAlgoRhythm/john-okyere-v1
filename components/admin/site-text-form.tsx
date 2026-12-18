@@ -2,7 +2,12 @@
 
 import { saveSiteText } from "@/app/admin/actions";
 import { FormFooter } from "@/components/admin/form-footer";
-import { cardClass, errorClass, inputClass, labelClass } from "@/components/admin/styles";
+import {
+  cardClass,
+  errorClass,
+  inputClass,
+  labelClass,
+} from "@/components/admin/styles";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { useFormAction } from "@/components/admin/use-form-action";
 import type { SiteText } from "@/lib/content/site-text";
@@ -18,16 +23,29 @@ interface SiteTextFormProps {
 
 const FIELDS: { name: keyof SiteText; label: string; kind?: "textarea" }[] = [
   { name: "title", label: "Title / tagline" },
-  { name: "description", label: "Description (search engines and social cards)", kind: "textarea" },
+  {
+    name: "description",
+    label: "Description (search engines and social cards)",
+    kind: "textarea",
+  },
   { name: "location", label: "Where you are based" },
   { name: "headline", label: "Home page headline" },
   { name: "availability", label: "Availability (leave empty to hide)" },
   { name: "portraitCaption", label: "Portrait caption" },
   { name: "bio", label: "Bio", kind: "textarea" },
-  { name: "services", label: "What I do (one per line: Title | description)", kind: "textarea" },
+  {
+    name: "services",
+    label: "What I do (one per line: Title | description)",
+    kind: "textarea",
+  },
 ];
 
-export function SiteTextForm({ lang, text, english, version }: SiteTextFormProps) {
+export function SiteTextForm({
+  lang,
+  text,
+  english,
+  version,
+}: SiteTextFormProps) {
   const { state, pending, onSubmit } = useFormAction(saveSiteText);
   const err = (k: string) => state.fieldErrors?.[k];
 

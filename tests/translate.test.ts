@@ -38,15 +38,29 @@ describe("flattenEntry / applyEntryTranslation", () => {
   });
 
   it("puts translations back without touching other fields", () => {
-    const out = applyEntryTranslation("experiences", experience, { role: "Engenheiro", "bullets.0": "Criei APIs" });
+    const out = applyEntryTranslation("experiences", experience, {
+      role: "Engenheiro",
+      "bullets.0": "Criei APIs",
+    });
     assert.equal(out.role, "Engenheiro");
     assert.equal(out.company, "Acme");
     assert.deepEqual(out.bullets, ["Criei APIs", "", "Led a team"]);
-    assert.equal(experience.role, "Engineer", "the original row is not changed");
+    assert.equal(
+      experience.role,
+      "Engineer",
+      "the original row is not changed",
+    );
   });
 
   it("keeps project names (work titles) in English", () => {
-    assert.equal("title" in flattenEntry("works", { title: "Credaxis", description: "A lending app" }), false);
+    assert.equal(
+      "title" in
+        flattenEntry("works", {
+          title: "Credaxis",
+          description: "A lending app",
+        }),
+      false,
+    );
   });
 });
 
@@ -62,7 +76,10 @@ describe("planTranslation", () => {
   it("keeps unchanged fields, including corrections made by hand", () => {
     const stored = {
       fields: { title: "Olá (corrigido)", summary: "Mundo" },
-      sources: { title: fingerprint("Hello"), summary: fingerprint("Old world") },
+      sources: {
+        title: fingerprint("Hello"),
+        summary: fingerprint("Old world"),
+      },
     };
     const plan = planTranslation(source, stored);
     assert.deepEqual(plan.keep, { title: "Olá (corrigido)" });
@@ -71,7 +88,10 @@ describe("planTranslation", () => {
 
   it("merges, records fingerprints and drops empty answers", () => {
     const plan = planTranslation(source, parseStoredTranslation(null));
-    const stored = mergeTranslation(source, plan, { title: "Olá", summary: "  " });
+    const stored = mergeTranslation(source, plan, {
+      title: "Olá",
+      summary: "  ",
+    });
     assert.deepEqual(stored.fields, { title: "Olá" });
     assert.equal(stored.sources.title, fingerprint("Hello"));
     assert.equal(isComplete(source, stored), false);
@@ -80,14 +100,20 @@ describe("planTranslation", () => {
 
   it("is up to date once every field matches the English", () => {
     const plan = planTranslation(source, parseStoredTranslation(null));
-    const stored = mergeTranslation(source, plan, { title: "Olá", summary: "Mundo" });
+    const stored = mergeTranslation(source, plan, {
+      title: "Olá",
+      summary: "Mundo",
+    });
     assert.equal(isComplete(source, stored), true);
     assert.equal(isUpToDate(source, stored), true);
     assert.equal(isUpToDate({ ...source, summary: "Changed" }, stored), false);
   });
 
   it("ignores malformed stored values", () => {
-    assert.deepEqual(parseStoredTranslation({ fields: 3 }), { fields: {}, sources: {} });
+    assert.deepEqual(parseStoredTranslation({ fields: 3 }), {
+      fields: {},
+      sources: {},
+    });
   });
 });
 
@@ -95,11 +121,16 @@ describe("About page", () => {
   it("round-trips: translating every field with itself changes nothing", () => {
     const flat = flattenAbout(defaultAboutPage);
     assert.ok(Object.keys(flat).length > 10);
-    assert.deepEqual(applyAboutTranslation(defaultAboutPage, flat), defaultAboutPage);
+    assert.deepEqual(
+      applyAboutTranslation(defaultAboutPage, flat),
+      defaultAboutPage,
+    );
   });
 
   it("keeps photos and school names from English", () => {
-    const out = applyAboutTranslation(defaultAboutPage, { "story.0.title": "Título" });
+    const out = applyAboutTranslation(defaultAboutPage, {
+      "story.0.title": "Título",
+    });
     assert.equal(out.story[0].title, "Título");
     assert.equal(out.story[0].image, defaultAboutPage.story[0].image);
     assert.equal(out.education[0].school, defaultAboutPage.education[0].school);
@@ -108,10 +139,16 @@ describe("About page", () => {
 
 describe("matchEmphasis", () => {
   it("removes bold markers the English did not have", () => {
-    assert.equal(matchEmphasis("I build AI systems", "Construyo sistemas de **AI**"), "Construyo sistemas de AI");
+    assert.equal(
+      matchEmphasis("I build AI systems", "Construyo sistemas de **AI**"),
+      "Construyo sistemas de AI",
+    );
   });
   it("keeps bold markers when the English has them", () => {
-    assert.equal(matchEmphasis("I build **AI** systems", "Construyo sistemas de **IA**"), "Construyo sistemas de **IA**");
+    assert.equal(
+      matchEmphasis("I build **AI** systems", "Construyo sistemas de **IA**"),
+      "Construyo sistemas de **IA**",
+    );
   });
 });
 
@@ -120,15 +157,29 @@ describe("alignAbout / handEditedAbout", () => {
   const src = flattenAbout(english);
 
   it("keeps translated wording only where it still matches the English", () => {
-    const translated = { ...english, headline: "Título traduzido", story: english.story.map((c) => ({ ...c, title: `PT ${c.title}` })) };
-    const sources = { headline: fingerprint(src.headline ?? ""), "story.0.title": "stale-fingerprint" };
+    const translated = {
+      ...english,
+      headline: "Título traduzido",
+      story: english.story.map((c) => ({ ...c, title: `PT ${c.title}` })),
+    };
+    const sources = {
+      headline: fingerprint(src.headline ?? ""),
+      "story.0.title": "stale-fingerprint",
+    };
     const out = alignAbout(english, translated, sources);
     assert.equal(out.headline, "Título traduzido");
-    assert.equal(out.story[0]?.title, english.story[0]?.title, "stale field falls back to English");
+    assert.equal(
+      out.story[0]?.title,
+      english.story[0]?.title,
+      "stale field falls back to English",
+    );
   });
 
   it("always follows the English structure and photos", () => {
-    const translated = { ...english, story: [{ ...english.story[0]!, image: "/other.jpg" }] };
+    const translated = {
+      ...english,
+      story: [{ ...english.story[0]!, image: "/other.jpg" }],
+    };
     const out = alignAbout(english, translated, {});
     assert.equal(out.story.length, english.story.length);
     assert.equal(out.story[0]?.image, english.story[0]?.image);

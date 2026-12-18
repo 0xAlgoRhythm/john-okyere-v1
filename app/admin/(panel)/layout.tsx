@@ -48,13 +48,23 @@ export default async function PanelLayout({
           </Link>
           <div className="flex items-center gap-1 md:hidden">
             <AdminThemeToggle className="size-8" />
-            <Button asChild variant="ghost" size="sm" className="h-8 px-2.5 text-xs">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2.5 text-xs"
+            >
               <a href="/" target="_blank" rel="noopener noreferrer">
                 View site
               </a>
             </Button>
             <form action={logout}>
-              <Button type="submit" variant="ghost" size="sm" className="h-8 px-2.5 text-xs">
+              <Button
+                type="submit"
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2.5 text-xs"
+              >
                 Sign out
               </Button>
             </form>

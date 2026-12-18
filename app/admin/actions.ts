@@ -7,6 +7,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { logActivity } from "@/lib/activity";
 import {
   type FormState,
   isUniqueViolation,
@@ -28,13 +29,18 @@ import {
   markLoginSuccess,
   requireAdmin,
 } from "@/lib/auth/session";
+import { CONTACT_SETTINGS_KEY } from "@/lib/contact/config";
+import {
+  aboutPageKey,
+  aboutPageSchema,
+  resolveAboutPage,
+} from "@/lib/content/about-page";
 import {
   collections,
   entrySchema,
   formDataToRaw,
   isCollectionKey,
 } from "@/lib/content/collections";
-import { aboutPageKey, aboutPageSchema, resolveAboutPage } from "@/lib/content/about-page";
 import { validateMdx } from "@/lib/content/mdx-pipeline";
 import { CONTENT_TAG, getSiteSettings } from "@/lib/content/queries";
 import {
@@ -51,27 +57,30 @@ import {
   siteTextSchema,
 } from "@/lib/content/site-text";
 import { tables } from "@/lib/content/tables";
-import { isLocale } from "@/lib/i18n/config";
-import { indexNowUrls, submitToIndexNow } from "@/lib/seo/indexnow";
-import {
-  deleteEntryTranslations,
-  translateAboutPage,
-  translateEntry,
-  translateQuietly,
-  translatePending,
-  translateSiteText,
-} from "@/lib/translate/service";
 import { getDb } from "@/lib/db";
-import { contactMessages } from "@/lib/db/schema";
-import { logActivity } from "@/lib/activity";
-import { CONTACT_SETTINGS_KEY } from "@/lib/contact/config";
+import { admins, contactMessages, media, settings } from "@/lib/db/schema";
+import { isLocale } from "@/lib/i18n/config";
 import {
   forgetMaintenance,
   MAINTENANCE_KEY,
   maintenanceSchema,
 } from "@/lib/maintenance";
+import { indexNowUrls, submitToIndexNow } from "@/lib/seo/indexnow";
 import { testProvider } from "@/lib/translate/ai";
 import { fingerprint, handEditedAbout } from "@/lib/translate/core";
+import {
+  PROVIDER_INFO,
+  PROVIDERS,
+  type Provider,
+} from "@/lib/translate/providers";
+import {
+  deleteEntryTranslations,
+  translateAboutPage,
+  translateEntry,
+  translatePending,
+  translateQuietly,
+  translateSiteText,
+} from "@/lib/translate/service";
 import {
   getTranslationConfig,
   readStoredKeys,
@@ -79,12 +88,6 @@ import {
   TRANSLATION_SETTINGS_KEY,
   translationSettingsSchema,
 } from "@/lib/translate/settings";
-import {
-  PROVIDER_INFO,
-  PROVIDERS,
-  type Provider,
-} from "@/lib/translate/providers";
-import { admins, media, settings } from "@/lib/db/schema";
 
 function revalidateSite(): void {
   updateTag(CONTENT_TAG);
@@ -92,7 +95,14 @@ function revalidateSite(): void {
 }
 
 /** Pages shown in every language: a change to settings or the About page touches all of them. */
-const SHARED_PAGES = ["/", "/about", "/work", "/writing", "/research", "/contact"];
+const SHARED_PAGES = [
+  "/",
+  "/about",
+  "/work",
+  "/writing",
+  "/research",
+  "/contact",
+];
 
 /**
  * After the response is sent: first runs `translate` (automatic Portuguese and
@@ -264,10 +274,15 @@ export async function saveEntry(
   }
 
   revalidateSite();
-  await logActivity("content", `${collection} saved: ${typeof data.title === "string" ? data.title : data.slug ?? savedId}`);
+  await logActivity(
+    "content",
+    `${collection} saved: ${typeof data.title === "string" ? data.title : (data.slug ?? savedId)}`,
+  );
   const slugValue = typeof data.slug === "string" ? data.slug : "";
   const detail = slugValue && def.publicPath ? def.publicPath(slugValue) : null;
-  const listing = detail ? detail.slice(0, detail.lastIndexOf("/")) || "/" : null;
+  const listing = detail
+    ? detail.slice(0, detail.lastIndexOf("/")) || "/"
+    : null;
   const entryId = savedId;
   announceChanges(
     listing ? ["/", listing] : ["/"],
@@ -413,7 +428,10 @@ export async function saveAboutPage(
     const { about, sources } = handEditedAbout(english, parsed.data);
     const checked = aboutPageSchema.safeParse(about);
     if (!checked.success)
-      return { error: "Fix the highlighted fields.", fieldErrors: fieldErrorsFrom(checked.error) };
+      return {
+        error: "Fix the highlighted fields.",
+        fieldErrors: fieldErrorsFrom(checked.error),
+      };
     if (await isStale(aboutPageKey(lang), form)) return STALE;
     const version = await storeSetting(aboutPageKey(lang), checked.data);
     await storeSetting(`tr-src:${aboutPageKey(lang)}`, sources);
@@ -471,9 +489,9 @@ export async function saveSiteText(
   const english = englishSiteText(site);
   // Fingerprints of the English each correction translates, so the AI keeps them
   const sources = Object.fromEntries(
-    SITE_TEXT_FIELDS.filter((k) => parsed.data[k] && parsed.data[k] !== english[k] && english[k]).map(
-      (k) => [k, fingerprint(english[k])],
-    ),
+    SITE_TEXT_FIELDS.filter(
+      (k) => parsed.data[k] && parsed.data[k] !== english[k] && english[k],
+    ).map((k) => [k, fingerprint(english[k])]),
   );
   if (await isStale(siteTextKey(lang), form)) return STALE;
   const version = await storeSetting(siteTextKey(lang), parsed.data);
@@ -550,7 +568,9 @@ export async function runTranslations(
     return { error: `Nothing was translated: ${result.error}` };
   const done = `Translated ${result.translated} item${result.translated === 1 ? "" : "s"}.`;
   if (result.error)
-    return { error: `${done} Stopped early: ${result.error}. Click again in a minute to continue.` };
+    return {
+      error: `${done} Stopped early: ${result.error}. Click again in a minute to continue.`,
+    };
   return {
     success:
       result.remaining > 0
@@ -560,7 +580,8 @@ export async function runTranslations(
 }
 
 const NOT_OWNER: FormState = {
-  error: "Only an owner can change this. If your role just changed, reload the page.",
+  error:
+    "Only an owner can change this. If your role just changed, reload the page.",
 };
 
 /** For owner-only forms: null when allowed, otherwise the message to show. */
@@ -622,13 +643,17 @@ export async function saveTranslationSettings(
     const value = text(form, `key.${p}`).trim();
     if (!value) continue;
     if (!PROVIDER_INFO[p].keyPattern.test(value))
-      fieldErrors[`key.${p}`] = `That is not a ${PROVIDER_INFO[p].label} key. ${PROVIDER_INFO[p].keyHint}.`;
+      fieldErrors[`key.${p}`] =
+        `That is not a ${PROVIDER_INFO[p].label} key. ${PROVIDER_INFO[p].keyHint}.`;
     else typed[p] = value;
   }
   if (Object.keys(fieldErrors).length) return { fieldErrors };
 
   const models = Object.fromEntries(
-    PROVIDERS.map((p) => [p, text(form, `model.${p}`) || PROVIDER_INFO[p].models[0]?.id]),
+    PROVIDERS.map((p) => [
+      p,
+      text(form, `model.${p}`) || PROVIDER_INFO[p].models[0]?.id,
+    ]),
   );
   const parsed = translationSettingsSchema.safeParse({
     provider,
@@ -662,7 +687,10 @@ export async function saveTranslationSettings(
   }
 
   await storeSetting(TRANSLATION_SETTINGS_KEY, parsed.data);
-  await logActivity("settings", `Translation: ${parsed.data.provider}${Object.keys(typed).length ? ", key updated" : ""}`);
+  await logActivity(
+    "settings",
+    `Translation: ${parsed.data.provider}${Object.keys(typed).length ? ", key updated" : ""}`,
+  );
   await storeSetting(TRANSLATION_KEYS_KEY, nextKeys);
   revalidatePath("/admin/settings");
   revalidatePath("/admin/translations");
@@ -681,11 +709,14 @@ export async function testTranslation(
   const denied = await ownerOnly();
   if (denied) return denied;
   const config = await getTranslationConfig();
-  if (!config.credentials) return { error: "Add a key for the selected provider first." };
+  if (!config.credentials)
+    return { error: "Add a key for the selected provider first." };
   const problem = await testProvider(config.credentials);
   return problem
     ? { error: `${PROVIDER_INFO[config.provider].label} said: ${problem}.` }
-    : { success: `Connected: ${PROVIDER_INFO[config.provider].label} (${config.credentials.model}) translated a test word.` };
+    : {
+        success: `Connected: ${PROVIDER_INFO[config.provider].label} (${config.credentials.model}) translated a test word.`,
+      };
 }
 
 /** Settings → Maintenance mode. Takes effect within about 10 seconds on every server. */
@@ -702,7 +733,12 @@ export async function saveMaintenance(
   if (!parsed.success)
     return { fieldErrors: { message: "Keep the note under 300 characters." } };
   await storeSetting(MAINTENANCE_KEY, parsed.data);
-  await logActivity("maintenance", parsed.data.enabled ? "Maintenance mode switched on" : "Maintenance mode switched off");
+  await logActivity(
+    "maintenance",
+    parsed.data.enabled
+      ? "Maintenance mode switched on"
+      : "Maintenance mode switched off",
+  );
   forgetMaintenance();
   revalidatePath("/admin", "layout");
   return {
@@ -748,9 +784,11 @@ export async function saveContactProvider(
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-
 /** Users page: create an account with a temporary password the person changes after signing in. */
-export async function createUser(_prev: FormState, form: FormData): Promise<FormState> {
+export async function createUser(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
   const owner = await requireAdmin();
   if (owner.role !== "owner") return NOT_OWNER;
   const email = text(form, "email").trim().toLowerCase();
@@ -758,25 +796,37 @@ export async function createUser(_prev: FormState, form: FormData): Promise<Form
   const role = text(form, "role") === "owner" ? "owner" : "manager";
   const password = text(form, "password");
   const fieldErrors: Record<string, string> = {};
-  if (!EMAIL_PATTERN.test(email) || email.length > 200) fieldErrors.email = "Enter a valid email address.";
+  if (!EMAIL_PATTERN.test(email) || email.length > 200)
+    fieldErrors.email = "Enter a valid email address.";
   const problem = validateNewPassword(password);
   if (problem) fieldErrors.password = problem;
   if (Object.keys(fieldErrors).length) return { fieldErrors };
 
   const db = await getDb();
   try {
-    await db.insert(admins).values({ email, name, role, passwordHash: await hashPassword(password) });
+    await db.insert(admins).values({
+      email,
+      name,
+      role,
+      passwordHash: await hashPassword(password),
+    });
   } catch (error) {
-    if (isUniqueViolation(error)) return { fieldErrors: { email: "Someone already uses this email." } };
+    if (isUniqueViolation(error))
+      return { fieldErrors: { email: "Someone already uses this email." } };
     throw error;
   }
   await logActivity("settings", `${owner.email} added ${email} as ${role}`);
   revalidatePath("/admin/users");
-  return { success: `${email} can now sign in at /admin/login with the password you set. Ask them to change it under Settings.` };
+  return {
+    success: `${email} can now sign in at /admin/login with the password you set. Ask them to change it under Settings.`,
+  };
 }
 
 /** Users page: change someone's role. The last owner cannot be demoted. */
-export async function changeUserRole(_prev: FormState, form: FormData): Promise<FormState> {
+export async function changeUserRole(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
   const owner = await requireAdmin();
   if (owner.role !== "owner") return NOT_OWNER;
   const id = text(form, "id");
@@ -785,19 +835,39 @@ export async function changeUserRole(_prev: FormState, form: FormData): Promise<
   const db = await getDb();
   // Lock the owner rows so two changes at once cannot leave the site without an owner
   const result = await db.transaction(async (tx) => {
-    await tx.execute(sql`select id from admins where role = 'owner' for update`);
-    const [target] = await tx.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
+    await tx.execute(
+      sql`select id from admins where role = 'owner' for update`,
+    );
+    const [target] = await tx
+      .select({ role: admins.role, email: admins.email })
+      .from(admins)
+      .where(eq(admins.id, id));
     if (!target) return { error: "That user no longer exists." } as FormState;
-    if (target.role === role) return { success: `${target.email} is already ${role === "owner" ? "an owner" : "a manager"}.` } as FormState;
+    if (target.role === role)
+      return {
+        success: `${target.email} is already ${role === "owner" ? "an owner" : "a manager"}.`,
+      } as FormState;
     if (target.role === "owner" && role === "manager") {
-      const owners = await tx.select({ id: admins.id }).from(admins).where(eq(admins.role, "owner"));
-      if (owners.length <= 1) return { error: "Keep at least one owner. Make someone else an owner first." } as FormState;
+      const owners = await tx
+        .select({ id: admins.id })
+        .from(admins)
+        .where(eq(admins.role, "owner"));
+      if (owners.length <= 1)
+        return {
+          error: "Keep at least one owner. Make someone else an owner first.",
+        } as FormState;
     }
     await tx.update(admins).set({ role }).where(eq(admins.id, id));
-    return { success: `${target.email} is now ${role === "owner" ? "an owner" : "a manager"}.`, email: target.email } as FormState & { email?: string };
+    return {
+      success: `${target.email} is now ${role === "owner" ? "an owner" : "a manager"}.`,
+      email: target.email,
+    } as FormState & { email?: string };
   });
   if (result.success && "email" in result) {
-    await logActivity("settings", `${owner.email} made ${String(result.email)} ${role}`);
+    await logActivity(
+      "settings",
+      `${owner.email} made ${String(result.email)} ${role}`,
+    );
     revalidatePath("/admin/users");
     return { success: result.success };
   }
@@ -805,7 +875,10 @@ export async function changeUserRole(_prev: FormState, form: FormData): Promise<
 }
 
 /** Users page: remove an account (signs it out everywhere). Not yourself, not the last owner. */
-export async function removeUser(_prev: FormState, form: FormData): Promise<FormState> {
+export async function removeUser(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
   const owner = await requireAdmin();
   if (owner.role !== "owner") return NOT_OWNER;
   const id = text(form, "id");
@@ -813,12 +886,21 @@ export async function removeUser(_prev: FormState, form: FormData): Promise<Form
   if (id === owner.id) return { error: "You cannot remove your own account." };
   const db = await getDb();
   const result = await db.transaction(async (tx) => {
-    await tx.execute(sql`select id from admins where role = 'owner' for update`);
-    const [target] = await tx.select({ role: admins.role, email: admins.email }).from(admins).where(eq(admins.id, id));
+    await tx.execute(
+      sql`select id from admins where role = 'owner' for update`,
+    );
+    const [target] = await tx
+      .select({ role: admins.role, email: admins.email })
+      .from(admins)
+      .where(eq(admins.id, id));
     if (!target) return { error: "That user no longer exists." } as FormState;
     if (target.role === "owner") {
-      const owners = await tx.select({ id: admins.id }).from(admins).where(eq(admins.role, "owner"));
-      if (owners.length <= 1) return { error: "Keep at least one owner." } as FormState;
+      const owners = await tx
+        .select({ id: admins.id })
+        .from(admins)
+        .where(eq(admins.role, "owner"));
+      if (owners.length <= 1)
+        return { error: "Keep at least one owner." } as FormState;
     }
     await tx.delete(admins).where(eq(admins.id, id));
     return { success: `${target.email} was removed.` } as FormState;
@@ -831,7 +913,10 @@ export async function removeUser(_prev: FormState, form: FormData): Promise<Form
 }
 
 /** Users page: set a new temporary password for someone and sign them out. */
-export async function resetUserPassword(_prev: FormState, form: FormData): Promise<FormState> {
+export async function resetUserPassword(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
   const owner = await requireAdmin();
   if (owner.role !== "owner") return NOT_OWNER;
   const id = text(form, "id");
@@ -847,6 +932,11 @@ export async function resetUserPassword(_prev: FormState, form: FormData): Promi
     .returning({ email: admins.email });
   if (!target) return { error: "Unknown user." };
   await destroyAllSessions(id);
-  await logActivity("settings", `${owner.email} reset the password for ${target.email}`);
-  return { success: `New password set for ${target.email}. They have been signed out.` };
+  await logActivity(
+    "settings",
+    `${owner.email} reset the password for ${target.email}`,
+  );
+  return {
+    success: `New password set for ${target.email}. They have been signed out.`,
+  };
 }

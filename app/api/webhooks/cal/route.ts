@@ -25,15 +25,29 @@ const payloadSchema = z.object({
     endTime: z.string().optional(),
     rescheduleUid: z.string().max(200).nullable().optional(),
     attendees: z
-      .array(z.object({ name: z.string().max(200).optional().default(""), email: z.string().max(320).optional().default(""), timeZone: z.string().max(100).optional() }))
+      .array(
+        z.object({
+          name: z.string().max(200).optional().default(""),
+          email: z.string().max(320).optional().default(""),
+          timeZone: z.string().max(100).optional(),
+        }),
+      )
       .optional()
       .default([]),
   }),
 });
 
-const BOOKING_EVENTS = new Set(["BOOKING_CREATED", "BOOKING_CANCELLED", "BOOKING_RESCHEDULED"]);
+const BOOKING_EVENTS = new Set([
+  "BOOKING_CREATED",
+  "BOOKING_CANCELLED",
+  "BOOKING_RESCHEDULED",
+]);
 
-function validSignature(body: string, header: string | null, secret: string): boolean {
+function validSignature(
+  body: string,
+  header: string | null,
+  secret: string,
+): boolean {
   if (!header) return false;
   const expected = createHmac("sha256", secret).update(body).digest("hex");
   const given = Buffer.from(header.trim(), "utf8");
@@ -43,10 +57,16 @@ function validSignature(body: string, header: string | null, secret: string): bo
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   const secret = process.env.CAL_WEBHOOK_SECRET?.trim();
-  if (!secret) return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
+  if (!secret)
+    return NextResponse.json(
+      { error: "Webhook not configured" },
+      { status: 503 },
+    );
 
   const body = await request.text();
-  if (!validSignature(body, request.headers.get("x-cal-signature-256"), secret)) {
+  if (
+    !validSignature(body, request.headers.get("x-cal-signature-256"), secret)
+  ) {
     return NextResponse.json({ error: "Bad signature" }, { status: 401 });
   }
 
@@ -63,27 +83,41 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   const result = payloadSchema.safeParse(json);
-  if (!result.success) return NextResponse.json({ error: "Unexpected payload" }, { status: 400 });
+  if (!result.success)
+    return NextResponse.json({ error: "Unexpected payload" }, { status: 400 });
   const parsed = result.data;
 
   const { triggerEvent, payload } = parsed;
   const attendee = payload.attendees[0] ?? { name: "", email: "" };
   const start = new Date(payload.startTime);
-  if (Number.isNaN(start.getTime())) return NextResponse.json({ error: "Bad start time" }, { status: 400 });
+  if (Number.isNaN(start.getTime()))
+    return NextResponse.json({ error: "Bad start time" }, { status: 400 });
   const end = payload.endTime ? new Date(payload.endTime) : null;
   const db = await getDb();
 
   if (triggerEvent === "BOOKING_CANCELLED") {
-    await db.update(bookings).set({ status: "cancelled" }).where(eq(bookings.uid, payload.uid));
-    await logActivity("booking", `${attendee.name || "Someone"} cancelled a call`);
+    await db
+      .update(bookings)
+      .set({ status: "cancelled" })
+      .where(eq(bookings.uid, payload.uid));
+    await logActivity(
+      "booking",
+      `${attendee.name || "Someone"} cancelled a call`,
+    );
     return NextResponse.json({ ok: true });
   }
 
   if (triggerEvent === "BOOKING_RESCHEDULED" && payload.rescheduleUid) {
-    await db.update(bookings).set({ status: "rescheduled" }).where(eq(bookings.uid, payload.rescheduleUid));
+    await db
+      .update(bookings)
+      .set({ status: "rescheduled" })
+      .where(eq(bookings.uid, payload.rescheduleUid));
   }
 
-  if (triggerEvent === "BOOKING_CREATED" || triggerEvent === "BOOKING_RESCHEDULED") {
+  if (
+    triggerEvent === "BOOKING_CREATED" ||
+    triggerEvent === "BOOKING_RESCHEDULED"
+  ) {
     await db
       .insert(bookings)
       .values({
@@ -98,7 +132,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       })
       .onConflictDoUpdate({
         target: bookings.uid,
-        set: { status: "accepted", startAt: start, endAt: end && !Number.isNaN(end.getTime()) ? end : null },
+        set: {
+          status: "accepted",
+          startAt: start,
+          endAt: end && !Number.isNaN(end.getTime()) ? end : null,
+        },
       });
     await logActivity(
       "booking",

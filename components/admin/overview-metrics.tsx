@@ -25,22 +25,45 @@ export function OverviewMetrics({ data }: { data: Overview }) {
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Views, last 7 days" value={data.views7} />
         <Stat label="Views, last 30 days" value={data.views30} />
-        <Stat label="Unread messages" value={data.unread} href="/admin/messages" />
-        <Stat label="Calls booked, 30 days" value={data.bookings30} href="/admin/bookings" />
+        <Stat
+          label="Unread messages"
+          value={data.unread}
+          href="/admin/messages"
+        />
+        <Stat
+          label="Calls booked, 30 days"
+          value={data.bookings30}
+          href="/admin/bookings"
+        />
       </ul>
 
-      <section className={`${cardClass} space-y-4`} aria-labelledby="daily-title">
+      <section
+        className={`${cardClass} space-y-4`}
+        aria-labelledby="daily-title"
+      >
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="daily-title" className="text-base font-medium text-foreground">Page views per day</h2>
+          <h2
+            id="daily-title"
+            className="text-base font-medium text-foreground"
+          >
+            Page views per day
+          </h2>
           <p className={helpClass}>{data.messages30} messages in 30 days</p>
         </div>
-        <div className="flex h-28 items-end gap-1" role="img" aria-label="Page views for each of the last 30 days">
+        <div
+          className="flex h-28 items-end gap-1"
+          role="img"
+          aria-label="Page views for each of the last 30 days"
+        >
           {data.daily.map((d) => (
             <div
               key={d.day}
               title={`${d.day}: ${d.views} views`}
               className="flex-1 rounded-sm bg-foreground/70"
-              style={{ height: `${Math.max(2, (d.views / max) * 100)}%`, opacity: d.views ? 1 : 0.15 }}
+              style={{
+                height: `${Math.max(2, (d.views / max) * 100)}%`,
+                opacity: d.views ? 1 : 0.15,
+              }}
             />
           ))}
         </div>
@@ -48,11 +71,17 @@ export function OverviewMetrics({ data }: { data: Overview }) {
           <div className="space-y-2">
             <h3 className="text-sm font-medium text-foreground">Top pages</h3>
             <ul className="space-y-1 text-sm">
-              {data.topPages.length === 0 && <li className={helpClass}>No visits yet.</li>}
+              {data.topPages.length === 0 && (
+                <li className={helpClass}>No visits yet.</li>
+              )}
               {data.topPages.map((p) => (
                 <li key={p.path} className="flex justify-between gap-4">
-                  <span className="truncate text-muted-foreground">{p.path}</span>
-                  <span className="tabular-nums text-foreground">{p.views}</span>
+                  <span className="truncate text-muted-foreground">
+                    {p.path}
+                  </span>
+                  <span className="tabular-nums text-foreground">
+                    {p.views}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -60,11 +89,17 @@ export function OverviewMetrics({ data }: { data: Overview }) {
           <div className="space-y-2">
             <h3 className="text-sm font-medium text-foreground">Language</h3>
             <ul className="space-y-1 text-sm">
-              {data.byLang.length === 0 && <li className={helpClass}>No visits yet.</li>}
+              {data.byLang.length === 0 && (
+                <li className={helpClass}>No visits yet.</li>
+              )}
               {data.byLang.map((l) => (
                 <li key={l.lang} className="flex justify-between gap-4">
-                  <span className="uppercase text-muted-foreground">{l.lang}</span>
-                  <span className="tabular-nums text-foreground">{l.views}</span>
+                  <span className="uppercase text-muted-foreground">
+                    {l.lang}
+                  </span>
+                  <span className="tabular-nums text-foreground">
+                    {l.views}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -73,33 +108,62 @@ export function OverviewMetrics({ data }: { data: Overview }) {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className={`${cardClass} space-y-3`} aria-labelledby="upcoming-title">
+        <section
+          className={`${cardClass} space-y-3`}
+          aria-labelledby="upcoming-title"
+        >
           <div className="flex items-baseline justify-between">
-            <h2 id="upcoming-title" className="text-base font-medium text-foreground">Upcoming calls</h2>
-            <Link href="/admin/bookings" className="text-sm text-muted-foreground hover:text-foreground">All bookings</Link>
+            <h2
+              id="upcoming-title"
+              className="text-base font-medium text-foreground"
+            >
+              Upcoming calls
+            </h2>
+            <Link
+              href="/admin/bookings"
+              className="text-sm text-muted-foreground hover:text-foreground"
+            >
+              All bookings
+            </Link>
           </div>
           <ul className="space-y-2 text-sm">
-            {data.upcoming.length === 0 && <li className={helpClass}>No calls booked yet.</li>}
+            {data.upcoming.length === 0 && (
+              <li className={helpClass}>No calls booked yet.</li>
+            )}
             {data.upcoming.map((b) => (
               <li key={b.uid} className="flex justify-between gap-4">
                 <span className="text-foreground">{b.attendeeName}</span>
-                <span className="text-muted-foreground">{WHEN.format(b.startAt)}</span>
+                <span className="text-muted-foreground">
+                  {WHEN.format(b.startAt)}
+                </span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className={`${cardClass} space-y-3`} aria-labelledby="activity-title">
-          <h2 id="activity-title" className="text-base font-medium text-foreground">Recent activity</h2>
+        <section
+          className={`${cardClass} space-y-3`}
+          aria-labelledby="activity-title"
+        >
+          <h2
+            id="activity-title"
+            className="text-base font-medium text-foreground"
+          >
+            Recent activity
+          </h2>
           <ul className="max-h-72 space-y-2 overflow-y-auto text-sm">
-            {data.recent.length === 0 && <li className={helpClass}>Nothing yet.</li>}
+            {data.recent.length === 0 && (
+              <li className={helpClass}>Nothing yet.</li>
+            )}
             {data.recent.map((a) => (
               <li key={a.id} className="flex gap-3">
                 <span className="w-20 shrink-0 text-xs uppercase tracking-wide text-muted-foreground">
                   {KIND_LABEL[a.kind] ?? a.kind}
                 </span>
                 <span className="flex-1 text-foreground">{a.summary}</span>
-                <span className="shrink-0 text-xs text-muted-foreground">{WHEN.format(a.at)}</span>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {WHEN.format(a.at)}
+                </span>
               </li>
             ))}
           </ul>
@@ -109,16 +173,32 @@ export function OverviewMetrics({ data }: { data: Overview }) {
   );
 }
 
-function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
+function Stat({
+  label,
+  value,
+  href,
+}: {
+  label: string;
+  value: number;
+  href?: string;
+}) {
   const body = (
     <>
       <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="block pt-1 text-2xl font-bold tabular-nums text-foreground">{value}</span>
+      <span className="block pt-1 text-2xl font-bold tabular-nums text-foreground">
+        {value}
+      </span>
     </>
   );
   return (
     <li className={`${cardClass} block`}>
-      {href ? <Link href={href} className="block hover:opacity-80">{body}</Link> : body}
+      {href ? (
+        <Link href={href} className="block hover:opacity-80">
+          {body}
+        </Link>
+      ) : (
+        body
+      )}
     </li>
   );
 }

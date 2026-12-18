@@ -1,8 +1,11 @@
 "use client";
 
+import Autoplay from "embla-carousel-autoplay";
+import Image from "next/image";
+import * as React from "react";
 import {
   Carousel,
-  CarouselApi,
+  type CarouselApi,
   CarouselContent,
   CarouselItem,
   CarouselNext,
@@ -10,9 +13,6 @@ import {
 } from "@/components/ui/carousel";
 import { useImageStore } from "@/lib/store/use-image";
 import { cn } from "@/lib/utils";
-import Autoplay from "embla-carousel-autoplay";
-import Image from "next/image";
-import * as React from "react";
 
 export interface ImageCarouselProps {
   imageUrls: string[];

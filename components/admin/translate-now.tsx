@@ -22,7 +22,10 @@ export function TranslateNow({ disabled }: { disabled: boolean }) {
   return (
     <form onSubmit={onSubmit} className="space-y-3">
       <FormMessage state={state} />
-      <SubmitButton pending={pending} pendingLabel="Translating… (this can take a few minutes)">
+      <SubmitButton
+        pending={pending}
+        pendingLabel="Translating… (this can take a few minutes)"
+      >
         Translate now
       </SubmitButton>
     </form>
