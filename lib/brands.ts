@@ -21,9 +21,18 @@ const EXPERIENCE_MARKS: readonly {
   match: string;
   file: string;
   dark?: boolean;
+  /** Too wide for the square tile: shown as a wordmark line on the card instead */
+  wide?: boolean;
   width: number;
   height: number;
 }[] = [
+  {
+    match: "amalitech",
+    file: "amalitech-wordmark.png",
+    wide: true,
+    width: 220,
+    height: 32,
+  },
   {
     match: "kayaba",
     file: "kayaba-labs.png",
@@ -55,6 +64,7 @@ export interface ExperienceMark {
   src: string;
   /** The mark is white only, so it needs a dark tile */
   dark: boolean;
+  wide: boolean;
   width: number;
   height: number;
 }
@@ -67,6 +77,7 @@ export function experienceMark(company: string): ExperienceMark | null {
     ? {
         src: `/logos/${hit.file}`,
         dark: Boolean(hit.dark),
+        wide: Boolean(hit.wide),
         width: hit.width,
         height: hit.height,
       }
@@ -74,7 +85,13 @@ export function experienceMark(company: string): ExperienceMark | null {
 }
 
 export const BRANDS: readonly Brand[] = [
-  { name: "AmaliTech" },
+  {
+    name: "AmaliTech",
+    logo: "amalitech-wordmark.png",
+    wordmark: true,
+    width: 220,
+    height: 32,
+  },
   { name: "Kayaba Labs", logo: "kayaba-labs.png", width: 200, height: 200 },
   { name: "Pinnacle Labs", logo: "pinnacle-labs.png", width: 192, height: 192 },
   {
