@@ -47,7 +47,7 @@ function Logo({ company }: { company: string }): React.JSX.Element {
   const mark = experienceMark(company);
   const base =
     "relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border shadow-sm transition-transform duration-300 group-hover/card:scale-105 group-hover/card:-rotate-2";
-  if (mark) {
+  if (mark && !mark.wide) {
     return (
       <div className={cn(base, mark.dark ? "bg-neutral-900" : "bg-white")}>
         <Image
@@ -98,6 +98,8 @@ const ExperienceCard = React.memo(function ExperienceCard({
   const [open, setOpen] = useState(defaultOpen && hasBullets);
   const present = /present/i.test(entry.year);
   const kind = kindOf(entry.role);
+  const found = experienceMark(entry.company);
+  const wordmark = found?.wide ? found : null;
   const panelId = `exp-${index}`;
 
   return (
@@ -135,6 +137,17 @@ const ExperienceCard = React.memo(function ExperienceCard({
               hasBullets ? "cursor-pointer" : "cursor-default",
             )}
           >
+            {wordmark && (
+              <span className="mb-2 inline-block rounded-md bg-white px-2 py-1">
+                <Image
+                  src={wordmark.src}
+                  alt=""
+                  width={wordmark.width}
+                  height={wordmark.height}
+                  className="h-4 w-auto"
+                />
+              </span>
+            )}
             <h3 className="font-display text-lg font-normal leading-snug tracking-tight text-foreground text-balance">
               {entry.company}
             </h3>
