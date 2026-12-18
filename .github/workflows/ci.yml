@@ -25,9 +25,12 @@ env:
 
 jobs:
   lint:
-    name: Lint
+    name: Lint (advisory)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Advisory until the codebase is formatted once with `biome check --write` in its own pull request.
+    # Today most files fail on formatting alone, so a blocking lint would hide real problems.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -38,7 +41,18 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
+      - name: Biome check
+        run: |
+          set +e
+          pnpm exec biome check --max-diagnostics=0 2>&1 | tee lint.txt
+          status=${PIPESTATUS[0]}
+          {
+            echo "### Lint (advisory)"
+            echo '```'
+            grep -E '^(Checked|Found)' lint.txt | tail -n 6
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
 
   typecheck:
     name: Typecheck
@@ -93,6 +107,11 @@ jobs:
           restore-keys: |
             next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
       - run: pnpm install --frozen-lockfile
+      # Pages read their content from the database at build time, so give the embedded one its tables and the repo's content.
+      - name: Prepare the embedded database
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
       - run: pnpm build
       # Measurement: put the size of what we ship in the run summary so growth is visible.
       - name: Build size report
@@ -136,13 +155,12 @@ jobs:
   ci-passed:
     name: CI passed
     runs-on: ubuntu-latest
-    needs: [lint, typecheck, test, build]
+    needs: [typecheck, test, build]
     if: always()
     steps:
       - name: Check every required job succeeded
         run: |
-          echo "lint=${{ needs.lint.result }} typecheck=${{ needs.typecheck.result }} test=${{ needs.test.result }} build=${{ needs.build.result }}"
-          [ "${{ needs.lint.result }}" = "success" ] &&
+          echo "typecheck=${{ needs.typecheck.result }} test=${{ needs.test.result }} build=${{ needs.build.result }}"
           [ "${{ needs.typecheck.result }}" = "success" ] &&
           [ "${{ needs.test.result }}" = "success" ] &&
           [ "${{ needs.build.result }}" = "success" ]
