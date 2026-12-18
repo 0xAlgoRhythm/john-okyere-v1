@@ -1,0 +1,74 @@
+name: Post-deploy smoke test
+
+# Vercel reports each production deploy back to GitHub. When one succeeds, check
+# the live site. A failure here means: look at the deploy and roll back (see docs/CI-CD.md).
+on:
+  deployment_status
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.event.deployment.sha }}
+  cancel-in-progress: true
+
+env:
+  SITE: https://johnokyere.xyz
+
+jobs:
+  smoke:
+    name: Smoke test production
+    # Preview deploys and failed deploys are not our business here
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check key pages, assets and content
+        run: |
+          set -u
+          fail=0
+          start=$(date +%s)
+
+          # Retries absorb the few seconds the CDN needs to pick up a new deploy.
+          check() {
+            local path="$1" want="$2" body="${3:-}"
+            for attempt in 1 2 3 4 5; do
+              code=$(curl -sL -o /tmp/body -w '%{http_code}' --max-time 20 "$SITE$path" || echo 000)
+              if [ "$code" = "$want" ] && { [ -z "$body" ] || grep -qi -- "$body" /tmp/body; }; then
+                echo "ok    $code $path"
+                return 0
+              fi
+              sleep $((attempt * 4))
+            done
+            echo "FAIL  $code $path (wanted $want${body:+ containing \"$body\"})"
+            fail=1
+          }
+
+          check /                    200 "John Okyere"
+          check /about               200
+          check /work                200
+          check /writing             200
+          check /research            200
+          check /contact             200
+          check /robots.txt          200
+          check /sitemap.xml         200
+          check /admin/login         200 "Sign in"
+          check /gallery/community-3.jpg 200
+          check /logos/pinnacle-labs.png 200
+          check /geo/land-dots.json  200
+          # /work, /writing and /research read the database: a bad DATABASE_URL shows up as a 500 there.
+          # Unknown pages must be a real 404, not a blank 200
+          check /this-page-does-not-exist 404
+
+          elapsed=$(( $(date +%s) - start ))
+          {
+            echo "### Smoke test: $SITE"
+            echo "Deployed commit: \`${{ github.event.deployment.sha }}\`"
+            echo "Took ${elapsed}s. Result: $([ $fail = 0 ] && echo passed || echo FAILED)"
+            if [ $fail != 0 ]; then
+              echo
+              echo "**Roll back:** Vercel, Deployments, open the last good deployment, Promote to Production. Then fix forward in a pull request."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $fail
