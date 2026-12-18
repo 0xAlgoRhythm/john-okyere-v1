@@ -33,7 +33,7 @@
     "drizzle-orm": "^0.45.4",
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
-    "framer-motion": "^12.38.0",
+    "framer-motion": "^15.0.2",
     "hast-util-to-jsx-runtime": "^2.3.7",
     "motion": "^12.34.5",
     "next": "16.5.3",
