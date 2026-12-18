@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
+import { OrgLogo } from "@/components/ui/org-logo";
 import {
   SectionContent,
   SectionGrid,
@@ -34,47 +35,6 @@ function startKey(range: string): number {
   const match = start.match(/(?:(\d{1,2})\/)?(\d{4})/);
   if (!match) return 0;
   return Number(match[2]) * 100 + Number(match[1] ?? 0);
-}
-
-/** A stable colour for companies without a logo, so each monogram still looks like its own brand. */
-function hueOf(name: string): number {
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 360;
-  return h;
-}
-
-function Logo({ company }: { company: string }): React.JSX.Element {
-  const mark = experienceMark(company);
-  const base =
-    "relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border shadow-sm transition-transform duration-300 group-hover/card:scale-105 group-hover/card:-rotate-2";
-  if (mark && !mark.wide) {
-    return (
-      <div className={cn(base, mark.dark ? "bg-neutral-900" : "bg-white")}>
-        <Image
-          src={mark.src}
-          alt=""
-          width={mark.width}
-          height={mark.height}
-          className="max-h-9 w-auto max-w-[2.5rem] object-contain"
-        />
-      </div>
-    );
-  }
-  const hue = hueOf(company);
-  return (
-    <div
-      className={base}
-      style={{
-        backgroundColor: `hsl(${hue} 65% 50% / 0.14)`,
-        color: `hsl(${hue} 70% 42%)`,
-      }}
-      aria-hidden="true"
-    >
-      <span className="font-display text-2xl font-medium">
-        {company.trim().charAt(0).toUpperCase()}
-      </span>
-    </div>
-  );
 }
 
 interface CardProps {
@@ -116,7 +76,7 @@ const ExperienceCard = React.memo(function ExperienceCard({
       className="group/card relative flex gap-4"
     >
       <div className="relative z-10 flex flex-col items-center">
-        <Logo company={entry.company} />
+        <OrgLogo name={entry.company} />
       </div>
       <div
         className={cn(
