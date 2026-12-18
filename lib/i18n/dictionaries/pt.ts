@@ -127,7 +127,6 @@ export const pt: Dictionary = {
     cta: "Vamos construir algo juntos.",
     getInTouch: "Entrar em contato",
     emailMe: "Mande um e-mail",
-    credit: "Modelo original de",
   },
   menu: {
     placeholder: "Buscar páginas e links…",
