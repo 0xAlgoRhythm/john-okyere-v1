@@ -128,7 +128,6 @@ export const en = {
     cta: "Let's build something together.",
     getInTouch: "Get in touch",
     emailMe: "Email me",
-    credit: "Original template by",
   },
   menu: {
     placeholder: "Search pages and links…",

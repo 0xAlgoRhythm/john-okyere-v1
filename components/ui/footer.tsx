@@ -70,17 +70,7 @@ export async function Footer({
               </li>
             ))}
           </ul>
-          <p className="text-muted-foreground">
-            © 2026 John Okyere · {t.footer.credit}{" "}
-            <a
-              href="https://github.com/samueldanso"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkClass}
-            >
-              Samuel Danso
-            </a>
-          </p>
+          <p className="text-muted-foreground">© 2026 John Okyere</p>
         </div>
       </div>
     </footer>
