@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default async function AdminHome() {
   // Layouts are skipped on client navigation; every page checks the session itself
-  await requireAdmin();
+  const admin = await requireAdmin();
   const [counts, overview] = await Promise.all([countEntries(), getOverview()]);
   return (
     <div className="space-y-8">
@@ -24,7 +24,7 @@ export default async function AdminHome() {
           save.
         </p>
       </header>
-      <OverviewMetrics data={overview} />
+      <OverviewMetrics data={overview} canReset={admin.role === "owner"} />
       <h2 className="font-display text-2xl font-light tracking-tight">
         Content
       </h2>

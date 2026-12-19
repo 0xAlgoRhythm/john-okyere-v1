@@ -4,6 +4,12 @@ import {
   NextResponse,
 } from "next/server";
 import { recordPageView } from "@/lib/activity";
+import {
+  dayString,
+  isPrefetchRequest,
+  shouldCountView,
+  visitorId,
+} from "@/lib/activity/analytics";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
 import {
   DEFAULT_LOCALE,
@@ -15,10 +21,6 @@ import {
 } from "@/lib/i18n/config";
 import { readMaintenance } from "@/lib/maintenance";
 import { maintenanceHtml } from "@/lib/maintenance-page";
-
-/** Public pages that exist; other paths (typos, old links) end in a 404 and are not counted as views */
-const COUNTED_PATH =
-  /^\/(?:|about|work|writing|research|contact|(?:work|writing|research)\/[a-z0-9-]+)$/;
 
 /** Search engine and link-preview crawlers: never redirected, so every language version gets indexed. */
 const BOT =
@@ -43,21 +45,37 @@ export async function proxy(
 
   const response = languageRoute(request);
 
-  // Count real page visits (not bots, prefetches or redirects), in the background
-  const isPrefetch =
-    request.headers.get("purpose") === "prefetch" ||
-    request.headers.has("next-router-prefetch");
-  const isBot = BOT.test(request.headers.get("user-agent") ?? "");
-  if (
-    request.method === "GET" &&
-    !isPrefetch &&
-    !isBot &&
-    response.status === 200
-  ) {
+  // Count real visits in the background. The rules (what is a person, what is
+  // a page view, what is a visitor) are in lib/activity/analytics.ts.
+  const headers = request.headers;
+  const userAgent = headers.get("user-agent") ?? "";
+  const path = stripLocale(request.nextUrl.pathname);
+  const counted = shouldCountView({
+    method: request.method,
+    status: response.status,
+    userAgent,
+    hasSession: request.cookies.has(SESSION_COOKIE),
+    secFetchDest: headers.get("sec-fetch-dest"),
+    accept: headers.get("accept") ?? "",
+    isRsc:
+      headers.get("rsc") === "1" || request.nextUrl.searchParams.has("_rsc"),
+    isPrefetch: isPrefetchRequest(headers),
+    path,
+  });
+  if (counted) {
     const lang =
       /^\/(pt|es)(\/|$)/.exec(request.nextUrl.pathname)?.[1] ?? DEFAULT_LOCALE;
-    const path = stripLocale(request.nextUrl.pathname);
-    if (COUNTED_PATH.test(path)) event.waitUntil(recordPageView(path, lang));
+    const ip =
+      headers.get("x-real-ip") ??
+      headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "";
+    const visitor = visitorId({
+      day: dayString(new Date()),
+      ip,
+      userAgent,
+      salt: process.env.ANALYTICS_SALT,
+    });
+    event.waitUntil(recordPageView(path, lang, visitor));
   }
   return response;
 }

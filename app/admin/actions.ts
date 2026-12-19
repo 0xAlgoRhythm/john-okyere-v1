@@ -7,7 +7,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { logActivity } from "@/lib/activity";
+import { logActivity, resetAnalytics } from "@/lib/activity";
 import {
   type FormState,
   isUniqueViolation,
@@ -305,6 +305,15 @@ export async function deleteEntry(
   await deleteEntryTranslations(collection, id);
   revalidateSite();
   redirect(`/admin/${collection}?deleted=1`);
+}
+
+/** Owner only: erases every visitor and page-view count, so counting starts from zero. */
+export async function resetAnalyticsAction(): Promise<void> {
+  const denied = await ownerOnly();
+  if (denied) return;
+  await resetAnalytics();
+  await logActivity("settings", "Visitor and page-view counts reset");
+  revalidatePath("/admin");
 }
 
 // ---------------------------------------------------------------------------
