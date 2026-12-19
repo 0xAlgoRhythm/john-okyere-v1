@@ -1,40 +1,29 @@
 import "server-only";
-import { and, count, desc, eq, gte, lt, sql } from "drizzle-orm";
-import { getDb } from "@/lib/db";
+import { and, count, desc, eq, gte } from "drizzle-orm";
 import {
-  activity,
-  bookings,
-  contactMessages,
-  pageViews,
-} from "@/lib/db/schema";
+  pruneTraffic,
+  readTraffic,
+  resetTraffic,
+  type Traffic,
+  trackView,
+} from "@/lib/activity/analytics";
+import { getDb } from "@/lib/db";
+import { activity, bookings, contactMessages } from "@/lib/db/schema";
 
 /**
  * Metrics and the activity log shown on /admin. Writes never break the page
- * they belong to: failures are logged and ignored.
+ * they belong to: failures are logged and ignored. The counting rules live in
+ * ./analytics.ts.
  */
 
-const LOCALES = ["en", "pt", "es"] as const;
-
-function dayString(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
-
-/** Counts one public page view (called from the proxy, after the response). */
+/** Counts one public page view and, once per day, one visitor (called from the proxy, after the response). */
 export async function recordPageView(
   path: string,
   lang: string,
+  visitor?: string,
 ): Promise<void> {
-  if (!(LOCALES as readonly string[]).includes(lang)) return;
   try {
-    const db = await getDb();
-    const day = dayString(new Date());
-    await db
-      .insert(pageViews)
-      .values({ day, path: path.slice(0, 200), lang, count: 1 })
-      .onConflictDoUpdate({
-        target: [pageViews.day, pageViews.path, pageViews.lang],
-        set: { count: sql`${pageViews.count} + 1` },
-      });
+    await trackView(await getDb(), { path, lang, visitor });
   } catch (error) {
     console.warn(
       "Page view not recorded:",
@@ -58,12 +47,7 @@ export async function logActivity(
   }
 }
 
-export interface Overview {
-  views7: number;
-  views30: number;
-  byLang: { lang: string; views: number }[];
-  topPages: { path: string; views: number }[];
-  daily: { day: string; views: number }[];
+export interface Overview extends Traffic {
   unread: number;
   messages30: number;
   upcoming: {
@@ -79,35 +63,11 @@ export interface Overview {
 export async function getOverview(): Promise<Overview> {
   const db = await getDb();
   const now = new Date();
-  const since30 = dayString(new Date(now.getTime() - 29 * 86_400_000));
-  const since7 = dayString(new Date(now.getTime() - 6 * 86_400_000));
   const since30Date = new Date(now.getTime() - 30 * 86_400_000);
 
-  const views = await db
-    .select({
-      day: pageViews.day,
-      path: pageViews.path,
-      lang: pageViews.lang,
-      count: pageViews.count,
-    })
-    .from(pageViews)
-    .where(gte(pageViews.day, since30));
-
-  const sumViews = (rows: typeof views): number =>
-    rows.reduce((total, r) => total + r.count, 0);
-  const byLangMap = new Map<string, number>();
-  const byPathMap = new Map<string, number>();
-  const byDayMap = new Map<string, number>();
-  for (const row of views) {
-    byLangMap.set(row.lang, (byLangMap.get(row.lang) ?? 0) + row.count);
-    byPathMap.set(row.path, (byPathMap.get(row.path) ?? 0) + row.count);
-    byDayMap.set(row.day, (byDayMap.get(row.day) ?? 0) + row.count);
-  }
-  const daily: { day: string; views: number }[] = [];
-  for (let i = 29; i >= 0; i--) {
-    const day = dayString(new Date(now.getTime() - i * 86_400_000));
-    daily.push({ day, views: byDayMap.get(day) ?? 0 });
-  }
+  const traffic = await readTraffic(db, now);
+  // Housekeeping on the admin's own page load: cheap, and keeps the tables small
+  void pruneTraffic(db, now).catch(() => undefined);
 
   const [unread] = await db
     .select({ n: count() })
@@ -146,16 +106,7 @@ export async function getOverview(): Promise<Overview> {
     .limit(20);
 
   return {
-    views7: sumViews(views.filter((r) => r.day >= since7)),
-    views30: sumViews(views),
-    byLang: [...byLangMap]
-      .map(([lang, n]) => ({ lang, views: n }))
-      .sort((a, b) => b.views - a.views),
-    topPages: [...byPathMap]
-      .map(([path, n]) => ({ path, views: n }))
-      .sort((a, b) => b.views - a.views)
-      .slice(0, 8),
-    daily,
+    ...traffic,
     unread: unread?.n ?? 0,
     messages30: messages30?.n ?? 0,
     upcoming,
@@ -164,12 +115,7 @@ export async function getOverview(): Promise<Overview> {
   };
 }
 
-/** Deletes page views older than a year, so the table stays small. */
-export async function pruneOldViews(): Promise<void> {
-  const db = await getDb();
-  await db
-    .delete(pageViews)
-    .where(
-      lt(pageViews.day, dayString(new Date(Date.now() - 365 * 86_400_000))),
-    );
+/** Erases all view and visitor counts. */
+export async function resetAnalytics(): Promise<void> {
+  await resetTraffic(await getDb());
 }

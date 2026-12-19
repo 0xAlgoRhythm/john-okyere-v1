@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { resetAnalyticsAction } from "@/app/admin/actions";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { cardClass, helpClass } from "@/components/admin/styles";
 import type { Overview } from "@/lib/activity";
 
@@ -18,13 +20,22 @@ const KIND_LABEL: Record<string, string> = {
 };
 
 /** Numbers and activity for the Overview. Plain bars, no chart library. */
-export function OverviewMetrics({ data }: { data: Overview }) {
+export function OverviewMetrics({
+  data,
+  canReset = false,
+}: {
+  data: Overview;
+  /** Only the owner may erase the counts */
+  canReset?: boolean;
+}) {
   const max = Math.max(1, ...data.daily.map((d) => d.views));
   return (
     <div className="space-y-6">
-      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Views, last 7 days" value={data.views7} />
-        <Stat label="Views, last 30 days" value={data.views30} />
+      <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <Stat label="Visitors, last 7 days" value={data.visitors7} />
+        <Stat label="Visitors, last 30 days" value={data.visitors30} />
+        <Stat label="Page views, last 7 days" value={data.views7} />
+        <Stat label="Page views, last 30 days" value={data.views30} />
         <Stat
           label="Unread messages"
           value={data.unread}
@@ -46,26 +57,58 @@ export function OverviewMetrics({ data }: { data: Overview }) {
             id="daily-title"
             className="text-base font-medium text-foreground"
           >
-            Page views per day
+            Visitors and page views per day
           </h2>
           <p className={helpClass}>{data.messages30} messages in 30 days</p>
         </div>
         <div
           className="flex h-28 items-end gap-1"
           role="img"
-          aria-label="Page views for each of the last 30 days"
+          aria-label="Visitors and page views for each of the last 30 days"
         >
           {data.daily.map((d) => (
             <div
               key={d.day}
-              title={`${d.day}: ${d.views} views`}
-              className="flex-1 rounded-sm bg-foreground/70"
+              title={`${d.day}: ${d.visitors} visitors, ${d.views} page views`}
+              className="relative flex-1 rounded-sm bg-foreground/20"
               style={{
                 height: `${Math.max(2, (d.views / max) * 100)}%`,
-                opacity: d.views ? 1 : 0.15,
+                opacity: d.views ? 1 : 0.5,
               }}
-            />
+            >
+              <div
+                className="absolute inset-x-0 bottom-0 rounded-sm bg-foreground/80"
+                style={{
+                  height: `${d.views ? Math.min(100, (d.visitors / d.views) * 100) : 0}%`,
+                }}
+              />
+            </div>
           ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-sm bg-foreground/80" />
+            Visitors (each person once per day)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-2.5 rounded-sm bg-foreground/20" />
+            Page views (every page opened)
+          </span>
+        </div>
+        <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-raised/60 p-3">
+          <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            A visitor is one person, counted once per day without cookies; the
+            same person coming back on another day counts again. Search engines,
+            link previews, scripts, background prefetches and your own visits
+            while signed in are not counted. Days are UTC.
+          </p>
+          {canReset && (
+            <ConfirmDelete
+              action={resetAnalyticsAction}
+              what="all visitor and page-view counts"
+              label="Reset counts"
+            />
+          )}
         </div>
         <div className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-2">
