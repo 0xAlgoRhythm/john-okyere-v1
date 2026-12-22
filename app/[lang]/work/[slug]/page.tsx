@@ -92,7 +92,10 @@ export default async function WorkDetailPage({
 
       <header className="mt-10 grid gap-8 md:grid-cols-12">
         <div className="md:col-span-8">
-          <EnglishOnlyNote className="mb-6" shownIn={project.lang} />
+          <EnglishOnlyNote
+            className="mb-6"
+            shownIn={project.bodyLang ?? project.lang}
+          />
           <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
             <span
               className={`size-2 rounded-full ${status.dot}`}
@@ -201,7 +204,7 @@ export default async function WorkDetailPage({
       {project.body && (
         <div
           className="prose prose-zinc dark:prose-invert mt-12 max-w-3xl"
-          lang={project.lang}
+          lang={project.bodyLang ?? project.lang}
         >
           <MDX source={project.body} />
         </div>

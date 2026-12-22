@@ -94,7 +94,10 @@ export default async function WritingDetailPage({
       />
 
       <header className="mt-10 max-w-3xl">
-        <EnglishOnlyNote className="mb-6" shownIn={post.lang} />
+        <EnglishOnlyNote
+          className="mb-6"
+          shownIn={post.bodyLang ?? post.lang}
+        />
         <p className="text-sm text-muted-foreground">
           <time dateTime={post.date}>{formatDate(locale, post.date)}</time> ·{" "}
           {fill(t.writing.readTime, { minutes })}
@@ -140,7 +143,7 @@ export default async function WritingDetailPage({
 
       <div
         className="prose prose-zinc dark:prose-invert mt-12 max-w-3xl"
-        lang={post.lang}
+        lang={post.bodyLang ?? post.lang}
       >
         <MDX source={post.body} />
       </div>

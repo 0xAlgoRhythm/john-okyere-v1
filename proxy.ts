@@ -16,23 +16,19 @@ import {
   isLocale,
   LOCALE_COOKIE,
   localizePath,
-  negotiateLocale,
   stripLocale,
 } from "@/lib/i18n/config";
 import { readMaintenance } from "@/lib/maintenance";
 import { maintenanceHtml } from "@/lib/maintenance-page";
 
-/** Search engine and link-preview crawlers: never redirected, so every language version gets indexed. */
-const BOT =
-  /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|headless/i;
-
 /**
  * Language routing for the public site.
  * - /pt/... and /es/... are served as they are.
  * - /en/... redirects to the same page without the prefix (English lives at the root).
- * - Any other path is English, unless the visitor picked another language in the
- *   switcher (cookie) or, on a first visit, their browser asks for Portuguese or
- *   Spanish: then they are sent to that version.
+ * - Any other path is English for everyone, including first-time visitors whose
+ *   browser prefers another language. The only exception is a visitor who
+ *   picked Portuguese or Spanish in the switcher: that choice is remembered in
+ *   a cookie and sends them to that version.
  * While maintenance mode is on (switched in /admin/settings), every public page
  * answers 503 with a short "back soon" page instead, at its own URL.
  */
@@ -91,13 +87,11 @@ function languageRoute(request: NextRequest): NextResponse {
 
   if (/^\/(pt|es)(\/|$)/.test(pathname)) return NextResponse.next();
 
+  // English is the default for everyone. The browser's language list is NOT
+  // used: it sent English speakers to /pt. Only a language picked in the
+  // switcher (remembered in a cookie) redirects away from English.
   const saved = request.cookies.get(LOCALE_COOKIE)?.value;
-  const isBot = BOT.test(request.headers.get("user-agent") ?? "");
-  const preferred = isLocale(saved)
-    ? saved
-    : isBot
-      ? null
-      : negotiateLocale(request.headers.get("accept-language"));
+  const preferred = isLocale(saved) ? saved : null;
 
   if (preferred && preferred !== DEFAULT_LOCALE) {
     const url = request.nextUrl.clone();
@@ -139,8 +133,7 @@ async function maintenanceResponse(
     ? prefix
     : isLocale(saved)
       ? saved
-      : (negotiateLocale(request.headers.get("accept-language")) ??
-        DEFAULT_LOCALE);
+      : DEFAULT_LOCALE;
   return new NextResponse(maintenanceHtml(locale, state), {
     status: 503,
     headers: {

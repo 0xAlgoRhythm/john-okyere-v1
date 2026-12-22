@@ -22,12 +22,12 @@ import {
   getSiteSettings,
   getWorks,
 } from "@/lib/content/queries";
-import { GALLERY_EVENTS } from "@/lib/gallery/events";
+import { localizedEvents } from "@/lib/gallery/events.i18n";
 import { fill } from "@/lib/i18n/config";
 import { getDictionary, getI18n, getLocale } from "@/lib/i18n/server";
 import { breadcrumbSchema, profilePageSchema } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { TRAVEL_PLACES } from "@/lib/travel/places";
+import { localizedPlaces } from "@/lib/travel/places.i18n";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -233,7 +233,7 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
           )}
         </div>
         <TravelGlobe
-          places={TRAVEL_PLACES}
+          places={localizedPlaces(locale)}
           labels={{
             hint: t.travel.hint,
             places: t.travel.places,
@@ -266,7 +266,7 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
           )}
         </div>
         <Moments
-          events={GALLERY_EVENTS}
+          events={localizedEvents(locale)}
           labels={{ photos: t.moments.photos, website: t.moments.website }}
         />
       </section>

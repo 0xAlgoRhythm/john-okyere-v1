@@ -1,0 +1,130 @@
+{
+  "hl.african-builder-stories-ethiopia-feature.title": {
+    "pt": "Histórias de construtores africanos — reportagem sobre a Etiópia",
+    "es": "Historias de constructores africanos — reportaje sobre Etiopía"
+  },
+  "hl.builder-in-residence-at-ethiopia-builder-residency.title": {
+    "pt": "Builder in Residence na ETHiopia Builder Residency",
+    "es": "Builder in Residence en la ETHiopia Builder Residency"
+  },
+  "hl.competing-at-ethiopia-builder-hackathon.title": {
+    "pt": "Competindo no ETHiopia Builder Hackathon",
+    "es": "Compitiendo en el ETHiopia Builder Hackathon"
+  },
+  "hl.entrepreneurship-innovation-at-weventures-ethiopia.title": {
+    "pt": "Empreendedorismo e inovação na WeVentures Ethiopia",
+    "es": "Emprendimiento e innovación en WeVentures Ethiopia"
+  },
+  "hl.keynote-pitch-at-uew-innovation-hub-british-council.title": {
+    "pt": "Pitch principal no UEW Innovation Hub — British Council",
+    "es": "Pitch principal en el UEW Innovation Hub — British Council"
+  },
+  "hl.roundtable-speaker-at-sui-ghana-uew-roadshow.title": {
+    "pt": "Palestrante da mesa-redonda no Roadshow Sui Ghana × UEW",
+    "es": "Ponente de la mesa redonda en el Roadshow Sui Ghana × UEW"
+  },
+  "hl.lead-instructor-3-day-icp-smart-contracts-bootcamp-at-ucc.title": {
+    "pt": "Instrutor principal — Bootcamp de 3 dias de contratos inteligentes ICP na UCC",
+    "es": "Instructor principal — Bootcamp de 3 días de contratos inteligentes ICP en UCC"
+  },
+  "hl.icp-community-meetup-facilitator-at-ucc.title": {
+    "pt": "Facilitador do encontro da comunidade ICP na UCC",
+    "es": "Facilitador del encuentro de la comunidad ICP en UCC"
+  },
+  "hl.pitch-showcase-at-ayahq-uew-roadshow.title": {
+    "pt": "Apresentação de pitch no Roadshow AyaHQ × UEW",
+    "es": "Presentación de pitch en el Roadshow AyaHQ × UEW"
+  },
+  "hl.instructor-rust-motoko-smart-contract-development-at-uew.title": {
+    "pt": "Instrutor — Desenvolvimento de contratos inteligentes em Rust e Motoko na UEW",
+    "es": "Instructor — Desarrollo de contratos inteligentes en Rust y Motoko en UEW"
+  },
+  "hl.icp-community-meetup-host-at-uew.title": {
+    "pt": "Anfitrião do encontro da comunidade ICP na UEW",
+    "es": "Anfitrión del encuentro de la comunidad ICP en UEW"
+  },
+  "hl.startup-incubation-workshop-facilitator-at-uew-innovation-hub-british-council.title": {
+    "pt": "Facilitador de workshop de incubação de startups no UEW Innovation Hub — British Council",
+    "es": "Facilitador de taller de incubación de startups en el UEW Innovation Hub — British Council"
+  },
+  "hl.speaker-organizer-at-sui-overflow-uew-summit.title": {
+    "pt": "Palestrante e organizador no Sui Overflow UEW Summit",
+    "es": "Ponente y organizador en el Sui Overflow UEW Summit"
+  },
+  "hl.sharing-my-journey-as-a-dev3pack-fellow-aoc-scholar-at-devconnect.title": {
+    "pt": "Compartilhando minha jornada como Dev3pack Fellow e bolsista AOC no Devconnect",
+    "es": "Compartiendo mi trayectoria como Dev3pack Fellow y becario AOC en Devconnect"
+  },
+  "hl.speaking-on-zk-web3-engineering-at-eth-enugu.title": {
+    "pt": "Palestra sobre ZK e engenharia Web3 no ETH Enugu",
+    "es": "Charla sobre ZK e ingeniería Web3 en ETH Enugu"
+  },
+  "hl.web3-blockchain-education-session-at-gi-kace.title": {
+    "pt": "Sessão de educação sobre Web3 e blockchain no GI-KACE",
+    "es": "Sesión de educación sobre Web3 y blockchain en GI-KACE"
+  },
+  "hl.mentorship-dinner-with-celo-founder-marek-olszewski-buenos-aires.title": {
+    "pt": "Jantar de mentoria com o fundador da Celo, Marek Olszewski — Buenos Aires",
+    "es": "Cena de mentoría con el fundador de Celo, Marek Olszewski — Buenos Aires"
+  },
+  "hl.demo-day-hackathon-project-showcase-at-ethglobal-argentina.title": {
+    "pt": "Demo Day — Apresentação de projetos do hackathon na ETHGlobal Argentina",
+    "es": "Demo Day — Presentación de proyectos del hackathon en ETHGlobal Argentina"
+  },
+  "hl.mou-signing-ceremony-aya-uew-partnership-with-prof-dake-eric-annan.title": {
+    "pt": "Cerimônia de assinatura de memorando de entendimento — Parceria Aya × UEW com o Prof. Dake e Eric Annan",
+    "es": "Ceremonia de firma de memorando de entendimiento — Alianza Aya × UEW con el Prof. Dake y Eric Annan"
+  },
+  "hl.networking-with-ayahq-founders-eric-annan-michael-lawal-at-devconnect-argentina.title": {
+    "pt": "Networking com os fundadores da AyaHQ, Eric Annan e Michael Lawal, no Devconnect Argentina",
+    "es": "Networking con los fundadores de AyaHQ, Eric Annan y Michael Lawal, en Devconnect Argentina"
+  },
+  "hl.pitching-suiverify-at-sui-3-day-developer-bootcamp-at-ayahq.title": {
+    "pt": "Apresentando o SuiVerify no Bootcamp de 3 dias para desenvolvedores da Sui na AyaHQ",
+    "es": "Presentando SuiVerify en el Bootcamp de 3 días para desarrolladores de Sui en AyaHQ"
+  },
+  "hl.lisk-founders-hangout-at-aleph-hub-buenos-aires-argentina.title": {
+    "pt": "Encontro de fundadores da Lisk no Aleph Hub — Buenos Aires, Argentina",
+    "es": "Encuentro de fundadores de Lisk en Aleph Hub — Buenos Aires, Argentina"
+  },
+  "hl.zk-summit-governance-day-at-universidad-cato-lica-argentina.title": {
+    "pt": "ZK Summit e Governance Day na Universidad Católica Argentina",
+    "es": "ZK Summit y Governance Day en la Universidad Católica Argentina"
+  },
+  "hl.panelist-at-africa-blockchain-summit-engaging-government-leaders-ministers-in-jo.title": {
+    "pt": "Painelista no Africa Blockchain Summit — diálogo com líderes de governo e ministros em Joanesburgo",
+    "es": "Panelista en el Africa Blockchain Summit — diálogo con líderes de gobierno y ministros en Johannesburgo"
+  },
+  "hl.keynote-positioning-african-builders-to-create-impactful-solutions-eth-enugu-nig.title": {
+    "pt": "Palestra principal: preparando os construtores africanos para criar soluções de impacto — ETH Enugu, Nigéria",
+    "es": "Charla principal: posicionar a los constructores africanos para crear soluciones de impacto — ETH Enugu, Nigeria"
+  },
+  "hl.african-scholars-cohort-at-devconnect-argentina.title": {
+    "pt": "Turma de bolsistas africanos no Devconnect Argentina",
+    "es": "Cohorte de becarios africanos en Devconnect Argentina"
+  },
+  "hl.hacking-building-at-eth-enugu-hackathon-nigeria.title": {
+    "pt": "Hackeando e construindo no Hackathon ETH Enugu — Nigéria",
+    "es": "Hackeando y construyendo en el Hackathon ETH Enugu — Nigeria"
+  },
+  "hl.representing-ghana-at-eth-enugu-conference-2025.title": {
+    "pt": "Representando Gana na conferência ETH Enugu 2025",
+    "es": "Representando a Ghana en la conferencia ETH Enugu 2025"
+  },
+  "hl.networking-with-kotani-pay-founders-visa-executives-blocksfi-at-africa-blockchai.title": {
+    "pt": "Networking com os fundadores da Kotani Pay, executivos da VISA e a BlocksFi no Africa Blockchain Summit",
+    "es": "Networking con los fundadores de Kotani Pay, ejecutivos de VISA y BlocksFi en el Africa Blockchain Summit"
+  },
+  "hl.google-cloud-roadshow-2025-google-accra.title": {
+    "pt": "Google Cloud Roadshow 2025 — Google Acra",
+    "es": "Google Cloud Roadshow 2025 — Google Acra"
+  },
+  "hl.builders-residents-hangout-at-ethiopia.title": {
+    "pt": "Encontro de construtores e residentes na ETHiopia",
+    "es": "Encuentro de constructores y residentes en ETHiopia"
+  },
+  "hl.technical-deep-dive-with-blockradar-founder-stanley-morgan-on-blockchain-infrast.title": {
+    "pt": "Mergulho técnico com o fundador da Blockradar, Stanley Morgan, sobre infraestrutura blockchain",
+    "es": "Inmersión técnica con el fundador de Blockradar, Stanley Morgan, sobre infraestructura blockchain"
+  }
+}

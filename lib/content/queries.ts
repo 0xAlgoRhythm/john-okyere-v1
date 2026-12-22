@@ -36,6 +36,11 @@ import {
   parseStoredTranslation,
   type StoredTranslation,
 } from "@/lib/translate/core";
+import {
+  fillAboutFromMemory,
+  type MemoryLocale,
+  memoryForEntry,
+} from "@/lib/translate/memory";
 
 /**
  * Public, read-only queries. Results are cached under CONTENT_TAG and the
@@ -48,7 +53,11 @@ export const CONTENT_TAG = "content";
 type Public<T> = Omit<T, "createdAt" | "updatedAt" | "draft">;
 
 /** An entry in the language it is shown in: `lang` is the requested language when a full translation exists, else "en". */
-export type Localized<T> = T & { lang: Locale };
+export type Localized<T> = T & {
+  lang: Locale;
+  /** Language of the long article body when it differs from `lang` (built-in translations leave long bodies in English) */
+  bodyLang?: Locale;
+};
 
 export type Work = Public<typeof works.$inferSelect>;
 export type Writing = Public<typeof writings.$inferSelect>;
@@ -174,17 +183,30 @@ async function localize<T extends { id: string }>(
   return rows.map((row) => {
     const stored = translations[row.id];
     const source = flattenEntry(collection, row as Record<string, unknown>);
-    if (
-      !stored ||
-      Object.keys(source).length === 0 ||
-      !isComplete(source, stored)
-    ) {
+    if (Object.keys(source).length === 0) {
       return { ...row, lang: "en" as Locale };
     }
-    return {
-      ...applyEntryTranslation(collection, row, stored.fields),
-      lang: locale,
-    };
+    // 1. A full translation saved in the database (AI or hand-edited) always wins
+    if (stored && isComplete(source, stored)) {
+      return {
+        ...applyEntryTranslation(collection, row, stored.fields),
+        lang: locale,
+      };
+    }
+    // 2. Otherwise the built-in translation, if it covers every text field of the current English
+    const memory = memoryForEntry(
+      collection,
+      row as Record<string, unknown>,
+      locale as MemoryLocale,
+    );
+    if (memory.complete) {
+      return {
+        ...applyEntryTranslation(collection, row, memory.fields),
+        lang: locale,
+        bodyLang: memory.bodyMissing ? ("en" as Locale) : locale,
+      };
+    }
+    return { ...row, lang: "en" as Locale };
   });
 }
 
@@ -200,6 +222,14 @@ export async function entryLocales(
     if (locale === "en") continue;
     const stored = (await getEntryTranslations(collection, locale))[entry.id];
     if (stored && isComplete(source, stored)) out.push(locale);
+    else if (
+      memoryForEntry(
+        collection,
+        entry as Record<string, unknown>,
+        locale as MemoryLocale,
+      ).complete
+    )
+      out.push(locale);
   }
   return out;
 }
@@ -269,9 +299,11 @@ export async function getAboutPage(
   ]);
   const english = resolveAboutPage(storedEnglish);
   const translated = stored ? resolveAboutPage(stored, english) : null;
-  return alignAbout(
+  const aligned = alignAbout(
     english,
     translated,
     parseStoredTranslation({ fields: {}, sources: storedSources }).sources,
   );
+  // Anything still in English gets the built-in translation, if there is one
+  return fillAboutFromMemory(english, aligned, locale as MemoryLocale);
 }

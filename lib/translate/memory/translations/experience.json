@@ -1,0 +1,233 @@
+{
+  "exp.aoc-scholar.role": {
+    "pt": "Bolsista AOC no DevConnect",
+    "es": "Becario AOC en DevConnect"
+  },
+  "exp.aoc-scholar.location": {
+    "pt": "Buenos Aires, Argentina",
+    "es": "Buenos Aires, Argentina"
+  },
+  "exp.aoc-scholar.bullets.0": {
+    "pt": "Recebi um financiamento de US$ 1.000 da Africa Onchain Collective para representar os desenvolvedores de blockchain africanos no Devconnect Argentina, um dos encontros globais de desenvolvedores mais importantes do Ethereum.",
+    "es": "Recibí una financiación de 1.000 USD de Africa Onchain Collective para representar a los desarrolladores de blockchain africanos en Devconnect Argentina, uno de los encuentros globales de desarrolladores más destacados de Ethereum."
+  },
+  "exp.aoc-scholar.bullets.1": {
+    "pt": "Conversei diretamente com fundadores do Ethereum e da Celo, desenvolvedores do núcleo do protocolo e pesquisadores de ponta em workshops práticos e sessões técnicas aprofundadas.",
+    "es": "Conversé directamente con fundadores de Ethereum y Celo, desarrolladores del núcleo del protocolo e investigadores líderes en talleres prácticos y sesiones técnicas a fondo."
+  },
+  "exp.aoc-scholar.bullets.2": {
+    "pt": "Mergulhei em conversas de ponta sobre criptografia ZK, desenvolvimento de protocolos, infraestrutura DeFi e o futuro dos ecossistemas descentralizados.",
+    "es": "Me sumergí en conversaciones de vanguardia sobre criptografía ZK, desarrollo de protocolos, infraestructura DeFi y el futuro de los ecosistemas descentralizados."
+  },
+
+  "exp.dev3pack-fellow.role": {
+    "pt": "Bolsista de ZK e Resident Fellow",
+    "es": "Becario de ZK y Resident Fellow"
+  },
+  "exp.dev3pack-fellow.location": {
+    "pt": "Palermo Soho, Argentina",
+    "es": "Palermo Soho, Argentina"
+  },
+  "exp.dev3pack-fellow.bullets.0": {
+    "pt": "Selecionado como bolsista de ZK da Dev3Pack Argentina, com imersão profunda em criptografia de conhecimento zero, sistemas de prova e suas aplicações reais em infraestrutura descentralizada.",
+    "es": "Seleccionado como becario de ZK de Dev3Pack Argentina, con una inmersión profunda en criptografía de conocimiento cero, sistemas de prueba y sus aplicaciones reales en infraestructura descentralizada."
+  },
+  "exp.dev3pack-fellow.bullets.1": {
+    "pt": "Contribuí para o projeto Base Carbon Meter, uma plataforma de financiamento climático DePIN que combina hardware IoT, MRV em nuvem na AWS e contratos inteligentes da Base para tokenizar compensações verificadas de energia renovável.",
+    "es": "Contribuí al proyecto Base Carbon Meter, una plataforma de finanzas climáticas DePIN que combina hardware IoT, MRV en la nube de AWS y contratos inteligentes de Base para tokenizar compensaciones verificadas de energía renovable."
+  },
+  "exp.dev3pack-fellow.bullets.2": {
+    "pt": "Construí a infraestrutura de backend na AWS (S3, Lambda, DynamoDB, roteamento de LLMs no Amazon Bedrock) e a camada de verificação ZK para a validação à prova de adulteração da telemetria de energia.",
+    "es": "Construí la infraestructura de backend en AWS (S3, Lambda, DynamoDB, enrutamiento de LLM en Amazon Bedrock) y la capa de verificación ZK para validar de forma infalsificable la telemetría de energía."
+  },
+
+  "exp.eth-enugu.role": { "pt": "Resident Fellow", "es": "Resident Fellow" },
+  "exp.eth-enugu.location": { "pt": "Enugu, Nigéria", "es": "Enugu, Nigeria" },
+  "exp.eth-enugu.bullets.0": {
+    "pt": "Selecionado para uma fellowship global e competitiva de construtores, voltada a IA, Ethereum e tecnologias de fronteira.",
+    "es": "Seleccionado para una fellowship global y competitiva de constructores, centrada en IA, Ethereum y tecnologías de frontera."
+  },
+  "exp.eth-enugu.bullets.1": {
+    "pt": "Liderei o desenvolvimento full-stack da Orbital, uma plataforma descentralizada de empréstimos entre blockchains que usa a tecnologia Wormhole e as Supra Oracles para revolucionar as finanças descentralizadas (DeFi).",
+    "es": "Lideré el desarrollo full-stack de Orbital, una plataforma descentralizada de préstamos entre cadenas que aprovecha la tecnología Wormhole y Supra Oracles para revolucionar las finanzas descentralizadas (DeFi)."
+  },
+  "exp.eth-enugu.bullets.2": {
+    "pt": "Entreguei um projeto que ficou entre os 5 melhores de toda a turma da fellowship.",
+    "es": "Entregué un proyecto que quedó entre los 5 mejores de toda la cohorte de la fellowship."
+  },
+
+  "exp.pinnaclelabs.role": {
+    "pt": "Estagiário de cibersegurança",
+    "es": "Pasante de ciberseguridad"
+  },
+  "exp.pinnaclelabs.location": {
+    "pt": "Bengaluru, Índia",
+    "es": "Bengaluru, India"
+  },
+  "exp.pinnaclelabs.bullets.0": {
+    "pt": "Construí um analisador de senhas para avaliar a força e detectar vulnerabilidades, e implementei os algoritmos de criptografia AES, DES e RSA para a proteção segura de dados.",
+    "es": "Construí un analizador de contraseñas para evaluar su fortaleza y detectar vulnerabilidades, e implementé los algoritmos de cifrado AES, DES y RSA para proteger los datos de forma segura."
+  },
+  "exp.pinnaclelabs.bullets.1": {
+    "pt": "Desenvolvi uma simulação de keylogger para pesquisa de segurança, aprofundando o entendimento das vulnerabilidades de entrada do usuário e das contramedidas defensivas.",
+    "es": "Desarrollé una simulación de keylogger para investigación de seguridad, profundizando en las vulnerabilidades de la entrada del usuario y en las contramedidas defensivas."
+  },
+  "exp.pinnaclelabs.bullets.2": {
+    "pt": "Fortaleci a conscientização e as práticas de cibersegurança da equipe por meio de pesquisa prática e ferramentas.",
+    "es": "Fortalecí la concienciación y las prácticas de ciberseguridad del equipo mediante investigación práctica y herramientas."
+  },
+
+  "exp.amalitech-nss.role": {
+    "pt": "Engenheiro de sistemas do serviço nacional",
+    "es": "Ingeniero de sistemas del servicio nacional"
+  },
+  "exp.amalitech-nss.location": { "pt": "Acra, Gana", "es": "Acra, Ghana" },
+  "exp.amalitech-nss.year": {
+    "pt": "11/2026 - Atual",
+    "es": "11/2026 - Actualidad"
+  },
+  "exp.amalitech-nss.bullets.0": {
+    "pt": "Apoio a administração de sistemas, o diagnóstico de problemas, o suporte de rede e a manutenção de infraestrutura em todos os sistemas de tecnologia da organização.",
+    "es": "Apoyo a la administración de sistemas, la resolución de problemas, el soporte de red y el mantenimiento de la infraestructura en todos los sistemas tecnológicos de la organización."
+  },
+  "exp.amalitech-nss.bullets.1": {
+    "pt": "Contribuo para a confiabilidade, a segurança e a operação eficiente da infraestrutura corporativa e dos ambientes em nuvem.",
+    "es": "Contribuyo a la fiabilidad, la seguridad y el funcionamiento eficiente de la infraestructura empresarial y de los entornos en la nube."
+  },
+
+  "exp.russia-research-scholar.role": {
+    "pt": "Pesquisador bolsista selecionado",
+    "es": "Investigador becario seleccionado"
+  },
+  "exp.russia-research-scholar.location": {
+    "pt": "São Petersburgo, Rússia",
+    "es": "San Petersburgo, Rusia"
+  },
+  "exp.russia-research-scholar.bullets.0": {
+    "pt": "Representei a delegação de pesquisa da University of Education, Winneba e do UEW Innovation Hub na Trilha 3, “Subsolo Inteligente”.",
+    "es": "Representé a la delegación de investigación de la University of Education, Winneba y del UEW Innovation Hub en el Eje 3, «Subsuelo Inteligente»."
+  },
+  "exp.russia-research-scholar.bullets.1": {
+    "pt": "Desenvolvi um framework de detecção de intrusões CNN-LSTM, otimizado com o Algoritmo de Otimização da Baleia Binário, para sistemas de IoT, SCADA e gêmeos digitais na mineração, reduzindo em 75% as características de rede.",
+    "es": "Desarrollé un framework de detección de intrusiones CNN-LSTM, optimizado con el Algoritmo de Optimización de la Ballena Binario, para sistemas de IoT, SCADA y gemelos digitales en minería, reduciendo un 75 % las características de red."
+  },
+  "exp.russia-research-scholar.bullets.2": {
+    "pt": "Implantei um modelo de borda TensorFlow Lite com 83% de compressão e inferência de 0,76 ms em um Raspberry Pi 4.",
+    "es": "Desplegué un modelo de borde TensorFlow Lite con una compresión del 83 % y una inferencia de 0,76 ms en una Raspberry Pi 4."
+  },
+
+  "exp.devcon8-india.role": {
+    "pt": "Bolsista AOC e voluntário do evento",
+    "es": "Becario AOC y voluntario del evento"
+  },
+  "exp.devcon8-india.location": {
+    "pt": "Mumbai, Índia",
+    "es": "Mumbai, India"
+  },
+  "exp.devcon8-india.bullets.0": {
+    "pt": "Um dos 10 africanos contemplados com a bolsa do African Onchain Collective para o Devcon 8.",
+    "es": "Uno de los 10 africanos que recibieron la beca del African Onchain Collective para Devcon 8."
+  },
+  "exp.devcon8-india.bullets.1": {
+    "pt": "Atuei como voluntário no Devcon 8.",
+    "es": "Fui voluntario en Devcon 8."
+  },
+
+  "exp.credaxis.location": { "pt": "Remoto", "es": "Remoto" },
+  "exp.credaxis.bullets.0": {
+    "pt": "Construí uma plataforma de verificação de credenciais acadêmicas baseada em blockchain, do conceito a um beta no ar em três meses, atendendo mais de 200 usuários.",
+    "es": "Construí una plataforma de verificación de credenciales académicas basada en blockchain, desde el concepto hasta una beta en vivo en tres meses, con más de 200 usuarios."
+  },
+  "exp.credaxis.bullets.1": {
+    "pt": "Projetei o acesso baseado em perfis para universidades, estudantes e verificadores, permitindo a verificação instantânea e à prova de adulteração de históricos acadêmicos.",
+    "es": "Diseñé el acceso basado en roles para universidades, estudiantes y verificadores, lo que permite verificar al instante y sin posibilidad de manipulación los expedientes académicos."
+  },
+
+  "exp.icp-hubs.role": {
+    "pt": "Embaixador de educação para desenvolvedores",
+    "es": "Embajador de educación para desarrolladores"
+  },
+  "exp.icp-hubs.location": {
+    "pt": "Região Central, Gana",
+    "es": "Región Central, Ghana"
+  },
+  "exp.icp-hubs.bullets.0": {
+    "pt": "Conduzi mais de 5 workshops para mais de 600 participantes e liderei bootcamps de contratos inteligentes em Rust e Motoko na UCC e na UEW.",
+    "es": "Facilité más de 5 talleres para más de 600 participantes y lideré bootcamps de contratos inteligentes en Rust y Motoko en UCC y UEW."
+  },
+  "exp.icp-hubs.bullets.1": {
+    "pt": "Mentorei mais de 200 estudantes e desenvolvedores em início de carreira, o que resultou em mais de 40 protótipos implantados.",
+    "es": "Mentoreé a más de 200 estudiantes y desarrolladores en inicio de carrera, lo que dio lugar a más de 40 prototipos desplegados."
+  },
+
+  "exp.ethiopia.location": {
+    "pt": "Adis Abeba, Etiópia",
+    "es": "Adís Abeba, Etiopía"
+  },
+  "exp.ethiopia.bullets.0": {
+    "pt": "Selecionado entre mais de 200 candidatos do mundo todo; liderei o desenvolvimento full-stack de uma plataforma de verificação de créditos de carbono com IA, com mais de 90% de precisão, na Hedera DLT.",
+    "es": "Seleccionado entre más de 200 candidatos de todo el mundo; lideré el desarrollo full-stack de una plataforma de verificación de créditos de carbono con IA, con más de un 90 % de precisión, sobre Hedera DLT."
+  },
+  "exp.ethiopia.bullets.1": {
+    "pt": "Fiquei entre os 5 melhores de mais de 40 projetos da fellowship por combinar verificação multimodal com IA e mecanismos de confiança on-chain.",
+    "es": "Quedé entre los 5 mejores de más de 40 proyectos de la fellowship por combinar la verificación multimodal con IA y mecanismos de confianza on-chain."
+  },
+
+  "exp.trestle-academy.role": {
+    "pt": "Estagiário de aprendizado de máquina",
+    "es": "Pasante de aprendizaje automático"
+  },
+  "exp.trestle-academy.bullets.0": {
+    "pt": "Desenvolvi um modelo de detecção de pneumonia baseado em CNN com TensorFlow e Keras, atingindo 95% de precisão em radiografias de tórax.",
+    "es": "Desarrollé un modelo de detección de neumonía basado en CNN con TensorFlow y Keras, que alcanzó un 95 % de precisión en radiografías de tórax."
+  },
+  "exp.trestle-academy.bullets.1": {
+    "pt": "Melhorei o desempenho com pré-processamento, aumento de dados e ajuste de hiperparâmetros, e implantei o modelo com FastAPI para inferência em tempo real.",
+    "es": "Mejoré el rendimiento con preprocesamiento, aumento de datos y ajuste de hiperparámetros, y desplegué el modelo con FastAPI para inferencia en tiempo real."
+  },
+
+  "exp.amalitech.role": {
+    "pt": "Estagiário de engenharia de nuvem",
+    "es": "Pasante de ingeniería de nube"
+  },
+  "exp.amalitech.bullets.0": {
+    "pt": "Projetei e implantei uma infraestrutura em nuvem escalável na AWS (EC2, RDS, S3) e construí um pipeline de dados que processa 2 TB com análises no Amazon QuickSight.",
+    "es": "Diseñé y desplegué una infraestructura en la nube escalable en AWS (EC2, RDS, S3) y construí un pipeline de datos que procesa 2 TB con analítica en Amazon QuickSight."
+  },
+  "exp.amalitech.bullets.1": {
+    "pt": "Implementei a automação de CI/CD com GitHub Actions e AWS, reduzindo em 75% o tempo de implantação.",
+    "es": "Implementé la automatización de CI/CD con GitHub Actions y AWS, reduciendo un 75 % el tiempo de despliegue."
+  },
+
+  "exp.toase-shs.role": {
+    "pt": "Estagiário de docência",
+    "es": "Pasante de docencia"
+  },
+  "exp.toase-shs.location": { "pt": "Kumasi, Gana", "es": "Kumasi, Ghana" },
+  "exp.toase-shs.bullets.0": {
+    "pt": "Planejei e ministrei aulas de TIC, TIC Eletiva e introdução à programação, alinhadas ao currículo nacional de TIC.",
+    "es": "Planifiqué e impartí clases de TIC, TIC Optativa e introducción a la programación, alineadas con el currículo nacional de TIC."
+  },
+  "exp.toase-shs.bullets.1": {
+    "pt": "Usei estratégias práticas e culturalmente sensíveis para tornar acessíveis aos alunos do ensino médio os conceitos abstratos de programação.",
+    "es": "Usé estrategias prácticas y culturalmente receptivas para que los conceptos abstractos de programación fueran accesibles a los estudiantes de secundaria superior."
+  },
+
+  "exp.kayabalabs.role": { "pt": "Líder técnico", "es": "Líder técnico" },
+  "exp.kayabalabs.year": {
+    "pt": "09/2025 - Atual",
+    "es": "09/2025 - Actualidad"
+  },
+  "exp.kayabalabs.bullets.0": {
+    "pt": "Sou responsável pela entrega de frontend, backend e infraestrutura em mais de 5 projetos de engenharia simultâneos.",
+    "es": "Soy responsable de la entrega de frontend, backend e infraestructura en más de 5 proyectos de ingeniería simultáneos."
+  },
+  "exp.kayabalabs.bullets.1": {
+    "pt": "Construí um sistema de gestão de aprendizagem full-stack (Next.js, Node.js, PostgreSQL) que chegou a mais de 500 alunos ativos em quatro meses após o lançamento.",
+    "es": "Construí un sistema de gestión del aprendizaje full-stack (Next.js, Node.js, PostgreSQL) que llegó a más de 500 estudiantes activos en los cuatro meses posteriores al lanzamiento."
+  },
+  "exp.kayabalabs.bullets.2": {
+    "pt": "Lidero treinamentos técnicos de desenvolvimento web, IA e blockchain para mais de 30 desenvolvedores, com taxa de certificação de 85%.",
+    "es": "Dirijo formaciones técnicas de desarrollo web, IA y blockchain para más de 30 desarrolladores, con una tasa de certificación del 85 %."
+  }
+}
