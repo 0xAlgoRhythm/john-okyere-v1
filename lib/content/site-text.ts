@@ -38,15 +38,15 @@ export const SITE_TEXT_FIELDS = Object.keys(
 
 export const defaultSiteText: Record<TranslatedLocale, SiteText> = {
   pt: {
-    title: "Engenheiro de Software e de IA",
+    title: "Engenheiro de Software e Pesquisador",
     description:
-      "Portfólio de John Okyere, engenheiro de software e de IA que constrói sistemas de inteligência artificial, infraestrutura em nuvem e protocolos Web3. Atua entre Gana e Brasil e está disponível para projetos, consultoria e vagas em tempo integral.",
+      "John Okyere é engenheiro de software e pesquisador de Gana que constrói sistemas seguros de IA, nuvem e blockchain, pesquisa como mantê-los protegidos e ensina outras pessoas a construí-los.",
     location: "Gana e Brasil",
     headline:
-      "Eu construo produtos de IA e on-chain que as pessoas realmente usam.",
+      "Eu construo sistemas seguros de IA e blockchain, e ensino outras pessoas a construí-los.",
     availability: "Aberto a novas vagas e projetos",
     portraitCaption: "Palestrando no ETH Enugu 2025",
-    bio: "Desenho e desenvolvo **sistemas com IA** e **soluções on-chain** que resolvem problemas reais, com foco em desempenho e escalabilidade.",
+    bio: "Sou engenheiro de software e pesquisador, natural de Gana. Construo sistemas de **IA**, **nuvem** e **blockchain**, pesquiso como mantê-los seguros e ensino desenvolvedores a construí-los.",
     services: [
       "Produtos e agentes de IA | Assistentes, copilotos e agentes que transformam linguagem natural em ações reais, de operações na Sui a acesso à IA offline.",
       "Contratos inteligentes e DeFi | Protocolos de empréstimo, poupança e credenciais em Ethereum, Base, Avalanche e Sui, escritos em Solidity e Move.",
@@ -55,15 +55,15 @@ export const defaultSiteText: Record<TranslatedLocale, SiteText> = {
     ].join("\n"),
   },
   es: {
-    title: "Ingeniero de Software e IA",
+    title: "Ingeniero de Software e Investigador",
     description:
-      "Portafolio de John Okyere, ingeniero de software e IA que construye sistemas de inteligencia artificial, infraestructura en la nube y protocolos Web3. Trabaja entre Ghana y Brasil y está disponible para proyectos, consultoría y puestos a tiempo completo.",
+      "John Okyere es un ingeniero de software e investigador de Ghana que construye sistemas seguros de IA, nube y blockchain, investiga cómo mantenerlos protegidos y enseña a otras personas a construirlos.",
     location: "Ghana y Brasil",
     headline:
-      "Construyo productos de IA y on-chain que la gente realmente usa.",
+      "Construyo sistemas seguros de IA y blockchain, y enseño a otras personas a construirlos.",
     availability: "Disponible para nuevos puestos y proyectos",
     portraitCaption: "Dando una charla en ETH Enugu 2025",
-    bio: "Diseño y desarrollo **sistemas con IA** y **soluciones on-chain** que resuelven problemas reales, con foco en el rendimiento y la escalabilidad.",
+    bio: "Soy ingeniero de software e investigador de Ghana. Construyo sistemas de **IA**, **nube** y **blockchain**, investigo cómo mantenerlos seguros y enseño a otros desarrolladores a construirlos.",
     services: [
       "Productos y agentes de IA | Asistentes, copilotos y agentes que convierten el lenguaje natural en acciones reales, desde operar en Sui hasta acceso a IA sin conexión.",
       "Contratos inteligentes y DeFi | Protocolos de préstamos, ahorro y credenciales en Ethereum, Base, Avalanche y Sui, escritos en Solidity y Move.",

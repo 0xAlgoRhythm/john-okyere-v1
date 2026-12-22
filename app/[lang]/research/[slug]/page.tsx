@@ -99,7 +99,10 @@ export default async function ResearchDetailPage({
       />
 
       <header className="mt-10 max-w-3xl">
-        <EnglishOnlyNote className="mb-6" shownIn={paper.lang} />
+        <EnglishOnlyNote
+          className="mb-6"
+          shownIn={paper.bodyLang ?? paper.lang}
+        />
         <p className="text-sm text-muted-foreground">
           <time dateTime={paper.date}>{formatDate(locale, paper.date)}</time> ·{" "}
           {fill(t.writing.readTime, { minutes })}
@@ -189,7 +192,7 @@ export default async function ResearchDetailPage({
 
       <div
         className="prose prose-zinc dark:prose-invert mt-12 max-w-3xl"
-        lang={paper.lang}
+        lang={paper.bodyLang ?? paper.lang}
       >
         <MDX source={paper.body} />
       </div>

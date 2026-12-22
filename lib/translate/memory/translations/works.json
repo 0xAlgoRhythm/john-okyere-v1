@@ -1,0 +1,250 @@
+{
+  "works.credaxis.description": {
+    "pt": "Uma plataforma descentralizada e altamente segura de gestão de históricos acadêmicos, construída na Base Sepolia.",
+    "es": "Una plataforma descentralizada y altamente segura de gestión de expedientes académicos, construida sobre Base Sepolia."
+  },
+  "works.credaxis.role": {
+    "pt": "Engenheiro fundador",
+    "es": "Ingeniero fundador"
+  },
+  "works.credaxis.timeline": {
+    "pt": "jan. de 2025 - Atual",
+    "es": "ene. de 2025 - Actualidad"
+  },
+  "works.credaxis.award": {
+    "pt": "Melhor caso de uso público - EthEnugu 2025",
+    "es": "Mejor caso de uso público - EthEnugu 2025"
+  },
+  "works.credaxis.overview": {
+    "pt": "Construí a CredAxis como engenheiro fundador: um marketplace descentralizado de verificação de históricos e credenciais que conecta estudantes, instituições e empregadores. As instituições emitem credenciais à prova de adulteração on-chain por meio de Upgradeable Beacons, os estudantes são donos dos seus registros e controlam o acesso a eles por meio de carteiras embutidas vinculadas automaticamente, e os empregadores os verificam na hora.",
+    "es": "Construí CredAxis como ingeniero fundador: un marketplace descentralizado de verificación de expedientes y credenciales que conecta a estudiantes, instituciones y empleadores. Las instituciones emiten credenciales a prueba de manipulaciones on-chain mediante Upgradeable Beacons, los estudiantes son dueños de sus registros y controlan el acceso a ellos mediante billeteras integradas que se vinculan automáticamente, y los empleadores los verifican al instante."
+  },
+  "works.credaxis.problem": {
+    "pt": "A verificação de credenciais acadêmicas é lenta, manual e sujeita a fraudes. As instituições dependem de sistemas ultrapassados, os estudantes não têm controle sobre os próprios registros e os empregadores perdem tempo correndo atrás de confirmações nas secretarias.",
+    "es": "La verificación de credenciales académicas es lenta, manual y propensa al fraude. Las instituciones dependen de sistemas obsoletos, los estudiantes no tienen control sobre sus registros y los empleadores pierden tiempo persiguiendo confirmaciones en las secretarías."
+  },
+  "works.credaxis.whatIBuilt": {
+    "pt": "Projetei e construí o produto completo, de ponta a ponta. Criei um registro de credenciais on-chain com Upgradeable Beacons na Base Sepolia, para uma enorme economia de gas; uma API de backend em Hono/Drizzle com fluxos de e-mail automatizados; um frontend em Next.js com estética Dark Fintech; e um servidor MCP embutido para interações com agentes de IA. Desenvolvi uma Arquitetura de Estado Híbrida com Códigos de Convite por Turma, pré-visualizações robustas de históricos em PDF e um mapeamento rigoroso de 1 para 1 entre carteira e secretaria da instituição.",
+    "es": "Diseñé y construí el producto completo, de principio a fin. Creé un registro de credenciales on-chain con Upgradeable Beacons en Base Sepolia, para un enorme ahorro de gas; una API de backend en Hono/Drizzle con flujos de correo automatizados; un frontend en Next.js con estética Dark Fintech; y un servidor MCP integrado para interacciones con agentes de IA. Desarrollé una Arquitectura de Estado Híbrida con Códigos de Invitación por Cohorte, vistas previas robustas de expedientes en PDF y una asignación estricta de 1 a 1 entre billetera y registrador de la institución."
+  },
+  "works.credaxis.challenges": {
+    "pt": "Projetar um sistema multi-inquilino para universidades otimizando os custos de gas, o que levou ao uso do padrão Upgradeable Beacon (82% de economia de gas). Oferecer uma experiência fluida para quem não é do mundo cripto, com carteiras embutidas do Privy que se vinculam automaticamente após a autenticação por e-mail, sem etapas manuais, e dispensar o login obrigatório com carteira para as secretarias por meio de aprovações com OTP por e-mail com prazo limitado. Reduzir os travamentos severos da thread principal do navegador (latência de INP) durante cálculos de arrays em grande volume e inicializações de hooks de blockchain, com divisão assíncrona do trabalho e paginação de listas no frontend.",
+    "es": "Diseñar un sistema multiinquilino para universidades optimizando los costos de gas, lo que llevó a usar el patrón Upgradeable Beacon (82 % de ahorro de gas). Ofrecer una experiencia fluida a quienes no vienen del mundo cripto, con billeteras integradas de Privy que se vinculan automáticamente tras la autenticación por correo, sin pasos manuales, y evitar el inicio de sesión obligatorio con billetera para los registradores mediante aprobaciones con OTP por correo de duración limitada. Mitigar los bloqueos severos del hilo principal del navegador (latencia de INP) durante cálculos de arreglos de gran volumen e inicializaciones de hooks de blockchain, con división asíncrona del trabajo y paginación de listas en el frontend."
+  },
+  "works.credaxis.outcome": {
+    "pt": "Entregue do conceito a uma versão de produção totalmente funcional e no ar. Contratos inteligentes implantados com segurança na Base Sepolia, API de backend e serviços de indexação MCP funcionando sem falhas, e o aplicativo web no ar com uma experiência fluida de carteira embutida. A plataforma é altamente otimizada, gerencia com eficiência hooks complexos do Wagmi em segundo plano e garante resposta instantânea na interface.",
+    "es": "Entregado desde el concepto hasta una versión de producción totalmente funcional y en línea. Contratos inteligentes desplegados de forma segura en Base Sepolia, API de backend y servicios de indexación MCP funcionando sin fallos, y la aplicación web en línea con una experiencia fluida de billetera integrada. La plataforma está muy optimizada, gestiona con eficacia hooks complejos de Wagmi en segundo plano y garantiza una respuesta instantánea de la interfaz."
+  },
+
+  "works.emotisync.description": {
+    "pt": "Companheiro pessoal de voz com IA para o bem-estar emocional.",
+    "es": "Compañero personal de voz con IA para el bienestar emocional."
+  },
+  "works.emotisync.timeline": {
+    "pt": "3 meses, outubro de 2024 - novembro de 2025",
+    "es": "3 meses, octubre de 2024 - noviembre de 2025"
+  },
+  "works.emotisync.overview": {
+    "pt": "Dispense a escrita, basta conversar naturalmente. Seu companheiro de IA transforma suas conversas de voz do dia a dia em insights e recomendações personalizados, ajudando você a encontrar clareza e crescimento em minutos. IA de voz empática: expresse-se em conversas de voz naturais com uma IA que escuta e responde com empatia. Recomendações para melhorar o humor: receba recomendações personalizadas e práticas que realmente funcionam para você. Gere automaticamente resumos de diário que acompanham seu progresso de reflexão, sem precisar escrever nada. Receba insights personalizados para o seu humor único. Personalize seu avatar de IA: ajuste o avatar de IA à sua personalidade.",
+    "es": "Olvídate de escribir, solo habla con naturalidad. Tu compañero de IA convierte tus conversaciones de voz diarias en percepciones y recomendaciones personalizadas, y te ayuda a encontrar claridad y crecimiento en minutos. IA de voz empática: exprésate en conversaciones de voz naturales con una IA que escucha y responde con empatía. Recomendaciones para mejorar el ánimo: recibe recomendaciones personalizadas y accionables que de verdad funcionan para ti. Genera automáticamente resúmenes de diario que siguen tu progreso de reflexión, sin tener que escribir nada. Recibe percepciones personalizadas según tu estado de ánimo. Personaliza tu avatar de IA: adáptalo a tu personalidad."
+  },
+  "works.emotisync.problem": {
+    "pt": "A maioria dos aplicativos de bem-estar mental é passiva: registra o humor, mas não interage de verdade com você. Quem enfrenta dificuldades emocionais precisa de algo que escute e responda em tempo real.",
+    "es": "La mayoría de las aplicaciones de bienestar mental son pasivas: registran el estado de ánimo, pero no interactúan realmente contigo. Quienes pasan por dificultades emocionales necesitan algo que escuche y responda en tiempo real."
+  },
+  "works.emotisync.whatIBuilt": {
+    "pt": "Construí e lancei um companheiro de voz com IA completo, em produção: conversas de voz empáticas em tempo real com a Hume AI, resumos de diário automáticos pela API da OpenAI, insights de humor, autenticação, pagamentos pelo Stripe e limitação de taxa. Único engenheiro de um produto no ar, com usuários reais.",
+    "es": "Construí y lancé un compañero de voz con IA completo, en producción: conversaciones de voz empáticas en tiempo real con Hume AI, resúmenes de diario automáticos mediante la API de OpenAI, percepciones del estado de ánimo, autenticación, pagos con Stripe y limitación de tasa. Único ingeniero de un producto en vivo con usuarios reales."
+  },
+  "works.emotisync.challenges": {
+    "pt": "Operar IA de voz em tempo real com confiabilidade em produção foi tecnicamente exigente: latência, interrupções e detecção do tom emocional precisaram de ajustes cuidadosos. Criar um produto que parecesse realmente atencioso, e não robótico, exigiu muitas iterações no fluxo da conversa.",
+    "es": "Operar IA de voz en tiempo real de forma fiable en producción fue técnicamente exigente: la latencia, las interrupciones y la detección del tono emocional requirieron un ajuste cuidadoso. Crear un producto que se sintiera realmente atento, y no robótico, exigió iterar mucho sobre el flujo de la conversación."
+  },
+  "works.emotisync.outcome": {
+    "pt": "Publicado em produção em emotisync.xyz. Conquistou os primeiros usuários durante a fase de testes. Arquitetura completa de produção, com IA de voz, pagamentos, autenticação e banco de dados, construída e mantida sozinho.",
+    "es": "Publicado en producción en emotisync.xyz. Consiguió sus primeros usuarios durante la fase de pruebas. Arquitectura de producción completa, con IA de voz, pagos, autenticación y base de datos, construida y mantenida en solitario."
+  },
+
+  "works.sui-copilot.description": {
+    "pt": "Copiloto de negociação por intenção com IA na Sui: negocie com linguagem natural e execute com precisão, de forma privada e segura, na DeepBook.",
+    "es": "Copiloto de trading por intención con IA en Sui: opera con lenguaje natural y ejecuta con precisión, de forma privada y segura, en DeepBook."
+  },
+  "works.sui-copilot.role": {
+    "pt": "Cofundador e engenheiro",
+    "es": "Cofundador e ingeniero"
+  },
+  "works.sui-copilot.timeline": {
+    "pt": "2025 - Hackathon da ETHGlobal",
+    "es": "2025 - Hackathon de ETHGlobal"
+  },
+  "works.sui-copilot.award": {
+    "pt": "Hackathon da ETHGlobal, trilha de IA + Sui",
+    "es": "Hackathon de ETHGlobal, categoría de IA + Sui"
+  },
+  "works.sui-copilot.overview": {
+    "pt": "O SuiCopilot repensa a negociação de criptoativos ao permitir que os usuários expressem seus objetivos em inglês simples. O copiloto de IA interpreta a intenção, aplica restrições de segurança, executa na DeepBook e gera comprovantes de execução verificáveis, mantendo cada estratégia privada por padrão com a criptografia Seal e o armazenamento descentralizado Walrus.",
+    "es": "SuiCopilot reinventa el trading de criptoactivos al permitir que los usuarios expresen sus objetivos en inglés sencillo. El copiloto de IA interpreta la intención, aplica restricciones de seguridad, ejecuta en DeepBook y genera comprobantes de ejecución verificables, manteniendo cada estrategia privada por defecto con el cifrado Seal y el almacenamiento descentralizado Walrus."
+  },
+  "works.sui-copilot.problem": {
+    "pt": "A maioria das ferramentas de negociação por intenção otimiza só a conveniência: “digite o que quer e confie em nós”. Negociar de verdade exige privacidade (sua estratégia não deve ser pública), segurança (operações ruins devem ser rejeitadas, não executadas) e verificabilidade (a execução deve ser comprovável, não presumida).",
+    "es": "La mayoría de las herramientas de trading por intención optimizan solo la comodidad: «escribe lo que quieres y confía en nosotros». Operar de verdad exige privacidad (tu estrategia no debe ser pública), seguridad (las malas operaciones deben rechazarse, no ejecutarse) y verificabilidad (la ejecución debe ser demostrable, no supuesta)."
+  },
+  "works.sui-copilot.whatIBuilt": {
+    "pt": "Construí o copiloto de negociação com IA full-stack: interpretador de intenções em linguagem natural, integração com a DeepBook para leitura do livro de ordens ao vivo e execuções simuladas, motor de aplicação de restrições (derrapagem máxima, limites de liquidez, execução com prazo), armazenamento criptografado de preferências com Seal + Walrus e comprovantes verificáveis de melhor execução com resumos das transações on-chain.",
+    "es": "Construí el copiloto de trading con IA full-stack: intérprete de intenciones en lenguaje natural, integración con DeepBook para leer el libro de órdenes en vivo y simular ejecuciones, motor de aplicación de restricciones (deslizamiento máximo, umbrales de liquidez, ejecución con plazo), almacenamiento cifrado de preferencias con Seal + Walrus y comprobantes verificables de mejor ejecución con resúmenes de las transacciones on-chain."
+  },
+  "works.sui-copilot.challenges": {
+    "pt": "Projetar um interpretador de intenções com IA determinístico, que gera saídas estruturadas presas a um esquema (sem ambiguidade), aplicando restrições de segurança rígidas antes de qualquer transação ser enviada à blockchain. Equilibrar privacidade (nenhum dado sensível on-chain) com verificabilidade (comprovantes de execução demonstráveis) foi o principal desafio de arquitetura.",
+    "es": "Diseñar un intérprete de intenciones con IA determinista, que produce una salida estructurada ceñida a un esquema (sin ambigüedad), aplicando restricciones de seguridad estrictas antes de enviar cualquier transacción a la cadena. Equilibrar la privacidad (ningún dato sensible on-chain) con la verificabilidad (comprobantes de ejecución demostrables) fue el principal desafío de arquitectura."
+  },
+  "works.sui-copilot.outcome": {
+    "pt": "Entregue do conceito a uma testnet no ar durante o Hackathon da ETHGlobal. Trocas reais na testnet da DeepBook funcionando, armazenamento criptografado de preferências ativo, aplicação de restrições em funcionamento e comprovantes de execução verificáveis gerados on-chain.",
+    "es": "Entregado desde el concepto hasta una testnet en vivo durante el Hackathon de ETHGlobal. Intercambios reales en la testnet de DeepBook funcionando, almacenamiento cifrado de preferencias activo, aplicación de restricciones en marcha y comprobantes de ejecución verificables generados on-chain."
+  },
+
+  "works.believr.description": {
+    "pt": "Plataforma social descentralizada de coinvestimento para criadores.",
+    "es": "Plataforma social descentralizada de coinversión para creadores."
+  },
+  "works.believr.role": {
+    "pt": "Engenheiro full-stack",
+    "es": "Ingeniero full-stack"
+  },
+  "works.believr.timeline": {
+    "pt": "3 semanas, 5 a 25 de maio de 2025",
+    "es": "3 semanas, del 5 al 25 de mayo de 2025"
+  },
+  "works.believr.award": {
+    "pt": "MENÇÃO HONROSA nº 2 no Lens Spring Hackathon 🏆",
+    "es": "MENCIÓN HONORÍFICA n.º 2 en el Lens Spring Hackathon 🏆"
+  },
+  "works.believr.overview": {
+    "pt": "Uma plataforma social descentralizada em que os primeiros apoiadores coinvestem nos criadores em quem acreditam e compartilham da sua ascensão. Com tecnologia do Lens Protocol, ela permite que criadores lancem campanhas tokenizadas para conseguir apoio, enquanto os apoiadores ganham recompensas, acesso e uma participação na jornada. Para criadores: levante recursos iniciais diretamente com quem acredita em você e construa uma comunidade fiel e engajada, não apenas seguidores, dividindo o sucesso com quem apoiou você desde o primeiro dia. Para fãs: apoie os criadores em quem você acredita e compartilhe da ascensão deles, com acesso exclusivo, recompensas e propriedade de verdade. Seja mais do que um seguidor: faça parte da história.",
+    "es": "Una plataforma social descentralizada en la que los primeros seguidores coinvierten en los creadores en quienes creen y comparten su ascenso. Con tecnología de Lens Protocol, permite a los creadores lanzar campañas tokenizadas para conseguir apoyo, mientras que los seguidores obtienen recompensas, acceso y una participación en su trayectoria. Para creadores: reúne fondos iniciales directamente de quienes creen en ti y construye una comunidad leal y comprometida, no solo seguidores, compartiendo el éxito con quienes te apoyaron desde el primer día. Para fans: apoya a los creadores en quienes crees y comparte su ascenso, con acceso exclusivo, recompensas y propiedad real. Sé más que un seguidor: forma parte de la historia."
+  },
+  "works.believr.problem": {
+    "pt": "Os criadores têm dificuldade para financiar seu trabalho sem abrir mão da propriedade, e os fãs não têm como compartilhar do sucesso dos criadores em quem acreditam desde cedo.",
+    "es": "A los creadores les cuesta financiar su trabajo sin renunciar a la propiedad, y los fans no tienen forma de compartir el éxito de los creadores en quienes creen desde el principio."
+  },
+  "works.believr.whatIBuilt": {
+    "pt": "Construí uma plataforma descentralizada de coinvestimento no Lens Protocol, em que os fãs apoiam criadores por meio de campanhas tokenizadas, ganham recompensas e acessam comunidades restritas. Cuidei de todo o desenvolvimento full-stack: frontend, integração com contratos inteligentes e identidade on-chain pelo Lens.",
+    "es": "Construí una plataforma descentralizada de coinversión en Lens Protocol, donde los fans apoyan a los creadores mediante campañas tokenizadas, obtienen recompensas y acceden a comunidades restringidas. Me encargué de todo el desarrollo full-stack: frontend, integración con contratos inteligentes e identidad on-chain mediante Lens."
+  },
+  "works.believr.challenges": {
+    "pt": "Construir sobre o Lens Protocol exigiu um entendimento profundo de grafos sociais descentralizados. Projetar a mecânica das campanhas de token para parecer simples a quem não é do mundo cripto, sem deixar de ser totalmente on-chain, foi o principal desafio de experiência do usuário.",
+    "es": "Construir sobre Lens Protocol exigió un conocimiento profundo de los grafos sociales descentralizados. Diseñar la mecánica de las campañas de tokens para que resultara sencilla a quienes no vienen del mundo cripto, sin dejar de ser totalmente on-chain, fue el principal desafío de experiencia de usuario."
+  },
+  "works.believr.outcome": {
+    "pt": "Entregue do conceito a um beta no ar em 10 meses, como único engenheiro.",
+    "es": "Entregado desde el concepto hasta una beta en vivo en 10 meses, como único ingeniero."
+  },
+
+  "works.orbital-protocol.description": {
+    "pt": "Empréstimos DeFi e flash loans entre blockchains, conectando Avalanche e Sui por meio de Wormhole e Supra Oracles.",
+    "es": "Préstamos DeFi y flash loans entre cadenas, que conectan Avalanche y Sui mediante Wormhole y Supra Oracles."
+  },
+  "works.orbital-protocol.role": {
+    "pt": "Cofundador e engenheiro líder de DeFi",
+    "es": "Cofundador e ingeniero líder de DeFi"
+  },
+  "works.orbital-protocol.timeline": {
+    "pt": "2025 - Hackathon ETH Enugu",
+    "es": "2025 - Hackathon ETH Enugu"
+  },
+  "works.orbital-protocol.award": {
+    "pt": "Hackathon ETH Enugu 2025: Melhor protocolo DeFi e trilha da Wormhole",
+    "es": "Hackathon ETH Enugu 2025: Mejor protocolo DeFi y categoría de Wormhole"
+  },
+  "works.orbital-protocol.overview": {
+    "pt": "O Orbital Protocol é um protocolo descentralizado de empréstimos entre blockchains que permite empréstimos com garantia e flash loans sem garantia entre as redes Avalanche e Sui, de forma fluida. Ao usar a sincronização de estado da Wormhole e as Supra Oracles para feeds de preço entre blockchains em tempo real, ele permite que os usuários alavanquem seus ativos nativamente em redes de alto throughput.",
+    "es": "Orbital Protocol es un protocolo descentralizado de préstamos entre cadenas que permite préstamos con garantía y flash loans sin garantía entre las redes Avalanche y Sui, de forma fluida. Al usar la sincronización de estado de Wormhole y Supra Oracles para obtener precios entre cadenas al instante, permite a los usuarios apalancar sus activos de forma nativa en redes de alto rendimiento."
+  },
+  "works.orbital-protocol.problem": {
+    "pt": "Os protocolos tradicionais de empréstimo entre blockchains sofrem com alta latência, extrema ineficiência de capital e alta derrapagem por causa de pools de liquidez desconectados. Fazer a ponte de ativos manualmente traz sérios riscos de segurança e taxas de gas elevadas.",
+    "es": "Los protocolos tradicionales de préstamos entre cadenas sufren alta latencia, extrema ineficiencia de capital y alto deslizamiento por la fragmentación de los pools de liquidez. Puentear activos manualmente implica graves riesgos de seguridad y altas comisiones de gas."
+  },
+  "works.orbital-protocol.whatIBuilt": {
+    "pt": "Projetei e construí os contratos inteligentes (Solidity para a EVM da Avalanche e Move para a Sui), integrei a Wormhole para troca de mensagens e sincronização de estado entre blockchains, integrei as Supra Oracles para preços de ativos em tempo real e desenhei uma interface React responsiva, com tema cyberpunk, para uma interação entre blockchains sem atrito.",
+    "es": "Diseñé y construí los contratos inteligentes (Solidity para la EVM de Avalanche y Move para Sui), integré Wormhole para el paso de mensajes y la sincronización de estado entre cadenas, integré Supra Oracles para precios de activos en tiempo real y diseñé una interfaz React responsiva, con temática cyberpunk, para una interacción entre cadenas sin fricción."
+  },
+  "works.orbital-protocol.challenges": {
+    "pt": "Garantir a sincronização atômica dos estados dos empréstimos entre as redes Avalanche e Sui sem introduzir condições de corrida. Superar as diferenças de execução entre as máquinas virtuais de Move e Solidity, lidando com os atrasos das mensagens entre blockchains durante o repasse da Wormhole.",
+    "es": "Garantizar la sincronización atómica de los estados de los préstamos entre las redes Avalanche y Sui sin introducir condiciones de carrera. Superar las diferencias de ejecución entre las máquinas virtuales de Move y Solidity, gestionando los retrasos de los mensajes entre cadenas durante el relevo de Wormhole."
+  },
+  "works.orbital-protocol.outcome": {
+    "pt": "Entreguei a demo funcional do protocolo, ligando a Avalanche Fuji e a Sui Testnet, com flash loans sem garantia entre blockchains instantâneos e sincronização de estado segura em menos de 15 segundos.",
+    "es": "Entregué la demo funcional del protocolo, que une Avalanche Fuji y Sui Testnet, con flash loans sin garantía entre cadenas instantáneos y sincronización de estado segura en menos de 15 segundos."
+  },
+
+  "works.proof9.description": {
+    "pt": "Plataforma on-chain de direitos sonoros para criadores de música.",
+    "es": "Plataforma on-chain de derechos sonoros para creadores de música."
+  },
+  "works.proof9.timeline": {
+    "pt": "1 mês, 3 de junho a 1º de julho de 2025",
+    "es": "1 mes, del 3 de junio al 1 de julio de 2025"
+  },
+  "works.proof9.award": {
+    "pt": "Recompensa do Tomo SDK 🏆",
+    "es": "Recompensa del Tomo SDK 🏆"
+  },
+  "works.proof9.overview": {
+    "pt": "O Proof9 é uma plataforma de direitos sonoros em que criadores de música protegem, licenciam e monetizam sua propriedade intelectual sonora por meio de propriedade on-chain, verificação de originalidade com IA e conexão social real com seus fãs e seu público, com tecnologia da Story Protocol, da Yakoa e da Tomo.",
+    "es": "Proof9 es una plataforma de derechos sonoros en la que los creadores de música protegen, licencian y monetizan su propiedad intelectual sonora mediante propiedad on-chain, verificación de originalidad con IA y una conexión social real con sus fans y su audiencia, con tecnología de Story Protocol, Yakoa y Tomo."
+  },
+  "works.proof9.problem": {
+    "pt": "Os criadores de música não têm uma forma confiável de provar a autoria do seu som, impedir o uso não autorizado ou ganhar automaticamente com licenciamentos: o sistema de direitos musicais está quebrado e é opaco.",
+    "es": "Los creadores de música no tienen una forma fiable de demostrar la autoría de su sonido, impedir el uso no autorizado ni ganar automáticamente con las licencias: el sistema de derechos musicales está roto y es opaco."
+  },
+  "works.proof9.whatIBuilt": {
+    "pt": "Construí uma plataforma on-chain de direitos sonoros com a Story Protocol para registro de propriedade intelectual, licenciamento e distribuição automática de royalties. Integrei a IA da Yakoa para verificar a originalidade, criei um backend completo com Bun e Hono e usei o IPFS para armazenamento descentralizado. Meu projeto solo tecnicamente mais complexo até hoje.",
+    "es": "Construí una plataforma on-chain de derechos sonoros con Story Protocol para el registro de propiedad intelectual, las licencias y la distribución automática de regalías. Integré la IA de Yakoa para verificar la originalidad, creé un backend completo con Bun y Hono y usé IPFS para el almacenamiento descentralizado. Mi proyecto en solitario técnicamente más complejo hasta la fecha."
+  },
+  "works.proof9.challenges": {
+    "pt": "A Story Protocol estava em fase inicial e tinha pouca documentação: integrar o registro de propriedade intelectual, os termos de licenciamento e a divisão de royalties exigiu uma pesquisa profunda do protocolo. Fazer o fluxo de propriedade on-chain parecer intuitivo para criadores de música que não são nativos do cripto foi o principal desafio de produto.",
+    "es": "Story Protocol estaba en una fase temprana y tenía poca documentación: integrar el registro de propiedad intelectual, los términos de licencia y el reparto de regalías exigió investigar a fondo el protocolo. Lograr que el flujo de propiedad on-chain resultara intuitivo para creadores de música que no son nativos del mundo cripto fue el principal desafío de producto."
+  },
+  "works.proof9.outcome": {
+    "pt": "Demonstrei o ciclo de vida completo da propriedade intelectual (registrar, licenciar e ganhar) on-chain. Meu projeto solo tecnicamente mais complexo até hoje.",
+    "es": "Demostré el ciclo de vida completo de la propiedad intelectual (registrar, licenciar y ganar) on-chain. Mi proyecto en solitario técnicamente más complejo hasta la fecha."
+  },
+
+  "works.reshape.description": {
+    "pt": "Uma plataforma de NFTs com IA generativa em que artistas, colecionadores e criadores de vibes podem gerar, cunhar e curar arte em galerias únicas",
+    "es": "Una plataforma de NFT con IA generativa donde artistas, coleccionistas y creadores de vibes pueden generar, acuñar y curar arte en galerías únicas"
+  },
+  "works.reshape.overview": {
+    "pt": "A Reshape é uma plataforma de NFTs com IA em que artistas, colecionadores e criadores de vibes podem gerar, cunhar e curar arte em galerias únicas com a ajuda de um Agente Curador. Ao combinar IA generativa com NFTs na Shape L2, ela abre novas possibilidades criativas e dá aos colecionadores propriedade verificável de vibes únicas. A Reshape devolve o poder aos criadores e colecionadores. Com a IA como coautora e a Shape como base, qualquer pessoa pode transformar vibes em arte, curá-las com capricho e compartilhá-las com os outros.",
+    "es": "Reshape es una plataforma de NFT con IA en la que artistas, coleccionistas y creadores de vibes pueden generar, acuñar y curar arte en galerías únicas con la ayuda de un Agente Curador. Al combinar IA generativa con NFT en Shape L2, abre nuevas posibilidades creativas y da a los coleccionistas una propiedad verificable de vibes únicas. Reshape devuelve el poder a creadores y coleccionistas. Con la IA como cocreadora y Shape como base, cualquiera puede transformar vibes en arte, curarlas con esmero y compartirlas con los demás."
+  },
+
+  "works.dropsynq.description": {
+    "pt": "Uma plataforma musical SocialFi em que artistas e fãs podem lançar e negociar músicas tokenizadas.",
+    "es": "Una plataforma musical SocialFi donde artistas y fans pueden lanzar y comerciar canciones tokenizadas."
+  },
+  "works.dropsynq.role": {
+    "pt": "Engenheiro de produto",
+    "es": "Ingeniero de producto"
+  },
+  "works.dropsynq.timeline": {
+    "pt": "1 mês, 15 de junho a 20 de julho de 2025",
+    "es": "1 mes, del 15 de junio al 20 de julio de 2025"
+  },
+  "works.dropsynq.award": {
+    "pt": "Fundo de prêmios do Zora Coinathon 2025 🏆",
+    "es": "Bolsa de premios del Zora Coinathon 2025 🏆"
+  },
+  "works.dropsynq.overview": {
+    "pt": "Uma plataforma musical SocialFi em que artistas lançam músicas tokenizadas como moedas negociáveis e ganham diretamente dos fãs. Ela permite que os fãs descubram, negociem e apoiem talentos em ascensão e participem da valorização, criando uma nova forma de se conectar e crescer pela música. Construída na Zora. Os artistas têm dificuldade para monetizar diretamente: as plataformas de streaming tradicionais ficam com grandes fatias e oferecem pouco controle ou propriedade. Os fãs não têm como investir na música que amam, ser donos dela ou compartilhar do sucesso dos artistas; são apenas ouvintes passivos. O DropSynq permite que artistas cunhem suas músicas como moedas musicais tokenizadas na Zora, liberando a monetização direta com os fãs. Os fãs podem descobrir, comprar, negociar e colecionar músicas como ativos, criando uma nova economia musical em que artistas e fãs saem ganhando.",
+    "es": "Una plataforma musical SocialFi en la que los artistas lanzan canciones tokenizadas como monedas negociables y ganan directamente de sus fans. Permite que los fans descubran, comercien y apoyen a talentos emergentes y participen en la revalorización, creando una nueva forma de conectar y crecer a través de la música. Construida sobre Zora. A los artistas les cuesta monetizar directamente: las plataformas de streaming tradicionales se quedan con grandes comisiones y ofrecen poco control o propiedad. Los fans no tienen forma de invertir en la música que aman, poseerla ni compartir el éxito de los artistas; son solo oyentes pasivos. DropSynq permite a los artistas acuñar sus canciones como monedas musicales tokenizadas en Zora, lo que habilita la monetización directa con los fans. Los fans pueden descubrir, comprar, comerciar y coleccionar canciones como activos, creando una nueva economía musical en la que ganan tanto artistas como fans."
+  },
+
+  "works.safenest.description": {
+    "pt": "Uma plataforma descentralizada de poupança inteligente para pais guardarem stablecoins para os filhos em economias de alta inflação.",
+    "es": "Una plataforma descentralizada de ahorro inteligente para que los padres ahorren stablecoins para sus hijos en economías de alta inflación."
+  },
+  "works.zeroai.description": {
+    "pt": "Uma solução descentralizada que oferece acesso offline a agentes de IA, dando poder a usuários em áreas remotas e com pouco acesso a serviços.",
+    "es": "Una solución descentralizada que ofrece acceso sin conexión a agentes de IA y empodera a usuarios en zonas remotas y desatendidas."
+  }
+}

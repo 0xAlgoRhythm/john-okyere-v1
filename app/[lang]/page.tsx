@@ -25,7 +25,7 @@ import {
 import { parseServices } from "@/lib/content/services";
 import { getI18n, getLocale } from "@/lib/i18n/server";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { TRAVEL_PLACES } from "@/lib/travel/places";
+import { localizedPlaces } from "@/lib/travel/places.i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -88,7 +88,7 @@ export default async function Home(): Promise<React.JSX.Element> {
           </SectionTitle>
           <div className="col-span-12 mt-4">
             <TravelGlobe
-              places={TRAVEL_PLACES}
+              places={localizedPlaces(locale)}
               labels={{
                 hint: t.travel.hint,
                 places: t.travel.places,

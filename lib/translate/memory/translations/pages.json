@@ -1,0 +1,118 @@
+{
+  "writing.amalitech.title": {
+    "pt": "Como entrei no AmaliTech NSS: do zero à carta de aceitação",
+    "es": "Cómo entré en AmaliTech NSS: de cero preparación a la carta de aceptación"
+  },
+  "writing.amalitech.summary": {
+    "pt": "A história completa de como me candidatei, criei uma API de backend do zero, sobrevivi a uma defesa de código no nível das grandes empresas de tecnologia e fui aceito na trilha de Engenharia de Sistemas.",
+    "es": "La historia completa de cómo me postulé, construí una API de backend desde cero, superé una defensa de código de nivel FAANG y fui aceptado en la ruta de Ingeniería de Sistemas."
+  },
+  "writing.enhancing-cloud-using-zkp.title": {
+    "pt": "Melhorando a privacidade de dados na nuvem com provas de conhecimento zero: um framework escalável para verificação segura",
+    "es": "Mejorando la privacidad de los datos en la nube con pruebas de conocimiento cero: un framework escalable para una verificación segura"
+  },
+  "writing.enhancing-cloud-using-zkp.summary": {
+    "pt": "As violações na nuvem já custam em média US$ 4,44 milhões por incidente às organizações, mas o modelo de segurança dominante ainda exige compartilhar dados para provar que são legítimos. Este artigo propõe um framework de verificação baseado em provas ZK que inverte essa premissa e mostra que isso pode ser feito sem quebrar a sua infraestrutura.",
+    "es": "Las brechas en la nube ya cuestan a las organizaciones una media de 4,44 millones de dólares por incidente, y aun así el modelo de seguridad dominante sigue exigiendo compartir datos para demostrar que son legítimos. Este artículo propone un framework de verificación basado en pruebas ZK que invierte esa premisa y muestra que se puede lograr sin romper la infraestructura."
+  },
+  "writing.the-great-web3-shakeout-q1-2026.title": {
+    "pt": "A grande peneira do Web3: o que o primeiro trimestre de 2026 realmente nos diz",
+    "es": "La gran depuración de Web3: lo que realmente nos dice el primer trimestre de 2026"
+  },
+  "writing.the-great-web3-shakeout-q1-2026.summary": {
+    "pt": "Mais de 20 projetos cripto legítimos e com financiamento fecharam no primeiro trimestre de 2026. Isso não é uma quebra. É uma correção que já vinha demorando, e o que ela sinaliza sobre a confiança dos investidores, o comportamento do capital e o futuro global do Web3 é mais importante do que a contagem de baixas.",
+    "es": "Más de 20 proyectos cripto legítimos y con financiación cerraron en el primer trimestre de 2026. No es un colapso. Es una corrección que se hacía esperar, y lo que señala sobre la confianza de los inversores, el comportamiento del capital y el futuro global de Web3 es más importante que el número de bajas."
+  },
+  "writing.hello-world.title": {
+    "pt": "Onde a curiosidade encontra a criação",
+    "es": "Donde la curiosidad se encuentra con la creación"
+  },
+  "writing.hello-world.summary": {
+    "pt": "Ideias, sistemas, experimentos e reflexões na interseção entre IA, Web3, design e artesanato digital.",
+    "es": "Ideas, sistemas, experimentos y reflexiones en la intersección de la IA, Web3, el diseño y la artesanía digital."
+  },
+  "research.zkp-idfs.title": {
+    "pt": "ZKP-IDFS: um framework de identidade digital baseado em provas de conhecimento zero para a inclusão financeira na África Subsaariana",
+    "es": "ZKP-IDFS: un framework de identidad digital basado en pruebas de conocimiento cero para la inclusión financiera en el África Subsahariana"
+  },
+  "research.zkp-idfs.summary": {
+    "pt": "Uma solução de identidade digital que preserva a privacidade, criada para enfrentar a exclusão financeira na África Subsaariana. Usa zk-SNARKs Groth16 e compromissos vetoriais de Pedersen, operando por um canal de retransmissão USSD/SMS de baixa largura de banda, acessível em celulares básicos e sem geração local de provas.",
+    "es": "Una solución de identidad digital que preserva la privacidad, diseñada para abordar la exclusión financiera en el África Subsahariana. Utiliza zk-SNARKs Groth16 y compromisos vectoriales de Pedersen, y opera a través de un canal de retransmisión USSD/SMS de bajo ancho de banda, accesible en teléfonos básicos y sin generación local de pruebas."
+  },
+
+  "about.headline": {
+    "pt": "Eu construo sistemas seguros de IA e web3, e ensino outras pessoas a construí-los.",
+    "es": "Construyo sistemas seguros de IA y web3, y enseño a otras personas a construirlos."
+  },
+  "about.caption.google": {
+    "pt": "Google Cloud Roadshow, Google Acra",
+    "es": "Google Cloud Roadshow, Google Acra"
+  },
+  "about.period.July 2026": { "pt": "julho de 2026", "es": "julio de 2026" },
+  "about.period.October 2026": {
+    "pt": "outubro de 2026",
+    "es": "octubre de 2026"
+  },
+  "about.period.November 2026": {
+    "pt": "novembro de 2026",
+    "es": "noviembre de 2026"
+  },
+  "about.period.Now": { "pt": "Agora", "es": "Ahora" },
+  "about.s1.title": {
+    "pt": "O lado humano da segurança",
+    "es": "El lado humano de la seguridad"
+  },
+  "about.s1.text": {
+    "pt": "Participei de um treinamento sobre ameaças internas, voltado a combater a fraude de trabalhadores de TI da RPDC, promovido pela CRDF Global com o Departamento de Estado dos EUA e os Laboratórios Nacionais Sandia, e recebi um certificado de aproveitamento. Ele somou o lado humano da segurança ao trabalho técnico que faço em detecção de intrusões.",
+    "es": "Participé en una formación sobre amenazas internas, centrada en combatir el fraude de trabajadores de TI de la RPDC, impartida por CRDF Global con el Departamento de Estado de EE. UU. y los Laboratorios Nacionales Sandia, y obtuve un certificado de aprovechamiento. Sumó el lado humano de la seguridad al trabajo técnico que hago en detección de intrusiones."
+  },
+  "about.s1.caption": {
+    "pt": "No treinamento sobre o combate à fraude de trabalhadores de TI da RPDC e às ameaças internas",
+    "es": "En la formación sobre cómo combatir el fraude de trabajadores de TI de la RPDC y las amenazas internas"
+  },
+  "about.s2.title": {
+    "pt": "Pesquisa em São Petersburgo",
+    "es": "Investigación en San Petersburgo"
+  },
+  "about.s2.text": {
+    "pt": "Representei a University of Education, Winneba como pesquisador bolsista no Fórum-Concurso Russo-Africano de Jovens Cientistas, realizado sob os auspícios da UNESCO na Universidade de Mineração de São Petersburgo, fundada em 1773 por decreto da imperatriz Catarina II. Nosso framework de detecção de intrusões CNN-LSTM para sistemas de IoT, SCADA e gêmeos digitais na mineração reduziu em 75% as características de rede, e o modelo de borda em TensorFlow Lite rodou em 0,76 ms em um Raspberry Pi 4. Também visitamos o Sítio de Treinamento e Pesquisa de Sablino, a maior estação de campo da universidade: 14 hectares com equipamentos de perfuração, simuladores de operação de poços e a primeira licença de uso do subsolo da Rússia para um sítio de treinamento e pesquisa.",
+    "es": "Representé a la University of Education, Winneba como investigador becario en el Foro-Concurso Ruso-Africano de Jóvenes Científicos, celebrado bajo los auspicios de la UNESCO en la Universidad de Minería de San Petersburgo, fundada en 1773 por decreto de la emperatriz Catalina II. Nuestro framework de detección de intrusiones CNN-LSTM para sistemas de IoT, SCADA y gemelos digitales en minería redujo un 75 % las características de red, y su modelo de borde en TensorFlow Lite se ejecutó en 0,76 ms en una Raspberry Pi 4. También visitamos el Sitio de Formación e Investigación de Sablino, la mayor estación de campo de la universidad: 14 hectáreas con equipos de perforación, simuladores de operación de pozos y la primera licencia de uso del subsuelo de Rusia para un sitio de formación e investigación."
+  },
+  "about.s2.caption": {
+    "pt": "Recebendo os certificados no fórum em São Petersburgo",
+    "es": "Recibiendo los certificados en el foro en San Petersburgo"
+  },
+  "about.s3.title": { "pt": "Devcon 8 em Mumbai", "es": "Devcon 8 en Mumbai" },
+  "about.s3.text": {
+    "pt": "Viajei à Índia para o Devcon 8 como um dos 10 africanos contemplados com a bolsa do African Onchain Collective, da Ethereum Foundation, e atuei como voluntário no evento.",
+    "es": "Viajé a la India para Devcon 8 como uno de los 10 africanos que recibieron la beca del African Onchain Collective, de la Ethereum Foundation, y fui voluntario en el evento."
+  },
+  "about.s3.caption": {
+    "pt": "No Devcon 8, em Mumbai",
+    "es": "En Devcon 8, en Mumbai"
+  },
+  "about.s4.title": {
+    "pt": "Construindo o que vem a seguir",
+    "es": "Construyendo lo que viene"
+  },
+  "about.s4.text": {
+    "pt": "Hoje sou engenheiro de sistemas na AmaliTech, em serviço nacional, e líder técnico na Kayaba Labs, onde sou responsável pela entrega de mais de 5 projetos e construí uma plataforma de aprendizagem que chegou a mais de 500 alunos em quatro meses. Três dos meus manuscritos de pesquisa, sobre detecção de intrusões, identidade digital de conhecimento zero e regulação de ativos virtuais, estão em revisão na IEEE Access e em periódicos de Oxford.",
+    "es": "Hoy soy ingeniero de sistemas en AmaliTech, en servicio nacional, y líder técnico en Kayaba Labs, donde soy responsable de la entrega de más de 5 proyectos y construí una plataforma de aprendizaje que llegó a más de 500 estudiantes en cuatro meses. Tres de mis manuscritos de investigación, sobre detección de intrusiones, identidad digital de conocimiento cero y regulación de activos virtuales, están en revisión en IEEE Access y en revistas de Oxford."
+  },
+  "about.s4.caption": {
+    "pt": "Mesa-redonda no roadshow Sui Ghana × UEW",
+    "es": "Mesa redonda en el roadshow Sui Ghana × UEW"
+  },
+  "about.edu.bsc": {
+    "pt": "Bacharelado em Educação em Tecnologia da Informação e Comunicação",
+    "es": "Licenciatura en Educación en Tecnología de la Información y la Comunicación"
+  },
+  "about.edu.as": {
+    "pt": "Associate of Science em Ciência da Computação",
+    "es": "Associate of Science en Ciencias de la Computación"
+  },
+  "award.avax": {
+    "pt": "Hackathon Eth Enugu 2025 - Trilha Avax — 3º lugar",
+    "es": "Hackathon Eth Enugu 2025 - Categoría Avax — 3.er lugar"
+  }
+}

@@ -16,7 +16,8 @@
       "config/**",
       "proxy.ts",
       "next.config.ts",
-      "drizzle.config.ts"
+      "drizzle.config.ts",
+      "!lib/translate/memory.data.ts"
     ]
   },
   "css": {
