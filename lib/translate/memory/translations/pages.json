@@ -39,7 +39,6 @@
     "pt": "Uma solução de identidade digital que preserva a privacidade, criada para enfrentar a exclusão financeira na África Subsaariana. Usa zk-SNARKs Groth16 e compromissos vetoriais de Pedersen, operando por um canal de retransmissão USSD/SMS de baixa largura de banda, acessível em celulares básicos e sem geração local de provas.",
     "es": "Una solución de identidad digital que preserva la privacidad, diseñada para abordar la exclusión financiera en el África Subsahariana. Utiliza zk-SNARKs Groth16 y compromisos vectoriales de Pedersen, y opera a través de un canal de retransmisión USSD/SMS de bajo ancho de banda, accesible en teléfonos básicos y sin generación local de pruebas."
   },
-
   "about.headline": {
     "pt": "Eu construo sistemas seguros de IA e web3, e ensino outras pessoas a construí-los.",
     "es": "Construyo sistemas seguros de IA y web3, y enseño a otras personas a construirlos."
@@ -48,7 +47,10 @@
     "pt": "Google Cloud Roadshow, Google Acra",
     "es": "Google Cloud Roadshow, Google Acra"
   },
-  "about.period.July 2026": { "pt": "julho de 2026", "es": "julio de 2026" },
+  "about.period.July 2026": {
+    "pt": "julho de 2026",
+    "es": "julio de 2026"
+  },
   "about.period.October 2026": {
     "pt": "outubro de 2026",
     "es": "octubre de 2026"
@@ -57,7 +59,10 @@
     "pt": "novembro de 2026",
     "es": "noviembre de 2026"
   },
-  "about.period.Now": { "pt": "Agora", "es": "Ahora" },
+  "about.period.Now": {
+    "pt": "Agora",
+    "es": "Ahora"
+  },
   "about.s1.title": {
     "pt": "O lado humano da segurança",
     "es": "El lado humano de la seguridad"
@@ -82,7 +87,10 @@
     "pt": "Recebendo os certificados no fórum em São Petersburgo",
     "es": "Recibiendo los certificados en el foro en San Petersburgo"
   },
-  "about.s3.title": { "pt": "Devcon 8 em Mumbai", "es": "Devcon 8 en Mumbai" },
+  "about.s3.title": {
+    "pt": "Devcon 8 em Mumbai",
+    "es": "Devcon 8 en Mumbai"
+  },
   "about.s3.text": {
     "pt": "Viajei à Índia para o Devcon 8 como um dos 10 africanos contemplados com a bolsa do African Onchain Collective, da Ethereum Foundation, e atuei como voluntário no evento.",
     "es": "Viajé a la India para Devcon 8 como uno de los 10 africanos que recibieron la beca del African Onchain Collective, de la Ethereum Foundation, y fui voluntario en el evento."
@@ -114,5 +122,9 @@
   "award.avax": {
     "pt": "Hackathon Eth Enugu 2025 - Trilha Avax — 3º lugar",
     "es": "Hackathon Eth Enugu 2025 - Categoría Avax — 3.er lugar"
+  },
+  "award.ready-lawyer.title": {
+    "pt": "Ready Lawyer",
+    "es": "Ready Lawyer"
   }
 }
