@@ -33,7 +33,7 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
   // A compact floating bar: sticky to the top, and visibly separate from the page
   return (
     <header className="nav-drop sticky top-0 z-[100] w-full px-3 pt-3 pointer-events-none">
-      <div className="pointer-events-auto mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/95 pl-4 pr-1.5 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl">
+      <div className="pointer-events-auto mx-auto flex h-12 max-w-5xl items-center justify-between gap-3 rounded-full border border-border/70 bg-background/95 pl-4 pr-1.5 shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)]">
         <Link
           href="/"
           className="shrink-0 whitespace-nowrap rounded-full text-[0.9375rem] font-medium tracking-tight text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

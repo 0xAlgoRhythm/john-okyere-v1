@@ -98,7 +98,7 @@ export function SSHPortal({
 
   return (
     <div
-      className="fixed inset-0 z-[500] bg-background/80 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-[500] bg-background/90 flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label="SSH Contact Portal"
