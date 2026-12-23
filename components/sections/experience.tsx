@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import { useI18n } from "@/components/i18n/provider";
+import { useLogoOverrides } from "@/components/providers/logo-provider";
 import { OrgLogo } from "@/components/ui/org-logo";
 import {
   SectionContent,
@@ -58,7 +59,7 @@ const ExperienceCard = React.memo(function ExperienceCard({
   const [open, setOpen] = useState(defaultOpen && hasBullets);
   const present = /present/i.test(entry.year);
   const kind = kindOf(entry.role);
-  const found = experienceMark(entry.company);
+  const found = experienceMark(entry.company, useLogoOverrides());
   const wordmark = found?.wide ? found : null;
   const panelId = `exp-${index}`;
 

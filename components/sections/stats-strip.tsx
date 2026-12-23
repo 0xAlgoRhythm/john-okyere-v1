@@ -9,6 +9,10 @@ export interface Stat {
   label: string;
 }
 
+function isRemoteLogo(src?: string): boolean {
+  return Boolean(src) && !src?.includes(".public.blob.vercel-storage.com/");
+}
+
 interface StatsStripProps {
   stats: Stat[];
   brands: readonly Brand[];
@@ -46,10 +50,11 @@ export async function StatsStrip({
                 key={`${brand.name}-${i}`}
                 className="flex h-10 items-center gap-3 whitespace-nowrap text-foreground/80"
               >
-                {brand.logo && (
+                {(brand.logo || brand.src) && (
                   <Image
-                    src={`/logos/${brand.logo}`}
+                    src={brand.src ?? `/logos/${brand.logo}`}
                     alt=""
+                    unoptimized={isRemoteLogo(brand.src)}
                     width={brand.width ?? 80}
                     height={brand.height ?? 80}
                     className={cn(

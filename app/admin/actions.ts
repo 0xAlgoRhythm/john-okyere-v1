@@ -60,6 +60,7 @@ import { tables } from "@/lib/content/tables";
 import { getDb } from "@/lib/db";
 import { admins, contactMessages, media, settings } from "@/lib/db/schema";
 import { isLocale } from "@/lib/i18n/config";
+import { LOGOS_KEY, logoOverrideSchema } from "@/lib/logos";
 import {
   forgetMaintenance,
   MAINTENANCE_KEY,
@@ -757,6 +758,40 @@ export async function saveMaintenance(
   };
 }
 
+/** Admin → Logos: the logo shown for each company, school and brand. */
+export async function saveLogos(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  await requireAdmin();
+  const count = Math.min(Number(text(form, "count")) || 0, 200);
+  const found: unknown[] = [];
+  const fieldErrors: Record<string, string> = {};
+  for (let i = 0; i < count; i++) {
+    const logo = text(form, `logo-${i}`).trim();
+    if (!logo) continue;
+    const item = {
+      name: text(form, `name-${i}`),
+      logo,
+      dark: form.get(`dark-${i}`) === "on",
+    };
+    const parsed = logoOverrideSchema.safeParse(item);
+    if (parsed.success) found.push(parsed.data);
+    else
+      fieldErrors[`logo-${i}`] =
+        parsed.error.issues[0]?.message ?? "Check this address.";
+  }
+  if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
+  await storeSetting(LOGOS_KEY, found);
+  revalidateSite();
+  await logActivity("content", `Logos saved (${found.length} custom)`);
+  return {
+    success:
+      found.length > 0
+        ? `Saved ${found.length} custom logo${found.length === 1 ? "" : "s"}. Everything else keeps its built-in logo.`
+        : "Saved. All logos use the built-in files.",
+  };
+}
 /** Messages: mark a contact message read or unread. */
 export async function markMessageRead(form: FormData): Promise<void> {
   await requireAdmin();

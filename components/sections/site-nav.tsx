@@ -53,8 +53,8 @@ export function SiteNav({ calUrl, name }: SiteNavProps): React.JSX.Element {
                     className={cn(
                       "whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground",
+                        ? "bg-foreground/10 text-foreground"
+                        : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground",
                     )}
                   >
                     {t.nav[item.key]}

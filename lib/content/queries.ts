@@ -29,6 +29,11 @@ import {
 } from "@/lib/db/schema";
 import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n/config";
 import {
+  LOGOS_KEY,
+  type LogoOverride,
+  resolveLogoOverrides,
+} from "@/lib/logos";
+import {
   alignAbout,
   applyEntryTranslation,
   flattenEntry,
@@ -133,6 +138,11 @@ const getStoredSetting = unstable_cache(
   ["content", "setting-raw"],
   { tags: [CONTENT_TAG] },
 );
+
+/** Logos set from Admin → Logos (empty until the owner adds some). */
+export async function getLogoOverrides(): Promise<LogoOverride[]> {
+  return resolveLogoOverrides(await getStoredSetting(LOGOS_KEY));
+}
 
 /** Site settings with defaults filled in, with the words in the requested language. */
 export async function getSiteSettings(

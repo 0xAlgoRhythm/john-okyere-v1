@@ -12,11 +12,12 @@ import { StatsStrip } from "@/components/sections/stats-strip";
 import { TravelGlobe } from "@/components/sections/travel-globe";
 import { Writing } from "@/components/sections/writing";
 import { SectionGrid, SectionTitle } from "@/components/ui/section-grid";
-import { BRANDS } from "@/lib/brands";
+import { brandsWithOverrides } from "@/lib/brands";
 import {
   getAwards,
   getExperiences,
   getHighlights,
+  getLogoOverrides,
   getResearch,
   getSiteSettings,
   getWorks,
@@ -46,6 +47,7 @@ export default async function Home(): Promise<React.JSX.Element> {
     research,
     awards,
     highlights,
+    logos,
   ] = await Promise.all([
     getSiteSettings(locale),
     getWorks(locale),
@@ -54,6 +56,7 @@ export default async function Home(): Promise<React.JSX.Element> {
     getResearch(locale),
     getAwards(locale),
     getHighlights(locale),
+    getLogoOverrides(),
   ]);
 
   const stats = [
@@ -77,7 +80,7 @@ export default async function Home(): Promise<React.JSX.Element> {
         portrait={siteConfig.about.portrait}
         portraitCaption={siteConfig.about.portraitCaption}
       />
-      <StatsStrip stats={stats} brands={BRANDS} />
+      <StatsStrip stats={stats} brands={brandsWithOverrides(logos)} />
       <div className="mt-16 sm:mt-24">
         <Services services={parseServices(siteConfig.about.services)} />
         <SelectedWork projects={works} />
