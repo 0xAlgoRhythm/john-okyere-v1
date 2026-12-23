@@ -327,7 +327,6 @@
 
 [cmdk-root] {
   @apply bg-popover/95;
-  @apply backdrop-blur-md;
   @apply relative;
   @apply border-2 border-border/80;
   @apply rounded-[var(--radius)];
@@ -576,11 +575,9 @@ body {
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 @keyframes nav-drop {
