@@ -25,8 +25,9 @@ const components = {
   VideoViewer: ({ videoSrc }: VideoViewerProps) => {
     return <VideoViewer videoSrc={videoSrc} />;
   },
+  // The page title is the only h1; body headings start at h2
   h1: ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1
+    <h2
       data-highlight="false"
       id={props.children?.toString().toLowerCase().replace(/\s+/g, "-")}
       className={cn(

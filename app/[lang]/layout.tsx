@@ -5,13 +5,14 @@ import { notFound } from "next/navigation";
 import { ThemeProvider } from "next-themes";
 import type React from "react";
 import { I18nProvider } from "@/components/i18n/provider";
+import { LogoProvider } from "@/components/providers/logo-provider";
 import { ShellProvider } from "@/components/providers/shell-provider";
 import { Menu } from "@/components/sections/menu";
 import { SiteNav } from "@/components/sections/site-nav";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ImageViewer } from "@/components/shells/image-viewer";
 import { Footer } from "@/components/ui/footer";
-import { getSiteSettings } from "@/lib/content/queries";
+import { getLogoOverrides, getSiteSettings } from "@/lib/content/queries";
 import { bodyClassName } from "@/lib/fonts";
 import { isLocale, LOCALE_INFO, LOCALES, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/server";
@@ -131,7 +132,10 @@ export default async function LangLayout({
   if (!isLocale(lang)) notFound();
   const locale = lang;
   const t = getDictionary(locale);
-  const site = await getSiteSettings(locale);
+  const [site, logos] = await Promise.all([
+    getSiteSettings(locale),
+    getLogoOverrides(),
+  ]);
 
   return (
     <html lang={LOCALE_INFO[locale].htmlLang} suppressHydrationWarning>
@@ -143,22 +147,24 @@ export default async function LangLayout({
           disableTransitionOnChange
         >
           <I18nProvider locale={locale} dictionary={t}>
-            <JsonLd data={personSchema(site, locale)} />
-            <JsonLd data={websiteSchema(site, locale)} />
-            <a
-              href="#main"
-              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-            >
-              {t.nav.skipToContent}
-            </a>
-            <Menu links={site.links} />
-            <ShellProvider />
-            <SiteNav calUrl={site.links.cal} name={site.name} />
-            <main id="main" className="min-h-screen">
-              {children}
-            </main>
-            <Footer links={site.links} />
-            <ImageViewer />
+            <LogoProvider overrides={logos}>
+              <JsonLd data={personSchema(site, locale)} />
+              <JsonLd data={websiteSchema(site, locale)} />
+              <a
+                href="#main"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+              >
+                {t.nav.skipToContent}
+              </a>
+              <Menu links={site.links} />
+              <ShellProvider />
+              <SiteNav calUrl={site.links.cal} name={site.name} />
+              <main id="main" className="min-h-screen">
+                {children}
+              </main>
+              <Footer links={site.links} />
+              <ImageViewer />
+            </LogoProvider>
           </I18nProvider>
           <Analytics />
         </ThemeProvider>

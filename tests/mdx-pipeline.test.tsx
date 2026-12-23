@@ -13,7 +13,9 @@ describe("safe MDX rendering", () => {
     const html = render(
       "# Hello\n\nSome **bold** text.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n",
     );
-    assert.match(html, /<h1[^>]*id="hello"/);
+    // Body "#" headings render as h2: the page title is the only h1
+    assert.match(html, /<h2[^>]*id="hello"/);
+    assert.doesNotMatch(html, /<h1/);
     assert.match(html, /<strong>bold<\/strong>/);
     assert.match(html, /<table>/);
   });

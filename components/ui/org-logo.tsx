@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import type React from "react";
+import { useLogoOverrides } from "@/components/providers/logo-provider";
 import { experienceMark } from "@/lib/brands";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +25,7 @@ interface OrgLogoProps {
  * square, see `wide` in lib/brands.ts). Reacts to a parent with `group/card`.
  */
 export function OrgLogo({ name, className }: OrgLogoProps): React.JSX.Element {
-  const mark = experienceMark(name);
+  const mark = experienceMark(name, useLogoOverrides());
   const base = cn(
     "relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border shadow-sm transition-transform duration-300 group-hover/card:scale-105 group-hover/card:-rotate-2",
     className,
@@ -33,6 +36,7 @@ export function OrgLogo({ name, className }: OrgLogoProps): React.JSX.Element {
         <Image
           src={mark.src}
           alt=""
+          unoptimized={mark.unoptimized}
           width={mark.width}
           height={mark.height}
           className={

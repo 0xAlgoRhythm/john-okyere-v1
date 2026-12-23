@@ -4,8 +4,12 @@
  * set `logo`; entries without one show the name only.
  */
 
+import { findLogoOverride, type LogoOverride } from "@/lib/logos";
+
 export interface Brand {
   name: string;
+  /** Full image address set from the admin; wins over `logo` */
+  src?: string;
   /** File name inside public/logos */
   logo?: string;
   /** The logo already contains the name, so do not repeat it */
@@ -43,6 +47,7 @@ const EXPERIENCE_MARKS: readonly {
     height: 200,
   },
   { match: "pinnacle", file: "pinnacle-labs.png", width: 192, height: 192 },
+  { match: "toase", file: "toase-shs.png", width: 160, height: 180 },
   { match: "trestle", file: "trestle-academy.png", width: 144, height: 144 },
   { match: "dev3pack", file: "dev3pack.png", width: 135, height: 160 },
   { match: "icp", file: "icp-mark.png", width: 96, height: 96 },
@@ -90,10 +95,27 @@ export interface ExperienceMark {
   fill: boolean;
   width: number;
   height: number;
+  /** Set from the admin and may be on any host, so Next does not resize it */
+  unoptimized?: boolean;
 }
 
 /** The logo for a company in the Experience section, or null when there is none (the card shows a monogram). */
-export function experienceMark(company: string): ExperienceMark | null {
+export function experienceMark(
+  company: string,
+  overrides: readonly LogoOverride[] = [],
+): ExperienceMark | null {
+  const custom = findLogoOverride(overrides, company);
+  if (custom) {
+    return {
+      src: custom.logo,
+      dark: custom.dark,
+      wide: false,
+      fill: false,
+      width: 200,
+      height: 200,
+      unoptimized: !/\.public\.blob\.vercel-storage\.com\//.test(custom.logo),
+    };
+  }
   const name = company.toLowerCase();
   const hit = EXPERIENCE_MARKS.find((m) => name.includes(m.match));
   return hit
@@ -106,6 +128,25 @@ export function experienceMark(company: string): ExperienceMark | null {
         height: hit.height,
       }
     : null;
+}
+
+/** The home page logo strip with admin logos applied. */
+export function brandsWithOverrides(
+  overrides: readonly LogoOverride[],
+): Brand[] {
+  return BRANDS.map((b) => {
+    const custom = findLogoOverride(overrides, b.name);
+    return custom
+      ? {
+          ...b,
+          src: custom.logo,
+          wordmark: false,
+          whiteMark: custom.dark,
+          width: 200,
+          height: 200,
+        }
+      : b;
+  });
 }
 
 export const BRANDS: readonly Brand[] = [
