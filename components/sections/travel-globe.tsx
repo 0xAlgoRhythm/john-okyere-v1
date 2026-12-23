@@ -149,7 +149,6 @@ export function TravelGlobe({
     let dots: Vec[] = [];
     let running = true;
     let visible = true;
-    let frame = 0;
     let raf = 0;
     const colors = {
       fg: "#111",
@@ -177,6 +176,12 @@ export function TravelGlobe({
         colors.accent;
     };
     readColors();
+    // Colours are read when the theme changes, not every few frames: getComputedStyle forces a style recalculation of the whole page
+    const themeObserver = new MutationObserver(readColors);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class", "style"],
+    });
 
     fetch("/geo/land-dots.json")
       .then((r) => r.json() as Promise<number[]>)
@@ -198,21 +203,26 @@ export function TravelGlobe({
       canvas.style.width = `${size}px`;
       canvas.style.height = `${size}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      readColors();
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
+    // The loop only runs while the globe is on screen; scrolling it into view starts it again
     const io = new IntersectionObserver(([entry]) => {
-      visible = Boolean(entry?.isIntersecting);
+      const nowVisible = Boolean(entry?.isIntersecting);
+      if (nowVisible && !visible && running) raf = requestAnimationFrame(draw);
+      visible = nowVisible;
     });
     io.observe(canvas);
 
+    // Land dots are grouped by brightness so each group is one path and one fill
+    const BUCKETS = 6;
+    const groups: number[][] = Array.from({ length: BUCKETS }, () => []);
+
     const draw = (time: number): void => {
-      if (!running) return;
+      if (!running || !visible) return;
       raf = requestAnimationFrame(draw);
-      if (!visible) return;
-      frame++;
-      if (frame % 30 === 0) readColors();
       const size = wrap.clientWidth;
       const cx = size / 2;
       const cy = size / 2;
@@ -250,11 +260,32 @@ export function TravelGlobe({
       // Land dots, fading toward the edge
       ctx.fillStyle = colors.fg;
       const d = Math.max(1.2, size / 360);
+      const l0 = cLon * DEG;
+      const p0 = cLat * DEG;
+      const cl = Math.cos(l0);
+      const sl = Math.sin(l0);
+      const cp = Math.cos(p0);
+      const sp = Math.sin(p0);
+      for (const g of groups) g.length = 0;
       for (const v of dots) {
-        const [x, y, z] = rotate(v, cLat, cLon);
+        const z1 = v[0] * sl + v[2] * cl;
+        const z = v[1] * sp + z1 * cp;
         if (z <= 0) continue;
-        ctx.globalAlpha = 0.12 + 0.55 * z;
-        ctx.fillRect(cx + x * R - d / 2, cy - y * R - d / 2, d, d);
+        const x = v[0] * cl - v[2] * sl;
+        const y = v[1] * cp - z1 * sp;
+        groups[Math.min(BUCKETS - 1, Math.floor(z * BUCKETS))]?.push(
+          cx + x * R - d / 2,
+          cy - y * R - d / 2,
+        );
+      }
+      for (let b = 0; b < BUCKETS; b++) {
+        const g = groups[b];
+        if (!g || g.length === 0) continue;
+        ctx.globalAlpha = 0.12 + 0.55 * ((b + 0.5) / BUCKETS);
+        ctx.beginPath();
+        for (let i = 0; i < g.length; i += 2)
+          ctx.rect(g[i] ?? 0, g[i + 1] ?? 0, d, d);
+        ctx.fill();
       }
 
       // Arcs from home
@@ -329,6 +360,7 @@ export function TravelGlobe({
     return () => {
       running = false;
       cancelAnimationFrame(raf);
+      themeObserver.disconnect();
       ro.disconnect();
       io.disconnect();
     };

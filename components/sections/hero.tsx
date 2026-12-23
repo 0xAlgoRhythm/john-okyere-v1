@@ -148,7 +148,7 @@ export async function Hero({
             />
           </div>
           {portraitCaption && (
-            <figcaption className="absolute bottom-4 left-4 rounded-full bg-background/85 px-3.5 py-1.5 text-xs text-foreground backdrop-blur-md">
+            <figcaption className="absolute bottom-4 left-4 rounded-full bg-background/90 px-3.5 py-1.5 text-xs text-foreground">
               {portraitCaption}
             </figcaption>
           )}

@@ -57,7 +57,7 @@ export function SelectedWork({
                         className="aspect-[16/10] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     )}
-                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1 text-xs text-foreground backdrop-blur-md">
+                    <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs text-foreground">
                       <span
                         className={`size-1.5 rounded-full ${status.dot}`}
                         aria-hidden="true"

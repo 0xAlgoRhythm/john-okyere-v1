@@ -136,9 +136,40 @@ export function CalEmbed({
   const theme = resolvedTheme === "dark" ? "dark" : "light";
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const wrapRef = useRef<HTMLDivElement>(null);
+  // Cal.com's script and iframe are heavy: load them once the calendar is near the screen and the browser is idle, not while the page is still loading
+  const [active, setActive] = useState(false);
 
   useEffect(() => {
-    if (!calLink) return;
+    const el = wrapRef.current;
+    if (!el || active) return;
+    if (!("IntersectionObserver" in window)) {
+      setActive(true);
+      return;
+    }
+    let idle = 0;
+    let timer = 0;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        io.disconnect();
+        const go = (): void => setActive(true);
+        if (typeof window.requestIdleCallback === "function")
+          idle = window.requestIdleCallback(go, { timeout: 1500 });
+        else timer = window.setTimeout(go, 200);
+      },
+      { rootMargin: "300px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      if (idle) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+    };
+  }, [active]);
+
+  useEffect(() => {
+    if (!calLink || !active) return;
     const Cal = ensureCal();
     Cal("init", namespace, { origin: "https://cal.com" });
     const api = Cal.ns[namespace];
@@ -157,11 +188,12 @@ export function CalEmbed({
     // If the ready event never arrives, stop showing the placeholder anyway
     const fallback = window.setTimeout(() => setReady(true), 8000);
     return () => window.clearTimeout(fallback);
-  }, [calLink, namespace, hideDetails]);
+  }, [calLink, namespace, hideDetails, active]);
 
   useEffect(() => {
+    if (!active) return;
     window.Cal?.ns[namespace]?.("ui", { theme });
-  }, [theme, namespace]);
+  }, [theme, namespace, active]);
 
   if (!calLink) {
     return (
@@ -185,6 +217,7 @@ export function CalEmbed({
 
   return (
     <div
+      ref={wrapRef}
       className={cn("relative overflow-hidden rounded-2xl bg-card", className)}
     >
       {!ready && (
@@ -248,7 +281,7 @@ export function CalBookingModal({
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[150] bg-foreground/30 backdrop-blur-sm data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
+        <Dialog.Overlay className="fixed inset-0 z-[150] bg-foreground/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0" />
         <Dialog.Content
           aria-describedby={undefined}
           className="fixed top-1/2 left-1/2 z-[160] flex h-[88dvh] w-[min(96vw,820px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.75rem] border border-border bg-background shadow-2xl duration-200 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
