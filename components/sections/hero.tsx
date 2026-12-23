@@ -40,7 +40,13 @@ export async function Hero({
   const { t } = await getI18n();
   return (
     <section className="grid items-center gap-10 pt-10 pb-16 sm:pt-16 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-24">
-      <div className={portrait ? "lg:col-span-7" : "lg:col-span-10"}>
+      <div
+        className={
+          portrait
+            ? "text-display-fit lg:col-span-7"
+            : "text-display-fit lg:col-span-10"
+        }
+      >
         <div
           className="rise flex flex-wrap items-center gap-x-4 gap-y-2 text-sm"
           style={{ "--i": 0 } as React.CSSProperties}
@@ -127,7 +133,7 @@ export async function Hero({
           className="rise relative lg:col-span-5"
           style={{ "--i": 2 } as React.CSSProperties}
         >
-          <div className="relative mx-auto aspect-[4/5] max-h-[calc(100vh-9rem)] overflow-hidden rounded-[1.75rem] bg-raised">
+          <div className="relative mx-auto aspect-[4/5] max-h-[calc(100svh-9rem)] overflow-hidden rounded-[1.75rem] bg-raised">
             <Image
               src={portrait}
               alt={

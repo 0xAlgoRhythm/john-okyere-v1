@@ -130,6 +130,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Same width with a classic or an overlay scrollbar (Chrome, Brave, Firefox) */
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-background text-foreground;
   }
@@ -153,6 +159,15 @@
   @media (min-width: 1024px) {
     .text-display {
       font-size: clamp(3rem, min(4.6vw, 10vh), 5rem);
+    }
+  }
+  /* Hero headline from lg: sized to its own column (a container query) so it wraps the same in every browser, whatever the scrollbar or toolbar height, and capped by the visible window height */
+  .text-display-fit {
+    container-type: inline-size;
+  }
+  @media (min-width: 1024px) {
+    .text-display-fit .text-display {
+      font-size: clamp(2.75rem, min(11.5cqi, 10svh), 5rem);
     }
   }
   .text-h2 {
