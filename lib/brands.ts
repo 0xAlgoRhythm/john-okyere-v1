@@ -47,6 +47,7 @@ const EXPERIENCE_MARKS: readonly {
     height: 200,
   },
   { match: "pinnacle", file: "pinnacle-labs.png", width: 192, height: 192 },
+  { match: "toase", file: "toase-shs.png", width: 160, height: 180 },
   { match: "trestle", file: "trestle-academy.png", width: 144, height: 144 },
   { match: "dev3pack", file: "dev3pack.png", width: 135, height: 160 },
   { match: "icp", file: "icp-mark.png", width: 96, height: 96 },
