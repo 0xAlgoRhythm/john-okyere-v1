@@ -55,7 +55,7 @@ const HighlightImage = React.memo(function HighlightImage({
           sizes="(max-width: 640px) 78vw, (max-width: 1024px) 44vw, 24rem"
           loading={index < 3 ? "eager" : "lazy"}
           className={cn(
-            "object-cover transition-[transform,filter] duration-700 ease-out group-hover/img:scale-[1.04]",
+            "aspect-[4/5] object-cover transition-[transform,filter] duration-700 ease-out group-hover/img:scale-[1.04]",
             isLoading && "blur-md",
           )}
           onLoad={() => setIsLoading(false)}

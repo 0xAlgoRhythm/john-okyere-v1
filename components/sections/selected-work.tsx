@@ -54,7 +54,7 @@ export function SelectedWork({
                         alt=""
                         fill
                         sizes="(max-width: 768px) 100vw, 36rem"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                        className="aspect-[16/10] object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     )}
                     <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-background/85 px-3 py-1 text-xs text-foreground backdrop-blur-md">

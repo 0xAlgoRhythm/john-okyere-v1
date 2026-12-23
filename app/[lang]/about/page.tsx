@@ -197,7 +197,7 @@ export default async function AboutPage(): Promise<React.JSX.Element> {
                             alt={chapter.caption || chapter.title}
                             fill
                             sizes="(max-width: 1024px) 100vw, 34rem"
-                            className="object-cover"
+                            className="aspect-[4/3] object-cover"
                           />
                         </div>
                         {chapter.caption && (
