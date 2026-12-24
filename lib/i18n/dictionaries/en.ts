@@ -59,6 +59,8 @@ export const en = {
     highlightsIntro:
       "Talks, workshops, hackathons and the people I build with.",
     viewPhoto: "View photo: {title}",
+    highlightsPrev: "Previous photos",
+    highlightsNext: "Next photos",
     writingTitle: "Notes from the build.",
     writingIntro: "What I learn while building, written down.",
     allPosts: "All posts",
