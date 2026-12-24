@@ -86,9 +86,7 @@ export const Highlights = React.memo(function Highlights({
   const listRef = useRef<HTMLUListElement>(null);
   const paused = useRef(false);
   const visible = useRef(false);
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(
-    null,
-  );
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
 
   const updateEdge = useCallback(() => {
@@ -173,7 +171,6 @@ export const Highlights = React.memo(function Highlights({
       <SectionContent wide>
         {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: mouse drag is an extra; the arrow buttons and keyboard scrolling stay available */}
         <ul
-          ref={listRef}
           onScroll={updateEdge}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
