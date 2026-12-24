@@ -58,6 +58,8 @@ export const pt: Dictionary = {
     highlightsIntro:
       "Palestras, workshops, hackathons e as pessoas com quem eu construo.",
     viewPhoto: "Ver foto: {title}",
+    highlightsPrev: "Fotos anteriores",
+    highlightsNext: "Próximas fotos",
     writingTitle: "Notas do dia a dia.",
     writingIntro: "O que aprendo enquanto construo, por escrito.",
     allPosts: "Todos os artigos",
